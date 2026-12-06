@@ -300,14 +300,14 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   if(!pal || !cmdIn || !cmdRes) return;
   var postsIdx=null, loading=false, selIdx=0;
   var quickLinks=[
-    {title:'Public Truth Map',sub:'Fakty, wyniki OOS i zablokowane bramki',meta:'/status/',url:'{{ "/status/" | relative_url }}'},
-    {title:'D-LOGIC Chronicle #10 (OOS H1)',sub:'Falsyfikacja kandydata H1 na zamrożonym OOS',meta:'CHRONICLE',url:'{{ "/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/" | relative_url }}'},
-    {title:'Second Brain: graf wiedzy',sub:'Publikacje, bramki Truth Map, cytowania i mosty pojęciowe',meta:'/brain/',url:'{{ "/brain/" | relative_url }}'},
-    {title:'Poza wykresem',sub:'AI, fizyka, historia, cyberbezpieczeństwo i eseje',meta:'/luzne-tematy/',url:'{{ "/luzne-tematy/" | relative_url }}'},
+    {title:'Mapa prawdy (Stan projektu)',sub:'Co zadziałało, dlaczego H1 odpadł i co blokuje start na żywo',meta:'/status/',url:'{{ "/status/" | relative_url }}'},
+    {title:'D-LOGIC Chronicle #10',sub:'Dlaczego odrzuciliśmy pierwszy pomysł na nowych zamrożonych danych',meta:'CHRONICLE',url:'{{ "/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/" | relative_url }}'},
+    {title:'Second Brain: graf wiedzy',sub:'Wszystkie publikacje, etapy dowodów, cytowania i połączenia między tematami',meta:'/brain/',url:'{{ "/brain/" | relative_url }}'},
+    {title:'Poza wykresem',sub:'AI, fizyka, historia, cyberbezpieczeństwo i eseje dla ciekawych świata',meta:'/luzne-tematy/',url:'{{ "/luzne-tematy/" | relative_url }}'},
     {title:'Archiwum wszystkich publikacji',sub:'Pełny katalog z filtrami kategorii i sortowaniem',meta:'{{ site.posts | size }} WPISÓW',url:'{{ "/archiwum/" | relative_url }}'},
-    {title:'Baza wiedzy (13 ścieżek)',sub:'Statystyka, mikrostruktura, ryzyko, makro, kod',meta:'/edukacja/',url:'{{ "/edukacja/" | relative_url }}'},
-    {title:'Kalkulatory badawcze',sub:'Procent składany, Kelly, Deflated Sharpe, sizing, drawdown',meta:'/narzedzia/',url:'{{ "/narzedzia/" | relative_url }}'},
-    {title:'llms.txt: indeks dla modeli AI',sub:'Truth Map, zasady epistemiczne i pełna lista publikacji',meta:'/llms.txt',url:'{{ "/llms.txt" | relative_url }}'}
+    {title:'Baza wiedzy (13 ścieżek)',sub:'Jak działają rynki, statystyka, ryzyko i pisanie algorytmów',meta:'/edukacja/',url:'{{ "/edukacja/" | relative_url }}'},
+    {title:'Kalkulatory badawcze',sub:'Konta fundowane, procent składany, dobór stawki, obsunięcia',meta:'/narzedzia/',url:'{{ "/narzedzia/" | relative_url }}'},
+    {title:'llms.txt: indeks dla modeli AI',sub:'Aktualna mapa prawdy, zasady uczciwości i spis publikacji',meta:'/llms.txt',url:'{{ "/llms.txt" | relative_url }}'}
   ];
 
   function escHtml(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -415,7 +415,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     <div class="footer-grid">
       <div class="footer-col">
         <h3>D-LOGIC Quant Research Lab</h3>
-        <p>Laboratorium badawcze łączące rygorystyczną kronikę budowy systemu quant oraz bazę wiedzy o rynkach z działem Poza wykresem o AI, nauce, historii i technologii.</p>
+        <p>Otwarte laboratorium badawcze łączące uczciwą kronikę testów na rynku i przystępną bazę wiedzy z działem Poza wykresem o AI, nauce, historii i technologii.</p>
       </div>
       <div class="footer-col">
         <h3>Laboratorium &amp; Rynki</h3>

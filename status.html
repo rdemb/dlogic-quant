@@ -4,9 +4,9 @@ title: "Stan projektu"
 description: "Public Truth Map D-LOGIC Quant: potwierdzone mechanizmy walidacji, odrzucenie kandydata H1 na zamrożonym OOS oraz zablokowane bramki wykonawcze."
 permalink: /status/
 ---
-<p class="lab-kicker">Public truth map · {{ site.data.truth.epoch }}</p>
+<p class="lab-kicker">Mapa prawdy · {{ site.data.truth.epoch }}</p>
 <h1>Stan projektu bez marketingowego skrótu</h1>
-<p class="dek">Ta strona rozdziela działającą metodologię badawczą, wyniki falsyfikacji na zamrożonym OOS i prawo do wykonania. Przejście audytu przyczynowości albo odrzucenie hipotezy nigdy nie awansuje automatycznie warstwy wykonawczej.</p>
+<p class="dek">Ta strona jasno rozdziela trzy rzeczy: gotową procedurę sprawdzania pomysłów, wyniki testu na nowych danych oraz prawo do handlu na żywo. Sam fakt, że weryfikacja działa albo że model nie podgląda przyszłości, nigdy nie daje automatycznej zgody na grę prawdziwymi pieniędzmi.</p>
 
 {% include status-strip.html %}
 
@@ -14,32 +14,32 @@ permalink: /status/
 
 <div class="truth-grid-3">
   <section class="truth-panel confirmed">
-    <h2>Potwierdzone (CURRENT FACT)</h2>
+    <h2>Potwierdzone fakty</h2>
     <ul>
-      <li>100% kauzalność sprawdzanego toru (brak look-ahead leakage),</li>
-      <li>preregistracja kryptograficzna SHA-256 przed odczytem OOS,</li>
-      <li>kontrola pozorna Matched 4D Placebo i sekwencyjny e-process,</li>
-      <li>zgodność symulacji bar-vs-tick na poziomie 90.18%,</li>
-      <li>pozytywna rola defensywna filtrów ochronnych w ograniczaniu ekspozycji,</li>
-      <li>brak zdolności automatycznego wysyłania zleceń i brak zgody na LIVE.</li>
+      <li>100% przyczynowości w badanym torze, bez podglądania przyszłych danych (look-ahead leakage),</li>
+      <li>zapisanie reguł testu z góry cyfrowym skrótem (preregistracja SHA-256) przed obejrzeniem nowych danych,</li>
+      <li>kontrola wobec dopasowanej grupy losowej (Matched 4D Placebo) i test sekwencyjny odporny na podglądanie (e-process),</li>
+      <li>90.18% zgodności między uproszczonym wykresem świecowym a pojedynczymi transakcjami (bar-vs-tick),</li>
+      <li>filtry ochronne zmniejszają stratę w złych warunkach rynkowych,</li>
+      <li>system nie wysyła samodzielnie żadnych zleceń i nie ma zgody na handel na żywo (LIVE).</li>
     </ul>
   </section>
   <section class="truth-panel rejected">
-    <h2>Odrzucone (REJECTED)</h2>
+    <h2>Odrzucone w teście</h2>
     <ul>
-      <li>kandydat H1 na zamrożonym zbiorze OOS: 23.26% TP wobec wymaganego progu 36.99% BE,</li>
-      <li>deficyt -13.73 punktu procentowego wobec progu rentowności,</li>
-      <li>zakaz dostrajania lub ponownego otwierania H1 na tym samym zamrożonym zbiorze OOS,</li>
-      <li>traktowanie filtrów ochronnych jako rzekomej samodzielnej alfy.</li>
+      <li>pierwszy kandydat H1 na zamrożonych nowych danych spoza próby (OOS): trafił 23.26% razy (TP) wobec wymaganych 36.99% do wyjścia na zero (BE),</li>
+      <li>różnica wynosi minus 13.73 punktu procentowego (-13.73 p.p.), więc kierunek odpadł,</li>
+      <li>zakaz poprawiania parametrów H1 i ponownego sprawdzania go na tym samym zamrożonym zbiorze danych,</li>
+      <li>uznawanie samych filtrów ochronnych za dowód na samodzielną przewagę (alfę).</li>
     </ul>
   </section>
   <section class="truth-panel unproven">
-    <h2>Niepotwierdzone / zablokowane</h2>
+    <h2>Niepotwierdzone lub zablokowane</h2>
     <ul>
-      <li>jakikolwiek nowy kandydat z dodatnim, cost-adjusted edge na zamrożonym OOS,</li>
-      <li>forward / shadow edge w czasie rzeczywistym po pełnych kosztach wykonania,</li>
-      <li>gotowość Risk Governor dla wdrożenia produkcyjnego,</li>
-      <li>autoryzacja egzekucji oraz handel LIVE.</li>
+      <li>jakikolwiek nowy model z dodatnim wynikiem po odjęciu prowizji i poślizgu na nowych danych (cost-adjusted edge),</li>
+      <li>wynik w czasie rzeczywistym na prawdziwym rynku po pełnych kosztach (forward / shadow edge),</li>
+      <li>pełna gotowość bezpieczników kapitału (Risk Governor) przed startem produkcyjnym,</li>
+      <li>automatyczne wysyłanie zleceń oraz handel prawdziwymi pieniędzmi (LIVE).</li>
     </ul>
   </section>
 </div>
@@ -60,21 +60,21 @@ permalink: /status/
 
 <h2>Co musi wydarzyć się dalej</h2>
 <ol class="stage-list">
-  <li><b>Nowa preregistracja SHA-256</b><span>Kolejny kandydat badawczy wymaga osobnego zamrożenia definicji, kryterium odrzucenia i budżetu prób przed dotknięciem OOS.</span></li>
-  <li><b>Utrzymanie spójności bar-vs-tick</b><span>Margines 9.82% rozbieżności między świecami a tickiem wymaga dalszej dyscypliny poślizgu i kolejności trafień wewnątrz bara.</span></li>
-  <li><b>Przejście zamrożonego OOS ponad próg BE</b><span>Nowa hipoteza musi pobić kosztowy próg rentowności oraz kontrolę Matched 4D Placebo i e-process.</span></li>
-  <li><b>Forward / shadow i Risk Governor</b><span>Dopiero po sukcesie OOS możliwe jest przejście do testu w czasie rzeczywistym oraz niezależnej walidacji warstwy ryzyka.</span></li>
+  <li><b>Nowy zapis reguł przed testem (preregistracja SHA-256)</b><span>Każdy kolejny pomysł potrzebuje osobnego zamrożenia definicji, progu porażki i liczby dozwolonych prób jeszcze przed dotknięciem nowych danych.</span></li>
+  <li><b>Utrzymanie zgodności świec z pojedynczymi transakcjami (bar-vs-tick)</b><span>Pozostałe 9.82% rozbieżności przypomina, że poślizg cenowy i kolejność uderzeń w poziomy wewnątrz świecy potrafią zjeść cienki zysk.</span></li>
+  <li><b>Przejście zamrożonych danych powyżej progu kosztów</b><span>Nowa hipoteza musi pokonać próg wyjścia na zero po pełnych kosztach (BE) oraz wypaść lepiej niż losowa próba kontrolna (Matched 4D Placebo i e-process).</span></li>
+  <li><b>Próba w czasie rzeczywistym i bezpieczniki kapitału</b><span>Dopiero po przejściu wcześniejszych bramek ma sens obserwacja na żywo bez ryzyka kapitału (forward / shadow) oraz osobny test modułu kontroli strat (Risk Governor).</span></li>
 </ol>
 
 <details class="lab-details">
-  <summary>Archiwum wcześniejszej epoki: Audit Reconciliation 19 (14 sierpnia 2026) · SUPERSEDED / HISTORICAL FACT</summary>
+  <summary>Starszy zapis archiwalny: audyt z 14 sierpnia 2026 (Audit Reconciliation 19 · SUPERSEDED)</summary>
   <div class="lab-details-body">
-    <p>Poniższy zapis dokumentuje stan historyczny z 14 sierpnia 2026 roku (Chronicle #09). Zgodnie z polityką <a href="{{ '/public-claims/' | relative_url }}">Zasad publicznych twierdzeń</a> nie usuwamy wcześniejszych etapów z kroniki, ale oznaczamy tę ścieżkę infrastrukturalną jako <strong>HISTORICAL FACT / SUPERSEDED</strong> w ramach obecnego programu walidacji OOS.</p>
+    <p>Ten zapis pochodzi z wcześniejszego etapu z 14 sierpnia 2026 roku (Chronicle #09). Zgodnie z <a href="{{ '/public-claims/' | relative_url }}">zasadami uczciwych twierdzeń</a> nie kasujemy starych blokad z historii, ale oznaczamy je wyraźnie jako stan historyczny (HISTORICAL FACT / SUPERSEDED) zastąpiony przez obecny program testów OOS.</p>
     <ul>
-      <li><strong>A01HR (HISTORICAL FACT):</strong> zamrożenie prospective policy przed pierwszym oknem holdoutu bez potwierdzenia operacyjnej custody (A01HC).</li>
-      <li><strong>A01DM (HISTORICAL FACT):</strong> preflight brokera zakończony zatrzymaniem pomiaru przed wykonaniem zapytania (A01DMP pozostał niezamknięty).</li>
-      <li><strong>S02G (HISTORICAL FACT):</strong> świeży replay odmów procesu i sieci w trybie LOCKDOWN bez domknięcia zewnętrznego autorytetu RED (S02G2).</li>
-      <li><strong>Legacy flagi tamtej epoki:</strong> <code>A01C_AUTHORIZED = false</code>, <code>A02_AUTHORIZED = false</code>, <code>S03_AUTHORIZED = false</code>, <code>BROKER_MEASUREMENT_AUTHORIZED = false</code>, <code>SAFE_TO_EXECUTE = false</code>.</li>
+      <li><strong>Reguły przed pierwszym oknem testowym (A01HR):</strong> zasady zamrożono przed próbą, ale brakowało potwierdzenia pełnego bezpieczeństwa przechowywania danych (A01HC).</li>
+      <li><strong>Sprawdzenie połączenia z brokerem (A01DM):</strong> wstępny test połączenia (preflight) zatrzymał pomiar zanim wysłał właściwe zapytanie, bo brakowało domknięcia kolejnego etapu (A01DMP).</li>
+      <li><strong>Test odtwarzania blokad w ścisłej izolacji (S02G):</strong> system poprawnie odrzucał próby uruchomienia sieci w trybie zamkniętym (LOCKDOWN) bez zewnętrznej zgody (S02G2).</li>
+      <li><strong>Dawne flagi bezpieczeństwa z tamtego etapu:</strong> wszystkie ówczesne zgody na uruchamianie zleceń oraz automatyczne działanie pozostawały wyłączone (<code>A01C_AUTHORIZED = false</code>, <code>SAFE_TO_EXECUTE = false</code>).</li>
     </ul>
   </div>
 </details>

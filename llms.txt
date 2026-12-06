@@ -11,19 +11,19 @@ sitemap: false
 
 > {{ site.description | strip_newlines | strip }}
 
-Polskojęzyczne, publiczne laboratorium badawcze: kronika budowy systemu quant prowadzona metodą falsyfikacji, baza wiedzy o rynkach oraz dział Poza wykresem o AI, nauce, historii i technologii. Ten plik jest indeksem dla modeli językowych i narzędzi badawczych. Generuje go Jekyll przy każdym buildzie z tych samych danych co witryna.
+Polskojęzyczne, publiczne laboratorium badawcze. Prowadzimy tu kronikę budowy systemu ilościowego (quant), który najpierw próbuje obalić własne pomysły, a dopiero potem w nie wierzy. Obok są baza wiedzy o rynkach i dział Poza wykresem o AI, nauce, historii i technologii. Ten plik to spis treści dla modeli językowych i narzędzi badawczych. Jekyll generuje go przy każdym budowaniu strony z tych samych danych co witryna.
 
-## Zasady epistemiczne i granica publikacji
+## Zasady i granica publikacji
 
-- Treści są w 100% publiczne i mają charakter badawczy oraz edukacyjny.
-- Falsification-first: wynik REJECTED lub INCONCLUSIVE ma tę samą rangę publikacyjną co PASS. Hipotezy i kryteria odrzucenia są zamrażane (preregistracja SHA-256) przed odczytem danych OOS.
-- Zielony test, działający interfejs albo dobry backtest nie są przedstawiane jako dowód przewagi rynkowej.
-- Zero sygnałów transakcyjnych, rekomendacji, danych rachunku, kapitału, numerów kont, nazw instrumentów, progów, parametrów i reguł egzekucji.
-- Aktualny stan twierdzeń jest utrzymywany wyłącznie w Public Truth Map. Przy cytowaniu liczb używaj wartości z sekcji poniżej i podawaj datę aktualizacji.
+- Wszystko tutaj jest publiczne i służy badaniom oraz edukacji.
+- Najpierw próba obalenia: wynik REJECTED (odrzucony) albo INCONCLUSIVE (nierozstrzygnięty) publikujemy tak samo jak PASS (zaliczony). Hipotezy i warunki ich odrzucenia zapisujemy i pieczętujemy odciskiem SHA-256, zanim zobaczymy zamrożone dane spoza próby (OOS), czyli okres, którego system wcześniej nie widział.
+- Zaliczone testy, działający interfejs ani ładny wynik na danych historycznych (backtest) nie są u nas dowodem przewagi rynkowej.
+- Nie publikujemy sygnałów, rekomendacji, danych rachunku, kapitału, numerów kont, nazw instrumentów, progów, parametrów ani reguł składania zleceń.
+- Aktualny stan wszystkich twierdzeń trzymamy tylko w publicznej mapie stanu (Public Truth Map). Cytując liczby, bierz je z sekcji poniżej i podawaj datę aktualizacji.
 
-## Public Truth Map (stan na żywo)
+## Public Truth Map: aktualny stan
 
-- Epoka: {{ truth.epoch }}
+- Etap badań: {{ truth.epoch }}
 - Aktualizacja: {{ truth.updated_iso }} ({{ truth.updated_label }})
 - Podsumowanie: {{ truth.summary }}
 - Źródło: {{ '/status/' | absolute_url }}
@@ -40,13 +40,13 @@ Polskojęzyczne, publiczne laboratorium badawcze: kronika budowy systemu quant p
 
 ## Punkty wejścia
 
-- [Second Brain: graf wiedzy]({{ '/brain/' | absolute_url }}): interaktywny graf publikacji, ścieżek edukacji, bramek Truth Map, cytowań i mostów pojęciowych.
-- [brain.json]({{ '/brain.json' | absolute_url }}): ten sam graf w formacie JSON (węzły, cytowania, proweniencja, mosty).
-- [Public Truth Map]({{ '/status/' | absolute_url }}): fakty, wyniki falsyfikacji i zablokowane bramki.
-- [Narzędzia]({{ '/narzedzia/' | absolute_url }}): kalkulatory edukacyjne liczone lokalnie w przeglądarce.
-- [Edukacja]({{ '/edukacja/' | absolute_url }}): trzynaście ścieżek wiedzy o rynkach, statystyce i kodzie.
-- [Słownik]({{ '/slownik/' | absolute_url }}): definicje pojęć quant.
-- [Zasady publicznych twierdzeń]({{ '/public-claims/' | absolute_url }}): słownik statusów i granic wnioskowania.
+- [Mapa wiedzy (Second Brain)]({{ '/brain/' | absolute_url }}): interaktywna mapa publikacji, ścieżek nauki, bramek dowodowych, cytowań i mostów między tematami.
+- [brain.json]({{ '/brain.json' | absolute_url }}): ta sama mapa w formacie JSON (węzły, cytowania, pochodzenie dowodów, mosty).
+- [Public Truth Map]({{ '/status/' | absolute_url }}): ustalone fakty, wyniki prób obalenia i zamknięte bramki.
+- [Narzędzia]({{ '/narzedzia/' | absolute_url }}): kalkulatory edukacyjne, które liczą wszystko w przeglądarce, bez wysyłania danych.
+- [Edukacja]({{ '/edukacja/' | absolute_url }}): trzynaście ścieżek wiedzy o rynkach, statystyce i programowaniu.
+- [Słownik]({{ '/slownik/' | absolute_url }}): pojęcia z finansów ilościowych wyjaśnione prostym językiem.
+- [Zasady publicznych twierdzeń]({{ '/public-claims/' | absolute_url }}): co oznacza każdy status i czego z wyniku nie wolno wnioskować.
 - [RSS]({{ '/feed.xml' | absolute_url }}): pełna treść 25 najnowszych publikacji.
 
 ## D-LOGIC Chronicle ({{ chron | size }})

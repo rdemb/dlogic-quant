@@ -9,44 +9,44 @@ permalink: /public-claims/
 <p class="dek">W publicznej kronice jedno słowo może zawyżyć stan projektu bardziej niż błąd w kodzie. Dlatego D-LOGIC przypisuje konkretny zakres takim określeniom jak „zbudowałem”, „przetestowałem” czy „odkryłem”.</p>
 
 <table class="claim-table">
-  <thead><tr><th>Sformułowanie</th><th>Warunek użycia</th></tr></thead>
+  <thead><tr><th>Sformułowanie</th><th>Co dokładnie wolno po tym poznać</th></tr></thead>
   <tbody>
-    <tr><td>ZBUDOWAŁEM</td><td>Kod lub artefakt istnieje i można wskazać jego wersję. Nie oznacza to, że działa w runtime albo posiada edge.</td></tr>
-    <tr><td>WDROŻYŁEM</td><td>Komponent działa w jawnie nazwanym środowisku: read-only, shadow, demo albo live.</td></tr>
-    <tr><td>TESTUJĘ</td><td>Hipoteza albo komponent ma określony protokół, status i warunki zakończenia.</td></tr>
-    <tr><td>ODRZUCIŁEM</td><td>Spełniono wcześniej ustalone kryterium falsyfikacji albo zamknięcia kierunku.</td></tr>
-    <tr><td>PODEJRZEWAM</td><td>To hipoteza lub inference. Nie jest przedstawiana jako wynik.</td></tr>
-    <tr><td>ODKRYŁEM</td><td>Wynik przeszedł właściwą walidację, kontrolę liczby prób i posiada jawne ograniczenia.</td></tr>
-    <tr><td>SYSTEM ZARABIA</td><td>Niedozwolone bez pełnej, aktualnej i audytowalnej historii live po kosztach.</td></tr>
+    <tr><td>ZBUDOWAŁEM</td><td>Kod lub dokument istnieje w konkretnej wersji. Nie znaczy to jeszcze, że działa samodzielnie ani że zarabia pieniądze.</td></tr>
+    <tr><td>WDROŻYŁEM</td><td>Program działa w jawnie nazwanym trybie: sam podgląd bez handlu, test w cieniu, konto demonstracyjne albo rynek na żywo.</td></tr>
+    <tr><td>TESTUJĘ</td><td>Pomysł albo moduł ma opisane z góry zasady sprawdzania, aktualny stan i jasny warunek zakończenia.</td></tr>
+    <tr><td>ODRZUCIŁEM</td><td>Zostało spełnione ustalone z góry kryterium porażki albo decyzja o zamknięciu danego kierunku.</td></tr>
+    <tr><td>PODEJRZEWAM</td><td>To robocza hipoteza albo wniosek do dalszego sprawdzenia, nie gotowy fakt.</td></tr>
+    <tr><td>ODKRYŁEM</td><td>Wynik przeszedł pełną kontrolę danych, kosztów i liczby prób oraz ma jawnie opisane ograniczenia.</td></tr>
+    <tr><td>SYSTEM ZARABIA</td><td>Zwrot całkowicie zakazany bez pełnej, aktualnej i dającej się sprawdzić historii na prawdziwym rynku po kosztach.</td></tr>
   </tbody>
 </table>
 
-<h2>Etykiety prawdy</h2>
+<h2>Etykiety prawdy na stronie</h2>
 <ul>
-  <li><strong>CURRENT FACT</strong> - potwierdzone przez aktualny runtime, audyt, test, hash albo artefakt.</li>
-  <li><strong>HISTORICAL FACT</strong> - potwierdzone przez datowany dokument lub kod z danej epoki.</li>
-  <li><strong>SOURCE-ERA CLAIM</strong> - dawne twierdzenie projektu, niepotwierdzone jako stan aktualny.</li>
-  <li><strong>INFERENCE</strong> - logiczny wniosek wymagający ostrożności.</li>
-  <li><strong>AMBITION</strong> - cel projektowy, nie wynik.</li>
-  <li><strong>UNKNOWN</strong> - brak wystarczających danych.</li>
-  <li><strong>SUPERSEDED</strong> - element zastąpiony późniejszym rozwiązaniem.</li>
-  <li><strong>REJECTED</strong> - hipoteza albo komponent odrzucone dowodami lub decyzją architektoniczną.</li>
+  <li><strong>Fakt aktualny (CURRENT FACT)</strong> - potwierdzony przez bieżący test, audyt, zapis kryptograficzny lub działający kod.</li>
+  <li><strong>Fakt historyczny (HISTORICAL FACT)</strong> - potwierdzony przez dawny dokument z wcześniejszego etapu projektu.</li>
+  <li><strong>Dawne twierdzenie (SOURCE-ERA CLAIM)</strong> - starsze założenie projektu, dziś nieuznawane za aktualne.</li>
+  <li><strong>Wniosek roboczy (INFERENCE)</strong> - logiczne przypuszczenie wymagające ostrożnego sprawdzenia.</li>
+  <li><strong>Cel (AMBITION)</strong> - to, dokąd projekt dąży, a nie obecny wynik.</li>
+  <li><strong>Nieznane (UNKNOWN)</strong> - na ten temat brakuje jeszcze wiarygodnych danych.</li>
+  <li><strong>Zastąpione (SUPERSEDED)</strong> - starsze rozwiązanie ustąpiło nowszemu podejściu.</li>
+  <li><strong>Odrzucone (REJECTED)</strong> - pomysł albo moduł przepadł w teście albo został zamknięty decyzją techniczną.</li>
 </ul>
 
-<h2>Zakazane skróty</h2>
+<h2>Zakazane skróty myślowe</h2>
 <ul>
-  <li>architektura -> alpha,</li>
-  <li>zielony test suite -> działający runtime,</li>
-  <li>kompilacja -> prawidłowe dane,</li>
-  <li>backtest -> OOS,</li>
-  <li>OOS -> forward,</li>
-  <li>forward -> execution readiness,</li>
-  <li>ruch rynku -> codzienna okazja netto.</li>
+  <li>ładna architektura nie oznacza jeszcze przewagi zysku,</li>
+  <li>zielone testy w kodzie nie oznaczają, że cały program działa sprawnie na co dzień,</li>
+  <li>poprawne uruchomienie programu nie dowodzi jakości danych,</li>
+  <li>dobry wynik na historii (backtest) nie gwarantuje sukcesu na nowych danych (OOS),</li>
+  <li>sukces na zamrożonych danych nie gwarantuje wyniku w czasie rzeczywistym na rynku,</li>
+  <li>działający pomiar na żywo nie daje jeszcze zgody na handel pieniędzmi,</li>
+  <li>duży ruch ceny na wykresie nie jest codziennym zyskiem po odjęciu prowizji i poślizgu.</li>
 </ul>
 
-<blockquote><p>Najbardziej profesjonalne twierdzenie nie jest największym twierdzeniem, jakie da się obronić retorycznie. Jest najmniejszym twierdzeniem, które dokładnie odpowiada dostępnemu dowodowi.</p></blockquote>
+<blockquote><p>Najuczciwsze zdanie w badaniach nie brzmi jak największa obietnica, jaką da się ładnie opowiedzieć. Brzmi jak najmniejsze stwierdzenie, na które naprawdę wystarcza dowodów.</p></blockquote>
 
 <section class="ip-boundary">
-  <h2>Ochrona własności intelektualnej i partnerstwa</h2>
-  <p>Transparentność dotyczy standardu dowodowego i statusu projektu. Nie oznacza publikowania prywatnych danych, kodu produkcyjnego, pełnych wzorów, konfiguracji, feature sets, parametrów, progów, danych rachunku ani kompletnej logiki wykonawczej. Zasady przyszłych ujawnień partnerskich opisuje osobna strona <a href="{{ '/partnerstwa/' | relative_url }}">Partnerstwa i transparentność</a>.</p>
+  <h2>Ochrona własnych rozwiązań i partnerstwa</h2>
+  <p>Jawność dotyczy standardu sprawdzania wyników i stanu projektu. Nie oznacza publikowania prywatnych danych konta, roboczego kodu, własnych wzorów, zestawów zmiennych wejściowych (feature sets), celów modelu (targets), parametrów ani szczegółów wysyłania zleceń. Zasady przyszłych ujawnień partnerskich opisuje osobna strona <a href="{{ '/partnerstwa/' | relative_url }}">Partnerstwa i transparentność</a>.</p>
 </section>
