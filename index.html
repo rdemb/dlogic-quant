@@ -8,7 +8,7 @@ cinema_hero: true
 {% assign chron = site.posts | where: "category", "algo" %}
 {% assign res = site.posts | where: "category", "research" %}
 {% assign loose = site.posts | where: "category", "luzne" %}
-{% assign latest_chron = chron | first %}
+{% assign latest_chron = chron | where: "eyebrow", "D-LOGIC Chronicle #10" | first %}
 
 <section class="cinema" data-cinema data-mode="falsify" aria-labelledby="hero-title">
   <canvas class="cinema-canvas" aria-hidden="true"></canvas>

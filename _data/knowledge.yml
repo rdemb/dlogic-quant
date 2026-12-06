@@ -63,6 +63,7 @@ branches:
       - miary-ryzyka-var-expected-shortfall
       - drawdown-matematyka-obsuniecia
       - ile-powinienes-grac-kelly-i-sizing
+      - konta-fundowane-futures-matematyka-ryzyka-tradeify
       - teoria-portfela-markowitza-dywersyfikacja
       - capm-i-faktory-skad-zwrot
       - alokacja-aktywow-najwazniejsza-decyzja
@@ -177,6 +178,18 @@ provenance:
     epoch: current
     note: "Opis kandydata H1, reguły filtrów i warunek odrzucenia zapisaliśmy i zapieczętowaliśmy cyfrowym odciskiem SHA-256, zanim zobaczyliśmy nowe dane."
     flags: [PREREGISTRATION_SHA256]
+  - slug: asystent-nasdaq-ktory-nie-sklada-zlecen
+    gate: gate-2
+    rel: context
+    epoch: current
+    note: "Architecture #02 (Nasdaq): sześć warstw kontekstu rynkowego oraz osobny silnik twardych bezpieczników ryzyka działają w trybie tylko do odczytu (100% przyczynowości, zero podglądania przyszłości)."
+    flags: [CAUSALITY_AUDIT]
+  - slug: asystent-nasdaq-ktory-nie-sklada-zlecen
+    gate: gate-4
+    rel: context
+    epoch: current
+    note: "Architecture #02 (Nasdaq): wyjaśnia praktyczną lekcję po odrzuceniu H1, dlaczego bezpieczniki i filtry ochronne dały więcej niż sam sygnał wejścia."
+    flags: [PROTECTIVE_FILTERS, CANDIDATE_H1_OOS, LIVE_TRADING_APPROVED]
   - slug: pierwszy-model-zaczyna-sie-przed-modelem
     gate: gate-1
     rel: context
