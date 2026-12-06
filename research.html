@@ -5,11 +5,11 @@ description: "Program badawczy D-LOGIC: hipotezy, falsyfikacja, jakość danych,
 permalink: /research/
 ---
 {% assign res = site.posts | where: "category", "research" %}
-<p class="lab-kicker">Research program</p>
-<h1>Najpierw informacja, później model</h1>
-<p class="dek">D-LOGIC nie zaczyna kolejnego eksperymentu od wyboru algorytmu. Najpierw ustala, co było rzeczywiście dostępne w chwili decyzji, jaki wynik ma sens ekonomiczny po kosztach i jaki próg oraz placebo trzeba pokonać.</p>
+<p class="lab-kicker">Program badawczy</p>
+<h1>Najpierw rzetelne dane, dopiero potem model</h1>
+<p class="dek">Zanim powstaną kolejne wykresy, trzeba ustalić trzy podstawowe rzeczy: co naprawdę było wiadomo w chwili decyzji, czy zysk przetrwa prowizje i poślizg ceny oraz czy wynik jest lepszy od zwykłego przypadku.</p>
 
-<div class="lab-note"><strong>Aktualne pytanie po falsyfikacji H1:</strong> po odrzuceniu pierwszego prerejestrowanego kandydata (23.26% TP vs 36.99% BE) badamy, które mechanizmy ochronne ograniczają stratę bez dopasowywania do historii i jakie nowe hipotezy zasługują na świeżą preregistrację SHA-256.</div>
+<div class="lab-note"><strong>Pytanie badawcze po odrzuceniu H1:</strong> pierwszy kandydat przepadł na nowych, zamrożonych danych (23.26% trafień przy progu 36.99% do wyjścia na zero). Teraz sprawdzamy, jakie filtry ochronne realnie zmniejszają straty w gorszych warunkach bez dopasowywania się do historii.</div>
 
 <div class="section-head">
   <h2>Najnowsze Research Notes</h2>
@@ -27,24 +27,24 @@ permalink: /research/
 
 <div class="lab-grid">
   <div class="lab-card">
-    <span class="num">DATA TRUST &amp; CAUSALITY</span>
-    <h2>Czy plik i sygnał są przyczynowe?</h2>
-    <p>Provenance, timestampy, 100% audyt kauzalności, zgodność bar-vs-tick (90.18%) i deterministyczny replay poprzedzają ocenę wyniku.</p>
+    <span class="num">WIARYGODNOŚĆ DANYCH</span>
+    <h2>Czy model nie podgląda przyszłości?</h2>
+    <p>Zanim ocenimy jakikolwiek wynik, sprawdzamy pochodzenie danych, dokładne znaczniki czasu, pełny audyt przyczynowości (100%) oraz zgodność świec z pojedynczymi transakcjami (90.18%).</p>
   </div>
   <div class="lab-card">
-    <span class="num">FALSIFICATION</span>
-    <h2>Jak hipoteza może przegrać?</h2>
-    <p>Kryteria odrzucenia powstają przed wynikiem i są zamrażane skrótem SHA-256. REJECTED i INCONCLUSIVE są pełnoprawnymi rezultatami.</p>
+    <span class="num">FALSYFIKACJA</span>
+    <h2>Jak pomysł może przegrać?</h2>
+    <p>Warunki porażki zapisujemy przed startem testu cyfrowym skrótem SHA-256. Odrzucenie kandydata albo wynik nierozstrzygnięty publikujemy tak samo jawnie jak sukces.</p>
   </div>
   <div class="lab-card">
-    <span class="num">COST AWARENESS</span>
-    <h2>Czy prognozę da się wykonać?</h2>
-    <p>Spread, poślizg, próg BE oraz ograniczenia rozliczeń są częścią kryterium od początku, a nie przypisem po backteście.</p>
+    <span class="num">ŚWIADOMOŚĆ KOSZTÓW</span>
+    <h2>Czy pomysł przetrwa prawdziwy rynek?</h2>
+    <p>Spread, poślizg ceny, próg wyjścia na zero i reguły rozliczeń liczymy od pierwszej minuty testu, nigdy jako dodatek dopisany po fakcie.</p>
   </div>
   <div class="lab-card">
-    <span class="num">RESEARCH GOVERNANCE</span>
-    <h2>Jak chronić próby przed zużyciem?</h2>
-    <p>Matched 4D Placebo, sekwencyjny e-process oraz budżet multiple testing ograniczają ryzyko przypadkowego „odkrywania” alfy.</p>
+    <span class="num">OCHRONA PRZED PRZYPADKIEM</span>
+    <h2>Jak nie dać się oszukać szczęściu?</h2>
+    <p>Porównanie z losową grupą kontrolną (Matched 4D Placebo), test odporny na wielokrotne podglądanie (e-process) i limit prób chronią przed odkrywaniem zysku z szumu.</p>
   </div>
 </div>
 
@@ -64,15 +64,15 @@ permalink: /research/
 
 <h2>Publiczne kierunki badań</h2>
 <ul>
-  <li>wiarygodność informacji dostępnej w chwili decyzji (100% kauzalność),</li>
-  <li>kontrola wielowymiarowa przez Matched 4D Placebo oraz e-process,</li>
-  <li>rozróżnienie roli ochronnej filtrów defensywnych od samodzielnej alfy,</li>
-  <li>zgodność symulacji bar-vs-tick i wpływ mikrostruktury na próg BE,</li>
-  <li>rozróżnienie prediction edge od execution edge,</li>
-  <li>statystyczny koszt wielokrotnego testowania hipotez.</li>
+  <li>sprawdzanie, czy wszystkie dane były naprawdę dostępne w chwili decyzji (100% przyczynowości),</li>
+  <li>porównania wielowymiarowe z próbą losową (Matched 4D Placebo) i testy sekwencyjne (e-process),</li>
+  <li>oddzielanie roli ochronnej filtrów obronnych od samodzielnego zarabiania pieniędzy,</li>
+  <li>badanie zgodności uproszczonego wykresu świecowego z pojedynczymi transakcjami oraz wpływu kosztów na próg wyjścia na zero,</li>
+  <li>odróżnianie trafnej prognozy od możliwości jej zyskownego wykonania na prawdziwym rynku,</li>
+  <li>mierzenie statystycznego ryzyka przy testowaniu dziesiątek kolejnych pomysłów.</li>
 </ul>
 
 <section class="ip-boundary">
   <h2>Co pozostaje prywatne</h2>
-  <p>Dokładne definicje cech i targetów, autorskie wzory, parametry, wagi, reguły routingu, pełna topologia systemu, nazwy instrumentów oraz szczegóły egzekucji. Publiczny research opisuje problem, mechanizm, dowód i ograniczenia bez udostępniania receptury.</p>
+  <p>Dokładne definicje zmiennych i celów modelu, własne wzory, parametry, wagi, nazwy instrumentów oraz szczegóły techniczne realizacji zleceń. Na zewnątrz pokazujemy problem, sposób sprawdzenia, zanonimizowane liczby i ograniczenia.</p>
 </section>

@@ -7,7 +7,7 @@
 branches:
   - id: branch-1
     name: "Fundamenty rynku"
-    desc: "Jak zbudowany jest rynek i jak powstaje cena."
+    desc: "Jak zbudowany jest rynek, kto z kim handluje i skąd bierze się cena, którą widzisz na ekranie."
     slugs:
       - jak-dziala-rynek-rodzaje-i-notowania
       - jak-dziala-ksiega-zlecen
@@ -17,7 +17,7 @@ branches:
       - ipo-i-aukcje-skarbowe-odkrywanie-ceny
   - id: branch-2
     name: "Pieniądz i banki"
-    desc: "Skąd bierze się pieniądz, jak działają banki i cały system."
+    desc: "Skąd bierze się pieniądz, jak bank zarabia i dlaczego cały system bywa kruchy."
     slugs:
       - skad-sie-bierze-pieniadz-kreacja-kredytu
       - jak-dziala-bank-bilans-i-kruchosc
@@ -29,7 +29,7 @@ branches:
       - lender-of-last-resort-bagehot
   - id: branch-3
     name: "Makro, stopy i waluty"
-    desc: "Co napędza stopy, inflację i kursy oraz jak działa polityka pieniężna."
+    desc: "Co porusza stopy procentowe, inflację i kursy walut oraz jak bank centralny próbuje tym sterować."
     slugs:
       - krzywa-dochodowosci-co-wyznacza-stopy
       - parytet-stop-i-forward-premium
@@ -38,7 +38,7 @@ branches:
       - banki-centralne-polityka-pieniezna
   - id: branch-4
     name: "Statystyka i prawda o wynikach"
-    desc: "Jak odróżnić sygnał od szumu i nie oszukać samego siebie."
+    desc: "Jak odróżnić prawdziwą zależność od przypadku i nie oszukać samego siebie dobrze wyglądającym wynikiem."
     slugs:
       - stylizowane-fakty-rynkow-grube-ogony
       - dlaczego-twoj-sharpe-klamie-deflated-sharpe
@@ -47,7 +47,7 @@ branches:
       - bootstrap-i-testy-istotnosci
   - id: branch-5
     name: "Matematyka i algorytmy"
-    desc: "Prawdopodobieństwo, procesy losowe, algebra liniowa, optymalizacja i szeregi czasowe, czyli aparat, na którym stoi cała reszta."
+    desc: "Prawdopodobieństwo, procesy losowe, algebra liniowa, optymalizacja i szeregi czasowe. Matematyczne narzędzia, na których opiera się cała reszta."
     slugs:
       - prawdopodobienstwo-i-rozklady
       - procesy-stochastyczne-random-walk
@@ -58,7 +58,7 @@ branches:
       - kombinatoryka-i-przestrzen-hipotez
   - id: branch-6
     name: "Ryzyko i portfel"
-    desc: "Ile ryzykować i jak myśleć o ryzyku na poziomie całości."
+    desc: "Ile ryzykować w jednej transakcji, jak liczyć możliwe straty i jak patrzeć na ryzyko całego portfela."
     slugs:
       - miary-ryzyka-var-expected-shortfall
       - drawdown-matematyka-obsuniecia
@@ -69,7 +69,7 @@ branches:
       - teoria-wartosci-ekstremalnej-ryzyko-ogona
   - id: branch-7
     name: "Mikrostruktura i koszty"
-    desc: "Co naprawdę dzieje się, gdy składasz zlecenie, i ile to kosztuje."
+    desc: "Co naprawdę dzieje się z twoim zleceniem od kliknięcia do wykonania i ile to kosztuje."
     slugs:
       - ile-naprawde-kosztuje-twoj-trade-tca
       - optimal-execution-kupowac-nie-ruszajac-ceny
@@ -80,7 +80,7 @@ branches:
       - kolejka-zlecen-priorytet-cena-czas
   - id: branch-8
     name: "Strategie i paradygmaty"
-    desc: "Czy da się pobić rynek, dlaczego przewagi wygasają i co mówią badania."
+    desc: "Czy da się wygrywać z rynkiem, dlaczego dobre pomysły z czasem przestają działać i co na ten temat mówią badania."
     slugs:
       - hipoteza-rynku-efektywnego-najwiekszy-spor
       - finanse-behawioralne-mozg-inwestora
@@ -93,7 +93,7 @@ branches:
       - lnl-trend-system-i-qqe-jak-dzialaja-wskazniki
   - id: branch-9
     name: "Instrumenty pochodne"
-    desc: "Opcje, kontrakty terminowe, wycena niepewności i zmienność jako aktywo."
+    desc: "Opcje i kontrakty terminowe od zera: jak wycenia się niepewność i dlaczego samą zmienność da się kupić albo sprzedać."
     slugs:
       - opcje-od-zera-prawo-nie-obowiazek
       - black-scholes-i-greckie-wycena-niepewnosci
@@ -101,7 +101,7 @@ branches:
       - kontrakty-terminowe-contango-backwardation
   - id: branch-10
     name: "Uczenie maszynowe i reżimy"
-    desc: "Co z ML naprawdę działa, a co jest marketingiem."
+    desc: "Uczenie maszynowe (ML) na rynku: co naprawdę działa, co jest marketingiem i jak rozpoznać, w jakim nastroju jest rynek."
     slugs:
       - ml-w-tradingu-co-dziala-co-marketing
       - deep-learning-w-tradingu-czy-transformery-dzialaja
@@ -113,7 +113,7 @@ branches:
       - walidacja-modeli-ml-purged-cv
   - id: branch-11
     name: "Inwestowanie długoterminowe"
-    desc: "Wartość, indeksy, faktory i cierpliwość jako przewaga."
+    desc: "Jak czytać spółkę, po co kupować cały indeks i dlaczego cierpliwość bywa największą przewagą zwykłego inwestora."
     slugs:
       - analiza-fundamentalna-jak-czytac-spolke
       - value-investing-graham-buffett-pan-rynek
@@ -122,7 +122,7 @@ branches:
       - psychologia-dlugiego-inwestora-wrog-w-lustrze
   - id: branch-12
     name: "Programowanie"
-    desc: "Od danych i wskaźnika po architekturę bota. Struktury i przykłady kodu w MQL5, Pine i Pythonie, bez obietnic przewagi."
+    desc: "Od surowych danych i prostego wskaźnika po budowę automatu handlowego. Przykłady kodu w MQL5, Pine i Pythonie, bez obiecywania zysków."
     slugs:
       - dane-rynkowe-tick-bar-ohlc
       - jak-liczy-sie-wskaznik-seria-okno
@@ -139,7 +139,7 @@ branches:
       - struktury-danych-i-wydajnosc-mql5
   - id: branch-13
     name: "Eseje i rzeczywistość rynku"
-    desc: "Klasyka spekulacji, brutalna arytmetyka day tradingu i długie cykle długu."
+    desc: "Czego uczą stare książki o spekulacji, ile naprawdę kosztuje codzienne granie na krótkich ruchach i jak długi wracają falami."
     slugs:
       - czego-uczy-klasyka-spekulacji
       - brutalna-matematyka-day-tradingu
@@ -149,7 +149,7 @@ branches:
 # gate: gate-N odpowiada ladder.step w _data/truth.yml.
 # rel: proves (dokumentuje działający mechanizm), falsifies (wynik odrzucający),
 #      blocks (dokumentuje powód blokady), context (tło metodologiczne).
-# epoch: current (OOS Falsification Cycle 01), historical (Audit Reconciliation 19, SUPERSEDED)
+# epoch: current (Cykl 01: test na zamrożonych danych), historical (Audit Reconciliation 19, SUPERSEDED)
 #        albo reference (materiał edukacyjny opisujący metodę).
 # flags: klucze z truth.yml; wartości są czytane na żywo z truth.yml, nigdy kopiowane tutaj.
 provenance:
@@ -157,31 +157,31 @@ provenance:
     gate: gate-4
     rel: falsifies
     epoch: current
-    note: "Kandydat H1 odrzucony na zamrożonym OOS: 23.26% TP wobec progu 36.99% BE, deficyt -13.73 p.p. Filtry ochronne mają rolę defensywną bez roszczenia alfy."
+    note: "Kandydat H1 odpadł na zamrożonych danych spoza próby (OOS), czyli na okresie, którego system wcześniej nie widział. Skuteczność trafień (TP) wyniosła 23.26% wobec 36.99% potrzebnych do wyjścia na zero (BE), więc zabrakło 13.73 punktu procentowego. Filtry ochronne ograniczają straty, ale same nie dają zysku."
     flags: [CANDIDATE_H1_OOS, H1_TP_VS_BE, PROTECTIVE_FILTERS, MODEL_EDGE_PROVEN]
   - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
     gate: gate-3
     rel: proves
     epoch: current
-    note: "Źródło publicznego pomiaru zgodności bar-vs-tick (90.18%) oraz opisu kontroli Matched 4D Placebo i sekwencyjnego e-process."
+    note: "Tu opisaliśmy porównanie uproszczonego wykresu świecowego z dokładnym zapisem każdej transakcji (bar-vs-tick, zgodność 90.18%), porównanie z dopasowaną losową grupą kontrolną (Matched 4D Placebo) oraz test sekwencyjny odporny na wielokrotne podglądanie wyników (e-process)."
     flags: [BAR_VS_TICK_AGREEMENT, PLACEBO_CONTROL, SEQUENTIAL_CONTROL]
   - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
     gate: gate-2
     rel: proves
     epoch: current
-    note: "Raport cyklu OOS dokumentuje 100% kauzalność sprawdzanego toru przed oceną wyniku."
+    note: "Raport pokazuje, że zanim oceniliśmy wynik, sprawdziliśmy tor decyzyjny: w 100% korzysta tylko z informacji dostępnych w chwili decyzji, bez podglądania przyszłości."
     flags: [CAUSALITY_AUDIT]
   - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
     gate: gate-1
     rel: proves
     epoch: current
-    note: "Specyfikacja H1, reguły filtrów i kryterium odrzucenia zamrożone skrótem SHA-256 przed odczytem OOS."
+    note: "Opis kandydata H1, reguły filtrów i warunek odrzucenia zapisaliśmy i zapieczętowaliśmy cyfrowym odciskiem SHA-256, zanim zobaczyliśmy nowe dane."
     flags: [PREREGISTRATION_SHA256]
   - slug: pierwszy-model-zaczyna-sie-przed-modelem
     gate: gate-1
     rel: context
     epoch: historical
-    note: "Research Note #02 opisuje zasadę zamrożenia informacji, targetu, kosztów, baseline'ów i budżetu prób zanim powstanie model."
+    note: "Research Note #02: zanim powstanie model, zamrażamy dane wejściowe, cel prognozy, koszty, punkty odniesienia do porównań i limit liczby prób."
     flags: []
   - slug: nie-buduje-bota-buduje-system-ktory-ma-prawo-powiedziec-nie-wiem
     gate: gate-1
@@ -193,73 +193,73 @@ provenance:
     gate: gate-1
     rel: proves
     epoch: historical
-    note: "Chronicle #06: każdy obowiązkowy identyfikator dowodowy prowadzi do uwierzytelnionego obiektu. Precedens integralności skrótów, na którym opiera się preregistracja."
+    note: "Chronicle #06: każdy wymagany identyfikator dowodu prowadzi teraz do prawdziwego, sprawdzonego pliku. Na tej samej zasadzie opiera się pieczętowanie planu przed testem."
     flags: []
   - slug: 30-testow-przeszlo-falszywy-hash-rowniez
     gate: gate-1
     rel: context
     epoch: historical
-    note: "Chronicle #05: red-team pokazał, że poprawnie wyglądający hash nie zawsze wskazywał realny obiekt dowodowy. Luka zamknięta w Chronicle #06."
+    note: "Chronicle #05: celowe próby złamania systemu (red-team) pokazały, że poprawnie wyglądający odcisk cyfrowy (hash) nie zawsze wskazywał prawdziwy dowód. Lukę zamknęliśmy w Chronicle #06."
     flags: []
   - slug: poprawny-json-moze-opowiadac-niemozliwa-historie
     gate: gate-2
     rel: context
     epoch: historical
-    note: "Research Note #01: dowód musi zgadzać się z przebiegiem zdarzeń w czasie, a sam poprawny schemat i podpis tego nie gwarantują."
+    note: "Research Note #01: dowód musi zgadzać się z kolejnością zdarzeń w czasie. Poprawny format pliku i podpis tego nie gwarantują."
     flags: []
   - slug: 143-testy-przeszly-poprawny-wynik-inconclusive
     gate: gate-2
     rel: context
     epoch: historical
-    note: "Chronicle #02: zielony zestaw testów nie dowodzi właściwości, której eksperyment nie zdołał zaobserwować. Uczciwy werdykt brzmiał INCONCLUSIVE."
+    note: "Chronicle #02: wszystkie testy zaliczone, a mimo to eksperyment nie zaobserwował tego, co miał sprawdzić. Uczciwy werdykt brzmiał INCONCLUSIVE, czyli brak rozstrzygnięcia."
     flags: []
   - slug: najbezpieczniejszy-filtr-potrafi-uniewaznic-wlasny-eksperyment
     gate: gate-3
     rel: context
     epoch: historical
-    note: "Chronicle #03: zbyt szeroki filtr bezpieczeństwa potrafi unieważnić pomiar, który miał chronić. Tło dla dopasowanej kontroli placebo."
+    note: "Chronicle #03: zbyt szeroki filtr bezpieczeństwa potrafi zepsuć pomiar, który miał chronić. Stąd później wzięło się porównanie z dopasowaną losową grupą kontrolną."
     flags: []
   - slug: bezpieczny-pomiar-moze-poswiadczyc-niepelny-system
     gate: gate-3
     rel: context
     epoch: historical
-    note: "Chronicle #04: bezpieczna obserwacja może zmierzyć tylko wygodny fragment systemu. Dlatego zgodność bar-vs-tick jest raportowana z jawnym marginesem."
+    note: "Chronicle #04: bezpieczna obserwacja może zmierzyć tylko wygodny kawałek systemu. Dlatego zgodność wykresu świecowego z pojedynczymi transakcjami podajemy razem z jawnym marginesem błędu."
     flags: []
   - slug: naprawilismy-substrat-model-nadal-nie-dostal-prawa-sie-uczyc
     gate: gate-4
     rel: blocks
     epoch: historical
-    note: "Chronicle #08: naprawa implementacji nie dała modelowi prawa do dopasowania. Prawo do kolejnego kroku daje dopiero dowód naukowy."
+    note: "Chronicle #08: naprawiony kod nie oznaczał jeszcze zgody na uczenie modelu. Na kolejny krok pozwala dopiero dowód naukowy."
     flags: []
   - slug: semi-algo-first-autonomia-dopiero-po-dowodzie
     gate: gate-5
     rel: blocks
     epoch: historical
-    note: "Strategy #01: automatyzacja rozwijana najpierw w trybie shadow, autonomia dopiero po dowodzie. Bramka forward pozostaje zamknięta bez kandydata po OOS."
+    note: "Strategy #01: automat najpierw działa w cieniu, czyli obserwuje rynek bez pieniędzy, a samodzielność dostaje dopiero po dowodzie. Próba na żywo pozostaje zamknięta, dopóki żaden kandydat nie przejdzie testu na zamrożonych danych."
     flags: [FORWARD_EDGE_PROVEN]
   - slug: architektura-dlogic-piec-warstw-miedzy-obserwacja-a-dzialaniem
     gate: gate-6
     rel: context
     epoch: historical
-    note: "Architecture #01: niezależna warstwa kontroli ryzyka i wykonania oddzielona od warstwy decyzji. Opis koncepcji, bez autoryzacji wykonania."
+    note: "Architecture #01: kontrola ryzyka i składanie zleceń działają osobno od części, która podejmuje decyzje. To opis pomysłu, bez zgody na handel."
     flags: [RISK_GOVERNOR_READY]
   - slug: trzy-blokady-ktore-zadzialaly-system-nadal-nie-ma-prawa-ruszyc
     gate: gate-6
     rel: blocks
     epoch: historical
-    note: "Chronicle #09 (Audit 19, SUPERSEDED): trzy zaakceptowane artefakty zatrzymały kolejne kroki. Wykonanie i LIVE pozostają nieautoryzowane."
+    note: "Chronicle #09 (Audit 19, wynik już zastąpiony nowszym): trzy zatwierdzone dokumenty kontrolne zatrzymały kolejne kroki. Handel prawdziwymi pieniędzmi pozostaje bez zgody."
     flags: [LIVE_TRADING_APPROVED]
   - slug: look-ahead-w-kodzie-realizm
     gate: gate-2
     rel: context
     epoch: reference
-    note: "Materiał edukacyjny: jak przeciek przyszłej informacji wchodzi do kodu backtestu i jak go wykrywać."
+    note: "Materiał edukacyjny: jak przeciek danych z przyszłości trafia do kodu testu historycznego (backtestu) i jak go wykryć."
     flags: []
   - slug: dane-rynkowe-tick-bar-ohlc
     gate: gate-3
     rel: context
     epoch: reference
-    note: "Materiał edukacyjny: różnica między tickiem a świecą OHLC, czyli powód, dla którego zgodność bar-vs-tick wymaga pomiaru."
+    note: "Materiał edukacyjny: czym różni się pojedyncza transakcja (tick) od świecy, która streszcza wiele transakcji w czterech cenach (OHLC). Dlatego zgodność jednego z drugim trzeba zmierzyć."
     flags: []
 
 # Mosty pojęciowe: eseje Poza wykresem (category: luzne) połączone z Lab & Rynki.
@@ -269,13 +269,13 @@ bridges:
     note: "Obraz atomu jest odpowiedzią aparatury, a świeca OHLC jest odpowiedzią agregacji. W obu przypadkach najpierw trzeba wiedzieć, co mierzy przyrząd."
   - from: czy-naprawde-widzimy-atomy
     to: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
-    note: "Dwie metody pomiaru tego samego zjawiska rzadko zgadzają się w 100%. Zgodność bar-vs-tick 90.18% jest raportowana razem z marginesem, tak jak rozdzielczość mikroskopu."
+    note: "Dwie metody pomiaru tego samego zjawiska rzadko zgadzają się w 100%. Zgodność świec z pojedynczymi transakcjami (90.18%) podajemy razem z marginesem, tak jak podaje się rozdzielczość mikroskopu."
   - from: czy-oddychasz-cezarem
     to: prawdopodobienstwo-i-rozklady
     note: "Wartość oczekiwana nie jest gwarancją pojedynczego wyniku. Rozkład Poissona z eseju o Cezarze to ten sam aparat, który opisuje rzadkie zdarzenia na rynku."
   - from: nieoznaczonosc-nie-jest-bledem-mikroskopu
     to: procesy-stochastyczne-random-walk
-    note: "Losowość może być strukturą modelu, a nie wadą pomiaru. Błądzenie losowe opisuje rynek bez założenia, że szum to usterka obserwatora."
+    note: "Losowość bywa częścią samego zjawiska. Błądzenie losowe opisuje rynek bez zakładania, że szum to usterka obserwatora."
   - from: atom-nie-jest-pusty
     to: stylizowane-fakty-rynkow-grube-ogony
     note: "Zła metafora ukrywa strukturę: pustka w atomie i rozkład normalny w zwrotach upraszczają obraz dokładnie tam, gdzie mieszka ryzyko."
@@ -284,7 +284,7 @@ bridges:
     note: "Krótkie hasło potrafi oszukiwać. Zarówno w fizyce, jak i w sporze o efektywność rynku trzeba dopowiedzieć, w jakim modelu zdanie jest prawdziwe."
   - from: bogowie-z-brazu-talos-antykithira
     to: algorytmy-anatomia-czarnej-skrzynki
-    note: "Mit automatu kontra mechanizm, który da się rozebrać na tryby. Algorytm rynkowy też warto czytać jako mechanizm, a nie jako bóstwo z brązu."
+    note: "Mit o automacie i mechanizm, który da się rozebrać na tryby. Algorytm rynkowy też warto rozkręcić i obejrzeć od środka."
   - from: bogowie-z-brazu-talos-antykithira
     to: data-snooping-jak-finanse-sie-oszukuja
     note: "Dopisywanie narracji do znaleziska zamienia mit w pseudohistorię, a przeszukiwanie danych bez korekty zamienia przypadek w rzekomą przewagę."
@@ -296,7 +296,7 @@ bridges:
     note: "Gdy przestają płynąć statki albo dolary, peryferia sieci odczuwają niedobór jako pierwsze."
   - from: openai-daybreak-blue-zaufany-dostep-nie-odznaka
     to: llm-i-sentyment-w-finansach
-    note: "Model językowy jako narzędzie z zakresem odpowiedzialności. W finansach LLM jest czujnikiem z ograniczeniami, a nie wyrocznią."
+    note: "Model językowy (LLM) to narzędzie z jasno określoną odpowiedzialnością. W finansach działa jak czujnik z ograniczeniami i nie zastępuje dowodu."
   - from: openai-daybreak-blue-zaufany-dostep-nie-odznaka
     to: 340-prob-obejscia-falszywy-hash-juz-nie-przeszedl
-    note: "Bezpieczeństwo jako zobowiązanie: zaufany dostęp i red-team przenośnego pakietu dowodowego wymagają tej samej dyscypliny weryfikacji."
+    note: "Zaufany dostęp do narzędzi bezpieczeństwa i celowe próby złamania własnego pakietu dowodów (red-team) wymagają tej samej dyscypliny sprawdzania."

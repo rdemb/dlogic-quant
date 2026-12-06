@@ -6,12 +6,12 @@
 <section class="pipeline reveal" aria-labelledby="pipeline-heading">
   <div class="pipe-head">
     <div>
-      <p class="pipe-epoch">Evidence pipeline: {{ site.data.truth.epoch }}</p>
-      <h2 id="pipeline-heading">Sześć bramek od hipotezy do kapitału</h2>
+      <p class="pipe-epoch">Ścieżka dowodowa · {{ site.data.truth.epoch }}</p>
+      <h2 id="pipeline-heading">Sześć bramek: od pomysłu do prawdziwych pieniędzy</h2>
     </div>
     <div class="pipe-head-right">
       <span class="badge badge-lock">GATE 0{{ tl_active.step }}: H1 REJECTED</span>
-      {% if page.url != '/status/' %}<a class="telemetry-link" href="{{ '/status/' | relative_url }}">Szczegóły Truth Map</a>{% endif %}
+      {% if page.url != '/status/' %}<a class="telemetry-link" href="{{ '/status/' | relative_url }}">Pełna mapa stanu</a>{% endif %}
     </div>
   </div>
 

@@ -4,9 +4,9 @@ title: "Słownik pojęć"
 description: "Krótkie, uczciwe definicje pojęć ze świata statystyki, mikrostruktury, zarządzania ryzykiem i algorytmów D-LOGIC Quant."
 permalink: /slownik/
 ---
-<p class="lab-kicker">Glossary · Kompendium</p>
-<h1>Słownik pojęć</h1>
-<p class="dek">Krótkie, uczciwe definicje terminów, które wracają w całym kompendium. Bez żargonu dla żargonu. Gdzie jest pełny dział, prowadzi odnośnik.</p>
+<p class="lab-kicker">Słownik pojęć</p>
+<h1>Słownik pojęć bez trudnego żargonu</h1>
+<p class="dek">Krótkie, ludzkie wyjaśnienia słów, które często przewijają się w artykułach o rynkach i statystyce. Najpierw prosty sens, a potem odnośnik do pełnego tekstu.</p>
 
 <input id="glos-filter" class="q-input" type="search" placeholder="Filtruj hasła w słowniku (np. Sharpe, Kelly, kointegracja, VaR)" autocomplete="off" spellcheck="false" aria-label="Filtruj słownik pojęć">
 <div class="pill-bar" id="glos-alpha" aria-label="Filtruj według pierwszej litery"></div>
@@ -16,103 +16,103 @@ permalink: /slownik/
 <dl class="glos" id="glos-list">
 
 <div class="glos-card"><dt>Alfa i beta</dt>
-<dd>Beta to część zwrotu, która wynika z ekspozycji na rynek (ruszasz się razem z nim). Alfa to nadwyżka ponad to, czego nie tłumaczy rynek ani znane czynniki. Większość rzekomej alfy okazuje się nierozpoznaną betą. {% assign p = P | where: "slug", "capm-i-faktory-skad-zwrot" | first %}{% if p %}<a href="{{ p.url | relative_url }}">CAPM i czynniki</a>{% endif %}</dd></div>
+<dd>Beta to wynik płynący z samego ruchu całego rynku (gdy giełda rośnie, Twój portfel rośnie z nią). Alfa to prawdziwa nadwyżka ponad ten wspólny ruch i znane czynniki. W praktyce większość rzekomych „superstrategii” daje po prostu ukrytą betę. {% assign p = P | where: "slug", "capm-i-faktory-skad-zwrot" | first %}{% if p %}<a href="{{ p.url | relative_url }}">CAPM i czynniki</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Arbitraż</dt>
-<dd>Zysk bez ryzyka z rozbieżności cen tego samego lub równoważnego aktywa. W praktyce niemal zawsze jest to arbitraż z ograniczeniami (koszty, kapitał, ryzyko domknięcia), a nie darmowy obiad.</dd></div>
+<dd>Zarobek wynikający z różnicy cen tego samego dobra na dwóch rynkach w tej samej chwili. Na papierze brzmi jak darmowe pieniądze, ale w realnym handlu zderza się z opłatami, limitem kapitału i ryzykiem, że ceny rozejdą się jeszcze bardziej przed zamknięciem zlecenia.</dd></div>
 
 <div class="glos-card"><dt>Autokorelacja</dt>
-<dd>Zależność szeregu od własnej przeszłości. Zwroty są prawie nieautoskorelowane, ale ich kwadraty już nie, co widać jako grupowanie zmienności. {% assign p = P | where: "slug", "szeregi-czasowe-arima-garch" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Szeregi czasowe</a>{% endif %}</dd></div>
+<dd>Sytuacja, w której dzisiejsze dane podpowiadają, co zdarzy się jutro. Same kierunki cen z dnia na dzień są niemal losowe, ale skala wahań już nie: spokojne okresy zwykle trwają w seriach, a burzliwe ciągną za sobą kolejne skoki. {% assign p = P | where: "slug", "szeregi-czasowe-arima-garch" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Szeregi czasowe</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Backtest</dt>
-<dd>Symulacja strategii na danych historycznych. Warunek konieczny, nigdy wystarczający: przy dość próbach świetny backtest jest gwarantowany nawet dla czystego szumu. {% assign p = P | where: "slug", "backtest-w-pythonie-szkielet" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Backtest w Pythonie</a>{% endif %}</dd></div>
+<dd>Sprawdzenie pomysłu na dawnych danych historycznych, tak jakby działał w przeszłości. To pierwszy potrzebny krok, nigdy gotowy dowód: gdybyś rzucał monetą tysiąc razy i wybrał najlepszą serię, też dostałbyś piękny wykres z przeszłości. {% assign p = P | where: "slug", "backtest-w-pythonie-szkielet" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Backtest w Pythonie</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Bootstrap</dt>
-<dd>Szacowanie rozkładu statystyki przez losowanie ze zwracaniem z własnej próby, bez założeń o rozkładzie. Dla danych zależnych w czasie stosuje się wersje blokowe. {% assign p = P | where: "slug", "bootstrap-i-testy-istotnosci" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Bootstrap i testy</a>{% endif %}</dd></div>
+<dd>Metoda sprawdzania pewności wyniku przez wielokrotne losowanie własnych fragmentów danych zamiast ślepego wierzenia w podręcznikowy wykres dzwonowy. Przy cenach giełdowych losuje się całe bloki dni, żeby nie popsuć naturalnej kolejności wahań. {% assign p = P | where: "slug", "bootstrap-i-testy-istotnosci" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Bootstrap i testy</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Carry</dt>
-<dd>Zysk z samego utrzymywania pozycji, gdy nic się nie dzieje (np. dodatnia różnica stóp w FX). Znany z tego, że zbiera drobne premie latami i oddaje je w jednym krachu. {% assign p = P | where: "slug", "carry-crash-kiedy-carry-trade-sie-zawala" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Carry i crash</a>{% endif %}</dd></div>
+<dd>Zarabianie na samym trzymaniu pozycji, gdy na rynku panuje spokój (np. na różnicy stóp procentowych między walutami). Strategia przypomina zbieranie drobnych monet przed walcem: działa miesiącami, po czym jeden gwałtowny krach zabiera wypracowany zysk. {% assign p = P | where: "slug", "carry-crash-kiedy-carry-trade-sie-zawala" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Carry i crash</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Contango i backwardation</dt>
-<dd>Kształt struktury terminowej. Contango: kontrakt droższy niż spot (rolowanie kosztuje). Backwardation: tańszy (rolowanie dopłaca). {% assign p = P | where: "slug", "kontrakty-terminowe-contango-backwardation" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kontrakty terminowe</a>{% endif %}</dd></div>
+<dd>Różnica między ceną towaru tu i teraz a ceną za kilka miesięcy w kontrakcie terminowym. W contango przyszła dostawa jest droższa (przedłużanie pozycji kosztuje), a w backwardation tańsza (przedłużanie daje niewielki plus). {% assign p = P | where: "slug", "kontrakty-terminowe-contango-backwardation" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kontrakty terminowe</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Deflated Sharpe Ratio</dt>
-<dd>Poprawiony wskaźnik Sharpe uwzględniający liczbę wypróbowanych strategii i nienormalność zwrotów. Odpowiada na pytanie, ile z wyniku to umiejętność, a ile szczęście z wielu prób. {% assign p = P | where: "slug", "dlaczego-twoj-sharpe-klamie-deflated-sharpe" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Czemu Sharpe kłamie</a>{% endif %}</dd></div>
+<dd>Uczciwsza wersja popularnego wskaźnika jakości wyniku, która bierze poprawkę na to, ile prób wykonałeś po drodze. Pokazuje, czy rezultat ma statystyczną wagę, czy po prostu wylosowałeś najlepszy z pięciuset wariantów. {% assign p = P | where: "slug", "dlaczego-twoj-sharpe-klamie-deflated-sharpe" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Czemu Sharpe kłamie</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Drawdown (obsunięcie)</dt>
-<dd>Spadek kapitału od ostatniego szczytu. Boli asymetrycznie: strata 50% wymaga zysku 100%, żeby wrócić do zera. {% assign p = P | where: "slug", "drawdown-matematyka-obsuniecia" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Matematyka obsunięcia</a>{% endif %}</dd></div>
+<dd>Spadek stanu konta od najwyższego punktu do kolejnego dołka. Straty bolą niesymetrycznie: gdy stracisz połowę kapitału, musisz później zarobić aż 100%, żeby wyjść z powrotem na zero. {% assign p = P | where: "slug", "drawdown-matematyka-obsuniecia" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Matematyka obsunięcia</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Dźwignia</dt>
-<dd>Kontrolowanie pozycji większej niż kapitał. Powiększa zysk i stratę symetrycznie, a przy automacie grozi wezwaniem do uzupełnienia depozytu i szybkim zerem.</dd></div>
+<dd>Granie za większą kwotę niż ta, którą naprawdę masz na koncie, dzięki pożyczce od brokera lub giełdy. Działa w obie strony z taką samą siłą: przyspiesza zarówno zysk, jak i moment wyzerowania rachunku.</dd></div>
 
 <div class="glos-card"><dt>Edge (przewaga)</dt>
-<dd>Statystyczna nadwyżka oczekiwana ponad koszty. Realna dopiero po odjęciu spreadu, prowizji i poślizgu, i tylko jeśli przetrwa poza próbą. Sam pomysł nie jest przewagą.</dd></div>
+<dd>Powtarzalna nadwyżka statystyczna, która zostaje w kieszeni już po zapłaceniu prowizji, różnicy między ceną kupna i sprzedaży oraz poślizgu cenowego, i nadal działa na nowych danych. Sam ciekawy pomysł jeszcze przewagi nie daje.</dd></div>
 
 <div class="glos-card"><dt>EMH (hipoteza rynku efektywnego)</dt>
-<dd>Teza, że ceny odzwierciedlają dostępną informację, więc trwałe bicie rynku jest trudne. Nie znaczy, że rynek ma zawsze rację, tylko że łatwej przewagi nie ma. {% assign p = P | where: "slug", "hipoteza-rynku-efektywnego-najwiekszy-spor" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Spór o EMH</a>{% endif %}</dd></div>
+<dd>Twierdzenie, że ceny zazwyczaj odzwierciedlają już większość publicznych wiadomości, więc łatwy i stały zarobek ponad rynek należy do rzadkości. Nie znaczy, że giełda ma zawsze rację, ale że proste sztuczki nie działają długo. {% assign p = P | where: "slug", "hipoteza-rynku-efektywnego-najwiekszy-spor" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Spór o EMH</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Expected Shortfall (ES)</dt>
-<dd>Średnia strata w najgorszych scenariuszach ponad próg VaR. Lepsza od VaR, bo mówi, jak źle jest w ogonie, a nie tylko gdzie ogon się zaczyna. {% assign p = P | where: "slug", "miary-ryzyka-var-expected-shortfall" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Miary ryzyka</a>{% endif %}</dd></div>
+<dd>Średnia strata w tych kilku procentach najgorszych dni na rynku. Jest dużo bardziej praktyczna niż zwykły limit VaR, bo mówi, jak głęboki będzie krach, kiedy sytuacja już wymknie się spod kontroli. {% assign p = P | where: "slug", "miary-ryzyka-var-expected-shortfall" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Miary ryzyka</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Grube ogony</dt>
-<dd>Rzadkie zdarzenia ekstremalne są znacznie częstsze, niż przewiduje rozkład normalny. Dlatego modele oparte na normalności zaniżają ryzyko krachu. {% assign p = P | where: "slug", "stylizowane-fakty-rynkow-grube-ogony" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Stylizowane fakty</a>{% endif %}</dd></div>
+<dd>Zjawisko polegające na tym, że gwałtowne krachy i euforie zdarzają się na rynkach dużo częściej, niż zakłada klasyczna szkolna krzywa dzwonowa. Przez to modele liczone „jak ze spokojnego podręcznika” regularnie zaniżają ryzyko katastrofy. {% assign p = P | where: "slug", "stylizowane-fakty-rynkow-grube-ogony" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Stylizowane fakty</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>HMM (ukryty model Markowa)</dt>
-<dd>Model z nieobserwowanymi stanami (np. spokój, burza) generującymi obserwacje. Narzędzie kontekstu, nie sygnał wejścia. {% assign p = P | where: "slug", "lancuchy-markowa-i-hmm" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Łańcuchy Markowa i HMM</a>{% endif %}</dd></div>
+<dd>Sposób opisu rynku za pomocą ukrytych stanów (na przykład: okres spokojny albo czas paniki), z których każdy ma inną zmienność. Pomaga zrozumieć tło, ale sam nie jest przyciskiem „kupuj teraz”. {% assign p = P | where: "slug", "lancuchy-markowa-i-hmm" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Łańcuchy Markowa i HMM</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Kelly (kryterium)</dt>
-<dd>Wzór na wielkość pozycji maksymalizującą długoterminowe tempo wzrostu kapitału. Pełny Kelly jest zwykle za agresywny, stąd praktyka ułamka Kelly. {% assign p = P | where: "slug", "ile-powinienes-grac-kelly-i-sizing" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kelly i sizing</a>{% endif %}</dd></div>
+<dd>Wzór matematyczny pokazujący, jaką część portfela postawić na jedno zagranie, żeby kapitał rósł najszybciej na przestrzeni lat. W praktyce stawia się najwyżej połowę lub ćwierć tej kwoty, bo pełna stawka Kelly powoduje bolesne wahania rachunku. {% assign p = P | where: "slug", "ile-powinienes-grac-kelly-i-sizing" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kelly i sizing</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Kointegracja</dt>
-<dd>Sytuacja, gdy dwa niestacjonarne szeregi mają stacjonarną kombinację liniową, czyli spread wracający do średniej. Fundament pairs tradingu, bywa niestabilny w czasie. {% assign p = P | where: "slug", "stacjonarnosc-i-kointegracja" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Stacjonarność i kointegracja</a>{% endif %}</dd></div>
+<dd>Sytuacja, gdy dwa aktywa wędrują w długim okresie razem, jak dwie osoby spacerujące na elastycznej smyczy. Czasem jedna wyjdzie naprzód, potem wraca do drugiej, co wykorzystują strategie na pary walut lub spółek, choć „smycz” potrafi pęknąć w kryzysie. {% assign p = P | where: "slug", "stacjonarnosc-i-kointegracja" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Stacjonarność i kointegracja</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Kurtoza</dt>
-<dd>Miara grubości ogonów rozkładu. Wysoka kurtoza znaczy więcej ekstremów, niż sugeruje sama zmienność. {% assign p = P | where: "slug", "prawdopodobienstwo-i-rozklady" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Prawdopodobieństwo i rozkłady</a>{% endif %}</dd></div>
+<dd>Liczba opisująca, jak często w danych pojawiają się skrajne wyskoki. Wysoka kurtoza ostrzega, że chociaż przez większość czasu jest spokojnie, raz na jakiś czas przyjdzie potężne uderzenie. {% assign p = P | where: "slug", "prawdopodobienstwo-i-rozklady" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Prawdopodobieństwo i rozkłady</a>{% endif %}</dd></div>
 
-<div class="glos-card"><dt>Look-ahead bias</dt>
-<dd>Użycie w decyzji informacji, która w danym momencie nie była jeszcze dostępna. Najczęstszy sposób, w jaki backtest sam siebie oszukuje. {% assign p = P | where: "slug", "look-ahead-w-kodzie-realizm" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Look-ahead w kodzie</a>{% endif %}</dd></div>
+<div class="glos-card"><dt>Look-ahead bias (podglądanie przyszłości)</dt>
+<dd>Błąd, w którym program testowy niechcący korzysta z informacji, która w chwili podejmowania decyzji jeszcze nie istniała (np. bierze maksimum całego dnia przed jego końcem). To najczęstsza przyczyna bajecznych wykresów na papierze, które sypią się od pierwszego dnia na żywo. {% assign p = P | where: "slug", "look-ahead-w-kodzie-realizm" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Look-ahead w kodzie</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Maker i taker</dt>
-<dd>Maker dostarcza płynność (zlecenie z limitem czeka w księdze), taker ją zabiera (zlecenie rynkowe). Giełdy różnicują opłaty między nimi. {% assign p = P | where: "slug", "kolejka-zlecen-priorytet-cena-czas" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kolejka zleceń</a>{% endif %}</dd></div>
+<dd>Maker wystawia zlecenie z limitem ceny i cierpliwie czeka, dodając oferty do rynku. Taker chce kupić lub sprzedać natychmiast, zabierając gotową ofertę z listy. Giełdy zwykle nagradzają makerów niższą prowizją. {% assign p = P | where: "slug", "kolejka-zlecen-priorytet-cena-czas" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Kolejka zleceń</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Martyngał</dt>
-<dd>Proces, w którym najlepszą prognozą jutra jest dziś. Jeśli cena jest martyngałem, prosta przewaga kierunkowa nie istnieje. {% assign p = P | where: "slug", "procesy-stochastyczne-random-walk" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Procesy stochastyczne</a>{% endif %}</dd></div>
+<dd>Proces losowy, w którym najlepszym zgadnięciem jutra jest dzisiejsza wartość (jak przy idealnym rzucie uczciwą monetą). Jeśli cena zachowuje się w ten sposób, żadne wróżenie z kierunku na wykresie nie daje matematycznej przewagi. {% assign p = P | where: "slug", "procesy-stochastyczne-random-walk" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Procesy stochastyczne</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Mikrostruktura</dt>
-<dd>Badanie tego, jak faktycznie powstaje cena: księga zleceń, spread, przepływ, koszty wykonania. Poziom, na którym ginie większość przewag detalicznych. {% assign p = P | where: "slug", "jak-dziala-ksiega-zlecen" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Księga zleceń</a>{% endif %}</dd></div>
+<dd>Mechanika drobnych detali handlu: jak dokładnie układają się zlecenia kupna i sprzedaży, ile wynosi różnica cen, kiedy znika płynność i jakie są realne koszty wejścia. Na tym poziomie przepada większość strategii, które wyglądały dobrze na wykresie dziennym. {% assign p = P | where: "slug", "jak-dziala-ksiega-zlecen" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Księga zleceń</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Order flow (przepływ zleceń)</dt>
-<dd>Strumień kupna i sprzedaży, który realnie przesuwa cenę. Zagregowany bywa kontekstem, ale u detalisty rzadko daje przewagę po kosztach. {% assign p = P | where: "slug", "order-flow-jak-przeplyw-rusza-kurs" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Order flow</a>{% endif %}</dd></div>
+<dd>Rzeczywista fala agresywnych zleceń kupna i sprzedaży, która w praktyce przesuwa kurs w górę albo w dół. Obserwowanie tego strumienia pomaga zrozumieć nastrój chwili, ale po prowizjach i poślizgu rzadko wystarcza drobnemu graczowi do stałego zarobku. {% assign p = P | where: "slug", "order-flow-jak-przeplyw-rusza-kurs" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Order flow</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Overfitting (przeuczenie)</dt>
-<dd>Dopasowanie modelu lub parametrów do przypadkowego szumu w danych zamiast do trwałej struktury. Objawia się świetnym wynikiem w próbie i rozpadem poza nią. {% assign p = P | where: "slug", "data-snooping-jak-finanse-sie-oszukuja" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Data snooping</a>{% endif %}</dd></div>
+<dd>Takie dostrojenie reguł modelu, że zamiast chwytać prawdziwą zależność, zapamiętuje on zwykły szum z dawnego wykresu, tak jak uczeń wkuwający odpowiedzi do jednego testu zamiast rozumieć przedmiot. Na historii wygląda świetnie, a na nowych danych od razu zawodzi. {% assign p = P | where: "slug", "data-snooping-jak-finanse-sie-oszukuja" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Data snooping</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>PCA (analiza głównych składowych)</dt>
-<dd>Obrót danych do osi nieskorelowanych, uporządkowanych od największej zmienności. Redukuje wymiar i wydobywa wspólne czynniki, ale bywa niestabilna. {% assign p = P | where: "slug", "algebra-liniowa-pca-w-quant" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Algebra liniowa i PCA</a>{% endif %}</dd></div>
+<dd>Narzędzie matematyczne porządkujące dziesiątki podobnych wykresów w kilka głównych kierunków ruchu. Ułatwia widzenie całości rynku, choć w kryzysie te kierunki potrafią się gwałtownie zmienić. {% assign p = P | where: "slug", "algebra-liniowa-pca-w-quant" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Algebra liniowa i PCA</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Poślizg (slippage)</dt>
-<dd>Różnica między ceną oczekiwaną a uzyskaną. Rośnie przy niskiej płynności i szybkim rynku, i potrafi zjeść cały teoretyczny zysk. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Koszty transakcji</a>{% endif %}</dd></div>
+<dd>Różnica między ceną, którą widziałeś przy kliknięciu „kup”, a ceną, po której zlecenie naprawdę weszło na rynek. Gdy na rynku jest mało ofert albo cena skacze w trakcie wiadomości, poślizg potrafi zjeść cały zaplanowany zysk. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Koszty transakcji</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Reżim rynku</dt>
-<dd>Utrzymujący się stan o określonej charakterystyce (np. niska zmienność, trend, panika). Rozpoznawalny z opóźnieniem, przydatny jako kontekst, nie jako sygnał. {% assign p = P | where: "slug", "jak-rozpoznac-rezim-rynku" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Reżim rynku</a>{% endif %}</dd></div>
+<dd>Dłuższy etap, w którym rynek zachowuje się w określony sposób, na przykład spokojnie dryfuje albo wpada w gwałtowną zmienność. Zazwyczaj da się go zauważyć dopiero po fakcie, dlatego przydaje się jako hamulec ryzyka, a nie jako gotowy sygnał. {% assign p = P | where: "slug", "jak-rozpoznac-rezim-rynku" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Reżim rynku</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Sharpe (wskaźnik)</dt>
-<dd>Zwrot ponad stopę wolną od ryzyka na jednostkę zmienności. Popularny i łatwy do zawyżenia przez wybór najlepszej z wielu prób. {% assign p = P | where: "slug", "dlaczego-twoj-sharpe-klamie-deflated-sharpe" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Deflated Sharpe</a>{% endif %}</dd></div>
+<dd>Popularna miara pokazująca, ile zysku udało się wycisnąć ponad bezpieczne lokaty w stosunku do codziennych wahań portfela. Łatwo ją sztucznie podkręcić, testując dziesiątki wariantów i pokazując potem tylko najlepszy z nich. {% assign p = P | where: "slug", "dlaczego-twoj-sharpe-klamie-deflated-sharpe" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Deflated Sharpe</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Spread</dt>
-<dd>Różnica między ceną kupna a sprzedaży. Pierwszy i najbardziej pewny koszt każdej transakcji, płacony przy wejściu i wyjściu. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">TCA</a>{% endif %}</dd></div>
+<dd>Różnica między najniższą ceną, po której ktoś chce Ci coś sprzedać, a najwyższą, po której ktoś chce od Ciebie kupić. To pierwszy pewny koszt każdej transakcji: już w sekundzie zakupu jesteś lekko na minusie. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">TCA</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>TCA (analiza kosztów transakcji)</dt>
-<dd>Rozłożenie realnego kosztu handlu na spread, prowizję, wpływ na rynek i poślizg. Bez niej brutto myli się z netto. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Ile kosztuje trade</a>{% endif %}</dd></div>
+<dd>Uczciwy rachunek wszystkiego, co zabiera część wyniku po drodze: spreadu, prowizji, poślizgu i wpływu własnego zlecenia na cenę. Bez niej zysk przed kosztami myli się z prawdziwym wynikiem netto. {% assign p = P | where: "slug", "ile-naprawde-kosztuje-twoj-trade-tca" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Ile kosztuje trade</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>VaR (wartość zagrożona)</dt>
-<dd>Próg straty, którego z zadanym prawdopodobieństwem nie przekroczysz w danym okresie. Mówi, gdzie zaczyna się ogon, nie jak głęboki jest. {% assign p = P | where: "slug", "miary-ryzyka-var-expected-shortfall" | first %}{% if p %}<a href="{{ p.url | relative_url }}">VaR i ES</a>{% endif %}</dd></div>
+<dd>Granica straty, której przy założonym prawdopodobieństwie nie powinieneś przekroczyć w zwykły dzień. Pokazuje tylko próg alarmowy, nie mówi, ile stracisz, gdy próg już pęknie. {% assign p = P | where: "slug", "miary-ryzyka-var-expected-shortfall" | first %}{% if p %}<a href="{{ p.url | relative_url }}">VaR i ES</a>{% endif %}</dd></div>
 
-<div class="glos-card"><dt>Walk-forward</dt>
-<dd>Walidacja, w której stroisz parametry na jednym oknie, testujesz na kolejnym i przesuwasz się w czasie. Uczciwsza niż optymalizacja na całej historii. {% assign p = P | where: "slug", "optymalizacja-walk-forward-w-kodzie" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Walk-forward</a>{% endif %}</dd></div>
+<div class="glos-card"><dt>Walk-forward (test kroczący w czasie)</dt>
+<dd>Sposób sprawdzania modelu po kawałku: ustawiasz reguły na jednym okresie, sprawdzasz na następnym miesiącu i przesuwasz okno dalej w przyszłość. Jest o wiele uczciwszy niż dopasowanie parametrów do całej historii naraz. {% assign p = P | where: "slug", "optymalizacja-walk-forward-w-kodzie" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Walk-forward</a>{% endif %}</dd></div>
 
 <div class="glos-card"><dt>Zmienność i VRP</dt>
-<dd>Zmienność to skala wahań. Premia za ryzyko zmienności (VRP) to nadwyżka zmienności implikowanej z opcji nad tą, która się realizuje. {% assign p = P | where: "slug", "zmiennosc-prognoza-premia-ryzyka" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Zmienność</a>{% endif %}</dd></div>
+<dd>Zmienność mówi po prostu, jak mocno cena potrafi się wahać. Premia za ryzyko zmienności (VRP) to różnica między strachem wycenionym z góry w opcjach a tym, jak spokojny okazał się później rynek. {% assign p = P | where: "slug", "zmiennosc-prognoza-premia-ryzyka" | first %}{% if p %}<a href="{{ p.url | relative_url }}">Zmienność</a>{% endif %}</dd></div>
 
 </dl>
 

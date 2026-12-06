@@ -2,17 +2,17 @@
 <section class="brain-context" id="brain-context" aria-labelledby="brain-context-title" data-slug="{{ page.slug }}" data-src="{{ '/brain.json' | relative_url }}" data-build="{{ site.time | date: '%s' }}">
   <div class="bc-head">
     <div>
-      <p class="bc-kicker">Second Brain</p>
-      <p class="bc-title" id="brain-context-title">Ten wpis w grafie wiedzy</p>
+      <p class="bc-kicker">Mapa powiązań</p>
+      <p class="bc-title" id="brain-context-title">Jak ten wpis łączy się z resztą</p>
     </div>
     <a class="bc-open" href="{{ '/brain/' | relative_url }}?node={{ page.slug | uri_escape }}">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8.3 7l7.3.8M16.6 10.1l-5 6M7.4 8.3l1.8 7.4"/></svg>
-      Otwórz w Grafie Wiedzy
+      Pokaż na mapie wiedzy
     </a>
   </div>
 
   {%- if bc_prov.size > 0 %}
-  <div class="bc-prov" aria-label="Proweniencja w Public Truth Map">
+  <div class="bc-prov" aria-label="Której bramki dowodowej dotyczy ten wpis">
     {%- for item in bc_prov %}
     {%- assign gnum = item.gate | remove: "gate-" -%}
     {%- assign gate = site.data.truth.ladder | where: "step", gnum | first -%}
@@ -22,8 +22,8 @@
         <span class="bc-gate-id">Bramka 0{{ gate.step }}</span>
         <strong class="bc-gate-name">{{ gate.title }}</strong>
         <span class="badge {% if gate.state == 'done' %}badge-ok{% elsif gate.state == 'active' %}badge-lock{% else %}badge-mut{% endif %}">{{ gate.badge }}</span>
-        <span class="badge {% if item.rel == 'falsifies' %}badge-lock{% elsif item.rel == 'proves' %}badge-ok{% else %}badge-mut{% endif %}">{% case item.rel %}{% when 'proves' %}POTWIERDZA{% when 'falsifies' %}FALSYFIKUJE{% when 'blocks' %}BLOKUJE{% else %}KONTEKST{% endcase %}</span>
-        {%- if item.epoch == 'historical' %}<span class="badge badge-mut">HISTORICAL FACT</span>{% elsif item.epoch == 'reference' %}<span class="badge badge-mut">MATERIAŁ METODY</span>{% endif %}
+        <span class="badge {% if item.rel == 'falsifies' %}badge-lock{% elsif item.rel == 'proves' %}badge-ok{% else %}badge-mut{% endif %}">{% case item.rel %}{% when 'proves' %}POTWIERDZA{% when 'falsifies' %}OBALA{% when 'blocks' %}BLOKUJE{% else %}KONTEKST{% endcase %}</span>
+        {%- if item.epoch == 'historical' %}<span class="badge badge-mut">FAKT HISTORYCZNY</span>{% elsif item.epoch == 'reference' %}<span class="badge badge-mut">MATERIAŁ METODY</span>{% endif %}
       </div>
       <p class="bc-note">{{ item.note }}</p>
       {%- if item.flags and item.flags.size > 0 %}
@@ -37,13 +37,13 @@
     </div>
     {%- endif %}
     {%- endfor %}
-    <p class="bc-prov-foot">Stan bramek pochodzi z <a href="{{ '/status/' | relative_url }}">Public Truth Map</a> ({{ site.data.truth.epoch }}, {{ site.data.truth.updated_label }}).</p>
+    <p class="bc-prov-foot">Stan bramek bierzemy z <a href="{{ '/status/' | relative_url }}">publicznej mapy stanu</a> ({{ site.data.truth.epoch }}, aktualizacja {{ site.data.truth.updated_label }}).</p>
   </div>
   {%- endif %}
 
   <div class="bc-grid">
     <div class="bc-col">
-      <p class="bc-label">Wzmiankowane w (Backlinks) <span class="bc-n" data-bc-count="in"></span></p>
+      <p class="bc-label">Linkują tutaj <span class="bc-n" data-bc-count="in"></span></p>
       <ul class="bc-list" id="brain-backlinks"><li class="bc-empty">Ładowanie połączeń z grafu wiedzy.</li></ul>
     </div>
     <div class="bc-col">
