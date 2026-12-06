@@ -130,6 +130,27 @@ section_label: Luźne tematy
 3. Uruchomienie `python3 .github/scripts/validate_editorial.py` przed utworzeniem PR.
 4. Przełącznik ujawnień partnerskich znajduje się w `_data/partners.yml` (`enabled: false` domyślnie; polityka dostępna na `/partnerstwa/`).
 
+## Second Brain i obieg codziennych publikacji
+
+Witryna ma warstwę „drugiego mózgu”, która łączy wszystkie wpisy w jeden graf wiedzy i aktualizuje się przy każdym buildzie.
+
+| Element | Rola |
+|---|---|
+| `/brain/` (`brain.html` + `assets/js/brain-graph.js`) | interaktywny graf (Canvas, bez bibliotek): wyszukiwarka, filtry, inspektor węzła z backlinkami i proweniencją, link do węzła `/brain/?node=slug-wpisu` |
+| `_data/knowledge.yml` | kuratorowany rejestr: 13 ścieżek edukacji (`branches`), powiązania wpisów z bramkami Truth Map (`provenance`) i mosty pojęciowe między światami (`bridges`) |
+| `/brain.json` | graf generowany przez Liquid: węzły (wpisy, ścieżki, bramki) oraz połączenia `cites`, `branch`, `proves`/`falsifies`/`blocks`/`context` i `bridge` |
+| `/llms.txt` | publiczny indeks Markdown dla modeli językowych: zasady epistemiczne, pełny stan Truth Map i lista publikacji z adresami absolutnymi |
+| `_includes/brain-context.html` | blok pod każdym artykułem: statyczna proweniencja z Truth Map oraz dynamiczne backlinki, cytowania i mosty |
+
+Jak nowy codzienny wpis trafia do grafu:
+
+1. Każdy plik w `_posts/` staje się węzłem automatycznie (kategoria `luzne` trafia do świata Poza wykresem, pozostałe do Lab & Rynki).
+2. Każdy link w treści do innego wpisu, np. `[tekst](/dlogic-quant/2026/07/09/stylizowane-fakty-rynkow-grube-ogony/)` albo `{{ '/2026/07/09/stylizowane-fakty-rynkow-grube-ogony/' | relative_url }}`, staje się cytowaniem. Wpis docelowy pokaże go w sekcji „Wzmiankowane w (Backlinks)” bez żadnej ręcznej konfiguracji.
+3. Wpis edukacyjny dopisujemy do odpowiedniej ścieżki w `branches` (lista `slugs`), a esej Poza wykresem może dostać most w `bridges` (`from`, `to`, `note`).
+4. Wpis Chronicle lub Research, który zmienia stan bramki, dopisujemy do `provenance` (`slug`, `gate: gate-N`, `rel`, `epoch`, `note`, `flags`). Wartości flag są czytane na żywo z `_data/truth.yml`, więc w rejestrze podajemy wyłącznie klucze.
+
+Slug to nazwa pliku bez prefiksu daty: `2026-12-06-falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony.md` ma slug `falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony`. Rejestr nie może zawierać wymyślonych liczb ani odniesień do prywatnej infrastruktury.
+
 ## Zastrzeżenie
 
 Materiały mają charakter badawczy i edukacyjny. Nie są poradą inwestycyjną, sygnałem transakcyjnym ani obietnicą wyniku. Każda zmiana statusu wykonawczego wymaga odrębnej, audytowalnej ścieżki dowodowej i jest publikowana w Public Truth Map.

@@ -1,0 +1,96 @@
+---
+layout: null
+permalink: /llms.txt
+sitemap: false
+---
+{%- assign truth = site.data.truth -%}
+{%- assign chron = site.posts | where: "category", "algo" -%}
+{%- assign res = site.posts | where: "category", "research" -%}
+{%- assign loose = site.posts | where: "category", "luzne" -%}
+# D-LOGIC Quant Research Lab
+
+> {{ site.description | strip_newlines | strip }}
+
+Polskojęzyczne, publiczne laboratorium badawcze: kronika budowy systemu quant prowadzona metodą falsyfikacji, baza wiedzy o rynkach oraz dział Poza wykresem o AI, nauce, historii i technologii. Ten plik jest indeksem dla modeli językowych i narzędzi badawczych. Generuje go Jekyll przy każdym buildzie z tych samych danych co witryna.
+
+## Zasady epistemiczne i granica publikacji
+
+- Treści są w 100% publiczne i mają charakter badawczy oraz edukacyjny.
+- Falsification-first: wynik REJECTED lub INCONCLUSIVE ma tę samą rangę publikacyjną co PASS. Hipotezy i kryteria odrzucenia są zamrażane (preregistracja SHA-256) przed odczytem danych OOS.
+- Zielony test, działający interfejs albo dobry backtest nie są przedstawiane jako dowód przewagi rynkowej.
+- Zero sygnałów transakcyjnych, rekomendacji, danych rachunku, kapitału, numerów kont, nazw instrumentów, progów, parametrów i reguł egzekucji.
+- Aktualny stan twierdzeń jest utrzymywany wyłącznie w Public Truth Map. Przy cytowaniu liczb używaj wartości z sekcji poniżej i podawaj datę aktualizacji.
+
+## Public Truth Map (stan na żywo)
+
+- Epoka: {{ truth.epoch }}
+- Aktualizacja: {{ truth.updated_iso }} ({{ truth.updated_label }})
+- Podsumowanie: {{ truth.summary }}
+- Źródło: {{ '/status/' | absolute_url }}
+
+### Bramki ({{ truth.ladder | size }})
+{% for g in truth.ladder %}
+- Bramka 0{{ g.step }} · {{ g.title }} [{{ g.badge }}]: {{ g.detail }}
+{%- endfor %}
+
+### Flagi stanu ({{ truth.flags | size }})
+{% for f in truth.flags %}
+- {{ f.key }} = {{ f.value }} ({{ f.tone }}): {{ f.note }}
+{%- endfor %}
+
+## Punkty wejścia
+
+- [Second Brain: graf wiedzy]({{ '/brain/' | absolute_url }}): interaktywny graf publikacji, ścieżek edukacji, bramek Truth Map, cytowań i mostów pojęciowych.
+- [brain.json]({{ '/brain.json' | absolute_url }}): ten sam graf w formacie JSON (węzły, cytowania, proweniencja, mosty).
+- [Public Truth Map]({{ '/status/' | absolute_url }}): fakty, wyniki falsyfikacji i zablokowane bramki.
+- [Narzędzia]({{ '/narzedzia/' | absolute_url }}): kalkulatory edukacyjne liczone lokalnie w przeglądarce.
+- [Edukacja]({{ '/edukacja/' | absolute_url }}): trzynaście ścieżek wiedzy o rynkach, statystyce i kodzie.
+- [Słownik]({{ '/slownik/' | absolute_url }}): definicje pojęć quant.
+- [Zasady publicznych twierdzeń]({{ '/public-claims/' | absolute_url }}): słownik statusów i granic wnioskowania.
+- [RSS]({{ '/feed.xml' | absolute_url }}): pełna treść 25 najnowszych publikacji.
+
+## D-LOGIC Chronicle ({{ chron | size }})
+{% for p in chron %}
+- [{{ p.title }}]({{ p.url | absolute_url }}): {{ p.description | default: p.dek | strip_html | strip_newlines }}
+{%- endfor %}
+
+## Research ({{ res | size }})
+{% for p in res %}
+- [{{ p.title }}]({{ p.url | absolute_url }}): {{ p.description | default: p.dek | strip_html | strip_newlines }}
+{%- endfor %}
+
+## Edukacja: 13 ścieżek
+{% for b in site.data.knowledge.branches %}
+### {{ forloop.index }}. {{ b.name }}
+
+{{ b.desc }}
+{% for s in b.slugs %}
+{%- assign p = site.posts | where: "slug", s | first %}
+{%- if p %}
+- [{{ p.title }}]({{ p.url | absolute_url }})
+{%- endif %}
+{%- endfor %}
+{% endfor %}
+## Poza wykresem ({{ loose | size }})
+{% for p in loose %}
+- [{{ p.title }}]({{ p.url | absolute_url }}): {{ p.description | default: p.dek | strip_html | strip_newlines }}
+{%- endfor %}
+
+## Mosty pojęciowe
+{% for br in site.data.knowledge.bridges %}
+{%- assign pa = site.posts | where: "slug", br.from | first %}
+{%- assign pb = site.posts | where: "slug", br.to | first %}
+{%- if pa and pb %}
+- {{ pa.title }} oraz {{ pb.title }}: {{ br.note }}
+{%- endif %}
+{%- endfor %}
+
+## Archiwum analiz (czerwiec 2026, zapis historyczny)
+{% for p in site.posts %}
+{%- assign pcat = p.category | default: "analizy" %}
+{%- if pcat == "analizy" %}
+- [{{ p.title }}]({{ p.url | absolute_url }})
+{%- endif %}
+{%- endfor %}
+
+Materiały mają charakter badawczy i edukacyjny. Nie są poradą inwestycyjną, sygnałem transakcyjnym ani obietnicą wyniku.

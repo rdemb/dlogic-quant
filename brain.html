@@ -1,0 +1,146 @@
+---
+layout: default
+title: "Second Brain: graf wiedzy"
+description: "Interaktywny graf wiedzy D-LOGIC: wszystkie publikacje, 13 ścieżek edukacji, 6 bramek Public Truth Map, prawdziwe cytowania między wpisami i mosty do działu Poza wykresem."
+permalink: /brain/
+---
+{% assign kb = site.data.knowledge %}
+{% assign ladder = site.data.truth.ladder %}
+{% assign gates_done = ladder | where: "state", "done" %}
+{% assign gates_active = ladder | where: "state", "active" %}
+{% assign gates_blocked = ladder | where: "state", "blocked" %}
+{% assign outside_posts = site.posts | where: "category", "luzne" %}
+{% assign lab_count = site.posts.size | minus: outside_posts.size %}
+{% assign branch_edges = 0 %}{% for b in kb.branches %}{% assign branch_edges = branch_edges | plus: b.slugs.size %}{% endfor %}
+{% assign curated_edges = branch_edges | plus: kb.provenance.size | plus: kb.bridges.size %}
+
+<div class="brain-page" id="brain-app" data-src="{{ '/brain.json' | relative_url }}" data-build="{{ site.time | date: '%s' }}">
+  <header class="brain-hero">
+    <p class="lab-kicker">Second Brain · Research Wiki</p>
+    <h1>Graf wiedzy D-LOGIC</h1>
+    <p class="dek">Każda publikacja, trzynaście ścieżek edukacji i sześć bramek Public Truth Map w jednej sieci. Linie pokazują prawdziwe cytowania z treści wpisów, kuratorowaną proweniencję dowodów oraz mosty między Labem a działem Poza wykresem.</p>
+  </header>
+
+  <div class="brain-telemetry" aria-label="Telemetria grafu">
+    <div class="bt-cell">
+      <span class="bt-k">Publikacje</span>
+      <strong class="bt-v">{{ site.posts | size }}</strong>
+      <span class="bt-s">{{ lab_count }} Lab · {{ outside_posts | size }} Poza wykresem</span>
+    </div>
+    <div class="bt-cell">
+      <span class="bt-k">Bramki Truth Map</span>
+      <strong class="bt-v">{{ ladder | size }}</strong>
+      <span class="bt-s">{{ gates_done | size }} DONE · {{ gates_active | size }} FAIL · {{ gates_blocked | size }} LOCKED</span>
+    </div>
+    <div class="bt-cell">
+      <span class="bt-k">Połączenia</span>
+      <strong class="bt-v" data-stat="links">{{ curated_edges }}</strong>
+      <span class="bt-s">ścieżki, proweniencja, mosty, cytowania</span>
+    </div>
+    <div class="bt-cell">
+      <span class="bt-k">Backlinks</span>
+      <strong class="bt-v" data-stat="backlinks">·</strong>
+      <span class="bt-s">cytowania między wpisami</span>
+    </div>
+    <div class="bt-feeds">
+      <a class="telemetry-link" href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
+      <a class="telemetry-link" href="{{ '/brain.json' | relative_url }}">brain.json</a>
+    </div>
+  </div>
+
+  <div class="brain-controls">
+    <div class="brain-search-box">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="brain-search" class="brain-search" type="search" placeholder="Szukaj węzła: Kelly, OOS, atom, płynność" autocomplete="off" spellcheck="false" aria-label="Szukaj w grafie wiedzy" aria-controls="brain-results">
+      <ul class="brain-results" id="brain-results" hidden></ul>
+    </div>
+    <div class="brain-filters" id="brain-filters" data-fluid role="group" aria-label="Filtr kategorii grafu">
+      <button type="button" class="brain-filter on" data-filter="all" aria-pressed="true">Wszystkie</button>
+      <button type="button" class="brain-filter" data-filter="lab" aria-pressed="false"><i class="k-lab" aria-hidden="true"></i>Lab &amp; Rynki</button>
+      <button type="button" class="brain-filter" data-filter="outside" aria-pressed="false"><i class="k-outside" aria-hidden="true"></i>Poza wykresem</button>
+      <button type="button" class="brain-filter" data-filter="truth" aria-pressed="false"><i class="k-truth" aria-hidden="true"></i>Dowody &amp; Bramki</button>
+      <button type="button" class="brain-filter" data-filter="bridge" aria-pressed="false"><i class="k-bridge" aria-hidden="true"></i>Mosty</button>
+    </div>
+  </div>
+  <p class="brain-status" id="brain-status" aria-live="polite"></p>
+
+  <div class="brain-stage">
+    <div class="brain-canvas-wrap">
+      <canvas class="brain-canvas" id="brain-canvas" tabindex="0" role="img" aria-label="Interaktywny graf wiedzy: {{ site.posts | size }} publikacji, {{ kb.branches | size }} ścieżek edukacji i {{ ladder | size }} bramek Public Truth Map. Pełna lista połączeń znajduje się w indeksie pod grafem." aria-describedby="brain-help"></canvas>
+      <span class="brain-pulse" id="brain-pulse" aria-hidden="true" hidden></span>
+      <div class="brain-loading" aria-hidden="true"><span></span>Układam graf wiedzy</div>
+      <div class="brain-zoom" role="group" aria-label="Powiększenie grafu">
+        <button type="button" data-zoom="in" aria-label="Przybliż" title="Przybliż (+)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" data-zoom="out" aria-label="Oddal" title="Oddal (-)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" data-zoom="fit" aria-label="Dopasuj widok" title="Dopasuj widok (0)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="brain-legend" aria-hidden="true">
+        <span><i class="lg-node k-lab"></i>Lab &amp; Rynki</span>
+        <span><i class="lg-node k-outside"></i>Poza wykresem</span>
+        <span><i class="lg-node k-branch"></i>Ścieżka wiedzy</span>
+        <span><i class="lg-node k-truth"></i>Bramka Truth Map</span>
+        <span><i class="lg-edge e-cites"></i>Cytowanie</span>
+        <span><i class="lg-edge e-proves"></i>Dowód</span>
+        <span><i class="lg-edge e-falsifies"></i>Falsyfikacja</span>
+        <span><i class="lg-edge e-bridge"></i>Most</span>
+      </div>
+      <p class="brain-help" id="brain-help">Przeciągnij tło, aby przesunąć, kółkiem lub szczypnięciem zmień skalę. Kliknij węzeł, aby otworzyć inspektor. Klawiatura na grafie: plus, minus, 0 dopasowuje widok, Enter otwiera wybrany wpis, Esc czyści wybór.</p>
+    </div>
+
+    <aside class="brain-inspector" id="brain-inspector" aria-live="polite" aria-label="Inspektor węzła">
+      <div class="bi-top"><span class="bi-type">Inspektor węzła</span></div>
+      <h2 class="bi-title">Wybierz węzeł w grafie</h2>
+      <p class="bi-desc">Inspektor pokaże status w Public Truth Map, wpisy, które linkują do wybranego tekstu (backlinks), jego cytowania, ścieżkę wiedzy oraz mosty pojęciowe do drugiego świata.</p>
+      <ul class="bi-hints">
+        <li><b>Lab &amp; Rynki.</b> Chronicle, Research, Edukacja i archiwum analiz.</li>
+        <li><b>Poza wykresem.</b> Fizyka, AI, historia i cyberbezpieczeństwo.</li>
+        <li><b>Bramki.</b> Sześć etapów od preregistracji do LIVE, z kronikami jako dowodami.</li>
+      </ul>
+      <p class="bi-tip">Link do konkretnego węzła: <code>/brain/?node=slug-wpisu</code></p>
+    </aside>
+  </div>
+
+  <details class="lab-details brain-index" id="brain-index">
+    <summary>Indeks połączeń: bramki, mosty i ścieżki (dostępny z klawiatury)</summary>
+    <div class="lab-details-body">
+      <h3 class="bx-h">Bramki Public Truth Map i ich dowody</h3>
+      <ol class="bx-gates">
+      {% for g in ladder %}
+        {% assign gid = 'gate-' | append: g.step %}
+        {% assign gp = kb.provenance | where: "gate", gid %}
+        <li class="bx-gate is-{{ g.state }}">
+          <div class="bx-gate-head"><strong>Bramka 0{{ g.step }}: {{ g.title }}</strong><span class="badge {% if g.state == 'done' %}badge-ok{% elsif g.state == 'active' %}badge-lock{% else %}badge-mut{% endif %}">{{ g.badge }}</span></div>
+          {% if gp.size > 0 %}
+          <ul class="bx-list">
+          {% for item in gp %}
+            {% assign p = site.posts | where: "slug", item.slug | first %}
+            {% if p %}<li><a href="{{ p.url | relative_url }}" data-node="{{ p.slug }}">{{ p.title }}</a> <span class="bx-rel rel-{{ item.rel }}">{% case item.rel %}{% when 'proves' %}potwierdza{% when 'falsifies' %}falsyfikuje{% when 'blocks' %}blokuje{% else %}kontekst{% endcase %}</span></li>{% endif %}
+          {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ol>
+
+      <h3 class="bx-h">Mosty pojęciowe między światami</h3>
+      <ul class="bx-bridges">
+      {% for br in kb.bridges %}
+        {% assign pa = site.posts | where: "slug", br.from | first %}
+        {% assign pb = site.posts | where: "slug", br.to | first %}
+        {% if pa and pb %}<li><span class="bx-pair"><a class="is-outside" href="{{ pa.url | relative_url }}" data-node="{{ pa.slug }}">{{ pa.title }}</a><span class="bx-join" aria-hidden="true"></span><a href="{{ pb.url | relative_url }}" data-node="{{ pb.slug }}">{{ pb.title }}</a></span><span class="bx-note">{{ br.note }}</span></li>{% endif %}
+      {% endfor %}
+      </ul>
+
+      <h3 class="bx-h">Trzynaście ścieżek edukacji</h3>
+      <ol class="bx-branches">
+      {% for b in kb.branches %}
+        <li><a href="{{ '/edukacja/#' | append: b.id | relative_url }}" data-node="{{ b.id }}">{{ b.name }}</a> <span class="bx-count">{{ b.slugs | size }}</span></li>
+      {% endfor %}
+      </ol>
+    </div>
+  </details>
+
+  <p class="lab-archive brain-foot">Graf budowany jest przy każdym buildzie Jekylla: nowy wpis w <code>_posts/</code> staje się węzłem automatycznie, a linki w jego treści do innych wpisów stają się cytowaniami. Ścieżki, proweniencja i mosty są kuratorowane w <code>_data/knowledge.yml</code>. Stan bramek pochodzi z <a href="{{ '/status/' | relative_url }}">Public Truth Map</a> ({{ site.data.truth.updated_label }}).</p>
+</div>
+
+<script defer src="{{ '/assets/js/brain-graph.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

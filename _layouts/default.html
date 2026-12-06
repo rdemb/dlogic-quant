@@ -47,6 +47,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
       <a href="{{ '/research/' | relative_url }}"{% if page.url == '/research/' or page.category == 'research' %} class="on"{% endif %}>Research</a>
       <a href="{{ '/edukacja/' | relative_url }}"{% if page.url == '/edukacja/' or page.url == '/slownik/' or page.category == 'edukacja' %} class="on"{% endif %}>Wiedza</a>
       <a href="{{ '/luzne-tematy/' | relative_url }}" class="nav-outside{% if world_kind == 'outside' or page.category == 'rozkminy' %} on{% endif %}">Poza wykresem</a>
+      <a href="{{ '/brain/' | relative_url }}"{% if page.url == '/brain/' %} class="on"{% endif %}>Brain</a>
       <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' %} class="on"{% endif %}>Narzędzia</a>
       <a href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} class="on"{% endif %}>Stan</a>
       <a href="{{ '/archiwum/' | relative_url }}"{% if page.url == '/archiwum/' or page.url == '/analizy/' or page.category == 'analizy' %} class="on"{% endif %}>Archiwum</a>
@@ -69,6 +70,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     <a href="{{ '/research/' | relative_url }}"{% if page.url == '/research/' or page.category == 'research' %} class="on"{% endif %}>Research</a>
     <a href="{{ '/edukacja/' | relative_url }}"{% if page.url == '/edukacja/' or page.url == '/slownik/' or page.category == 'edukacja' %} class="on"{% endif %}>Wiedza</a>
     <a href="{{ '/luzne-tematy/' | relative_url }}"{% if world_kind == 'outside' or page.category == 'rozkminy' %} class="on"{% endif %}>Poza wykresem</a>
+    <a href="{{ '/brain/' | relative_url }}"{% if page.url == '/brain/' %} class="on"{% endif %}>Second Brain (graf wiedzy)</a>
     <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' %} class="on"{% endif %}>Narzędzia</a>
     <a href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} class="on"{% endif %}>Stan projektu</a>
     <a href="{{ '/archiwum/' | relative_url }}"{% if page.url == '/archiwum/' or page.url == '/analizy/' or page.category == 'analizy' %} class="on"{% endif %}>Archiwum ({{ site.posts | size }})</a>
@@ -300,10 +302,12 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   var quickLinks=[
     {title:'Public Truth Map',sub:'Fakty, wyniki OOS i zablokowane bramki',meta:'/status/',url:'{{ "/status/" | relative_url }}'},
     {title:'D-LOGIC Chronicle #10 (OOS H1)',sub:'Falsyfikacja kandydata H1 na zamrożonym OOS',meta:'CHRONICLE',url:'{{ "/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/" | relative_url }}'},
+    {title:'Second Brain: graf wiedzy',sub:'Publikacje, bramki Truth Map, cytowania i mosty pojęciowe',meta:'/brain/',url:'{{ "/brain/" | relative_url }}'},
     {title:'Poza wykresem',sub:'AI, fizyka, historia, cyberbezpieczeństwo i eseje',meta:'/luzne-tematy/',url:'{{ "/luzne-tematy/" | relative_url }}'},
     {title:'Archiwum wszystkich publikacji',sub:'Pełny katalog z filtrami kategorii i sortowaniem',meta:'{{ site.posts | size }} WPISÓW',url:'{{ "/archiwum/" | relative_url }}'},
     {title:'Baza wiedzy (13 ścieżek)',sub:'Statystyka, mikrostruktura, ryzyko, makro, kod',meta:'/edukacja/',url:'{{ "/edukacja/" | relative_url }}'},
-    {title:'Kalkulatory badawcze',sub:'Procent składany, Kelly, Deflated Sharpe, sizing, drawdown',meta:'/narzedzia/',url:'{{ "/narzedzia/" | relative_url }}'}
+    {title:'Kalkulatory badawcze',sub:'Procent składany, Kelly, Deflated Sharpe, sizing, drawdown',meta:'/narzedzia/',url:'{{ "/narzedzia/" | relative_url }}'},
+    {title:'llms.txt: indeks dla modeli AI',sub:'Truth Map, zasady epistemiczne i pełna lista publikacji',meta:'/llms.txt',url:'{{ "/llms.txt" | relative_url }}'}
   ];
 
   function escHtml(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -428,6 +432,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
         <h3>Kompendium &amp; Narzędzia</h3>
         <ul class="footer-links">
           <li><a href="{{ '/edukacja/' | relative_url }}">Baza wiedzy (13 ścieżek)</a></li>
+          <li><a href="{{ '/brain/' | relative_url }}">Second Brain (graf wiedzy)</a></li>
           <li><a href="{{ '/slownik/' | relative_url }}">Słownik pojęć</a></li>
           <li><a href="{{ '/narzedzia/' | relative_url }}">Kalkulatory badawcze</a></li>
           <li><a href="{{ '/archiwum/' | relative_url }}">Archiwum ({{ site.posts | size }})</a></li>
@@ -441,7 +446,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
           <li><a href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">Odkrywanie niewidzialnego</a></li>
           <li><a href="{{ '/szukaj/' | relative_url }}">Wyszukiwarka</a></li>
           <li><a href="https://github.com/rdemb/dlogic-quant" rel="noopener">GitHub</a></li>
-          <li><a href="https://x.com/takitamrafal" rel="me">@takitamrafal</a> · <a href="{{ '/feed.xml' | relative_url }}">RSS</a></li>
+          <li><a href="https://x.com/takitamrafal" rel="me">@takitamrafal</a> · <a href="{{ '/feed.xml' | relative_url }}">RSS</a> · <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a></li>
         </ul>
       </div>
     </div>

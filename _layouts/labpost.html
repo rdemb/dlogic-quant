@@ -20,6 +20,8 @@ layout: default
 
   {{ content }}
 
+  {% include brain-context.html %}
+
   {% assign rel = site.posts | where: "category", page.category %}
   {% assign prev_post = nil %}
   {% assign next_post = nil %}

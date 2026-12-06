@@ -129,7 +129,7 @@ a:hover{text-decoration:underline}
 [data-fluid]>a,[data-fluid]>button{position:relative;z-index:1}
 
 .dock-nav{display:flex;align-items:center;gap:1px;margin-left:4px;padding-left:10px;border-left:1px solid var(--glass-line);font-family:var(--font-sans);font-size:13px}
-.dock-nav a{color:var(--ink2);font-weight:500;padding:7px 11px;border-radius:999px;white-space:nowrap;letter-spacing:-.005em;transition:color .15s ease}
+.dock-nav a{color:var(--ink2);font-weight:500;padding:7px 9px;border-radius:999px;white-space:nowrap;letter-spacing:-.005em;transition:color .15s ease}
 .dock-nav a:hover{color:var(--ink);text-decoration:none}
 .dock-nav a:focus-visible{outline-offset:1px}
 .dock-nav a.on{color:var(--ink);font-weight:600}
@@ -368,6 +368,13 @@ footer.site::before{content:"";position:absolute;left:0;right:0;top:-1px;height:
 @media (max-width:1080px){
   .post-shell{grid-template-columns:minmax(0,var(--w-prose))}
   .post-toc{display:none}
+}
+/* 8 dock links between the drawer breakpoint and 1100px: trim padding and the shortcut hint so the row never wraps */
+@media (min-width:941px) and (max-width:1099px){
+  .dock-in{gap:10px}
+  .dock-nav a{padding:7px 7px}
+  .cmd-kbd{display:none}
+  .cmd-trigger{padding:0 12px}
 }
 @media (max-width:940px){
   .dock-nav{display:none}
