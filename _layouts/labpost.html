@@ -7,10 +7,10 @@ layout: default
 <article class="post" id="post-article">
   <header class="monograph-head">
     <div class="monograph-top">
-      <nav class="crumbs" aria-label="Okruszki"><a href="{{ '/' | relative_url }}">Start</a><span>/</span><a href="{{ page.section_url | default: '/chronicle/' | relative_url }}">{{ page.section_label | default: 'Chronicle' }}</a></nav>
+      <nav class="crumbs" aria-label="Okruszki"><a href="{{ '/' | relative_url }}">Start</a><span aria-hidden="true">/</span><a href="{{ page.section_url | default: '/chronicle/' | relative_url }}">{{ page.section_label | default: 'Chronicle' }}</a></nav>
       <div class="monograph-meta-right">
         <span class="world-tag"><i></i>{% if is_outside %}POZA WYKRESEM{% else %}LAB &amp; RYNKI{% endif %}</span>
-        <span class="monograph-stamp">{{ page.date | date: "%Y-%m-%d" }} · ~{{ page.readingTime | default: 7 }} min</span>
+        <span class="monograph-stamp"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time> · ~{{ page.readingTime | default: 7 }} min</span>
       </div>
     </div>
     <p class="eyebrow">{{ page.eyebrow | default: "D-LOGIC Research Lab" }}</p>
