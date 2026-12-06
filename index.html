@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "D-LOGIC Quant Research Lab"
-description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, audyty, falsyfikacje na zamrożonym OOS, wyniki negatywne i polska baza wiedzy."
+description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (kronika falsyfikacji, wiedza, narzędzia) oraz codzienne eseje Poza wykresem."
 ---
 {% assign edu = site.posts | where: "category", "edukacja" %}
 {% assign chron = site.posts | where: "category", "algo" %}
@@ -9,38 +9,30 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 {% assign loose = site.posts | where: "category", "luzne" %}
 {% assign latest_chron = chron | first %}
 
-<div class="telemetry-bar" aria-label="Telemetria programu badawczego">
-  <div class="telemetry-items">
-    <span class="telemetry-item"><span class="telemetry-dot ok"></span>LAB: <b>ACTIVE</b></span>
-    <span class="telemetry-item"><span class="telemetry-dot ok"></span>CAUSALITY: <b>100%</b></span>
-    <span class="telemetry-item"><span class="telemetry-dot ok"></span>BAR-VS-TICK: <b>90.18%</b></span>
-    <span class="telemetry-item"><span class="telemetry-dot lock"></span>OOS H1: <b>REJECTED</b></span>
-    <span class="telemetry-item"><span class="telemetry-dot lock"></span>LIVE: <b>NOT AUTHORIZED</b></span>
-  </div>
-  <a class="telemetry-link" href="{{ '/status/' | relative_url }}">Truth Map ({{ site.data.truth.updated_label }})</a>
-</div>
-
 <section class="hero-split">
   <div class="hero-copy">
-    <p class="lab-kicker">Independent Quant Research Lab</p>
+    <div class="hero-badges">
+      <span class="world-pill lab"><i></i>LAB &amp; RYNKI</span>
+      <span class="world-pill outside"><i></i>POZA WYKRESEM</span>
+    </div>
     <h1>Buduję system, który ma prawo powiedzieć: <em>„nie wiem”</em>.</h1>
-    <p class="lab-lead">D-LOGIC to publiczna kronika budowy adaptacyjnego systemu quant: od preregistracji SHA-256 i kontroli kauzalności, przez falsyfikację na zamrożonym OOS, aż do dowodu. Bez sygnałów, bez obietnic i bez przedstawiania architektury jako alfy.</p>
+    <p class="lab-lead">Niezależne laboratorium badawcze łączące rygorystyczną kronikę falsyfikacji quant oraz wiedzę o rynkach z działem Poza wykresem o AI, nauce, historii i technologii.</p>
     <div class="lab-actions">
       {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj Chronicle #10</a>{% endif %}
-      <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Public Truth Map</a>
-      <a class="lab-button secondary" href="{{ '/archiwum/' | relative_url }}">Archiwum ({{ site.posts | size }})</a>
+      <a class="lab-button secondary" href="{{ '/luzne-tematy/' | relative_url }}">Poza wykresem</a>
+      <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Truth Map</a>
     </div>
   </div>
 
   {% if latest_chron %}
-  <aside class="dossier-card" aria-label="Raport z zamrożonego OOS">
+  <aside class="dossier-card spotlight" aria-label="Raport z zamrożonego OOS">
     <div>
       <div class="dossier-head">
         <span class="dossier-id">OOS DOSSIER · {{ site.data.truth.epoch }}</span>
-        <span class="badge badge-lock">REJECTED</span>
+        <span class="badge badge-lock">H1 REJECTED</span>
       </div>
       <h2 class="dossier-title"><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
-      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym zbiorze OOS (deficyt -13.73 p.p.).</p>
+      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym OOS (deficyt -13.73 p.p.).</p>
 
       <div class="metric-bars">
         <div class="mbar-row">
@@ -65,105 +57,120 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
         <span>E-PROCESS</span>
       </div>
     </div>
-    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz pełny raport falsyfikacji</a>
+    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz raport falsyfikacji</a>
   </aside>
   {% endif %}
 </section>
 
-{% include status-strip.html %}
+{% include truth-ladder-svg.html %}
 
-<div class="lab-note"><strong>Aktualny stan ({{ site.data.truth.updated_label }}):</strong> {{ site.data.truth.summary }}</div>
+<div class="world-bar reveal">
+  <div class="world-bar-copy">
+    <h2>Dwa światy publikacji</h2>
+    <p>Przełącz widok lub czytaj równolegle: twarde badania i rynki po lewej, AI, nauka i historia po prawej.</p>
+  </div>
+  <div class="world-tabs" id="world-tabs" data-fluid role="tablist" aria-label="Filtr strumieni publikacji">
+    <button type="button" class="world-tab on" data-mode="both" role="tab" aria-selected="true">Dwa światy</button>
+    <button type="button" class="world-tab" data-mode="lab" role="tab" aria-selected="false">Lab &amp; Rynki</button>
+    <button type="button" class="world-tab" data-mode="outside" role="tab" aria-selected="false">Poza wykresem</button>
+  </div>
+</div>
 
-<div class="bento-grid">
-  <a class="lab-card bento-span-7" href="{{ '/chronicle/' | relative_url }}">
-    <span class="num">01 / CHRONICLE · {{ chron | size }} WPISÓW</span>
-    <h2>Budowa bez mitu założycielskiego</h2>
-    <p>Oś czasu decyzji, audytów, blokad i falsyfikacji. Zapis tego, co powstało, jakie hipotezy odpadły na zamrożonym OOS i czego nadal nie wolno nazywać przewagą.</p>
-    <span class="go">Otwórz oś czasu Chronicle</span>
-  </a>
-  <a class="lab-card bento-span-5" href="{{ '/research/' | relative_url }}">
-    <span class="num">02 / RESEARCH · {{ res | size }} NOTATKI</span>
-    <h2>Hipotezy przed wynikami</h2>
-    <p>Preregistracja SHA-256, Matched 4D Placebo, sekwencyjny e-process, koszty i kryteria, które mają prawo zwrócić FAIL.</p>
-    <span class="go">Program badawczy</span>
-  </a>
-  <a class="lab-card bento-span-5" href="{{ '/edukacja/' | relative_url }}">
-    <span class="num">03 / KNOWLEDGE BASE · 13 ŚCIEŻEK</span>
-    <h2>Kompendium quant i rynkowe</h2>
-    <p>{{ edu | size }} opracowań o statystyce, mikrostrukturze, ryzyku, makro, matematyce oraz programowaniu po polsku i na źródłach.</p>
-    <span class="go">Wejdź do bazy wiedzy</span>
-  </a>
-  <a class="lab-card bento-span-7" href="{{ '/status/' | relative_url }}">
-    <span class="num">04 / PUBLIC TRUTH MAP</span>
-    <h2>Co jest faktem, co odrzucono, a co jest zablokowane</h2>
-    <p>Granica pomiędzy działającą metodologią (100% kauzalność, 90.18% bar-vs-tick), odrzuconym kandydatem H1 (23.26% vs 36.99% BE) i brakiem zgody na LIVE.</p>
-    <div class="mini-ladder" aria-hidden="true">
-      <span class="mini-rung done"></span>
-      <span class="mini-rung done"></span>
-      <span class="mini-rung done"></span>
-      <span class="mini-rung active"></span>
-      <span class="mini-rung"></span>
-      <span class="mini-rung"></span>
+<div class="dual-feed reveal" id="dual-feed" data-mode="both">
+  <section class="feed-col feed-lab" data-world="lab" aria-label="Ostatnio w Labie i Rynkach">
+    <div class="feed-col-head">
+      <div class="feed-col-title">
+        <span class="feed-dot" aria-hidden="true"></span>
+        <h3>Ostatnio w Labie &amp; Rynkach</h3>
+      </div>
+      <div class="feed-col-links">
+        <a href="{{ '/chronicle/' | relative_url }}">Chronicle ({{ chron | size }})</a>
+        <a href="{{ '/research/' | relative_url }}">Research ({{ res | size }})</a>
+      </div>
     </div>
-    <span class="go">Sprawdź drabinę dowodową i flagi</span>
-  </a>
-  <a class="lab-card wide bento-span-12" href="{{ '/luzne-tematy/' | relative_url }}">
-    <div class="wide-body">
-      <span class="num">05 / OUTSIDE THE CHART · {{ loose | size }} ESEJÓW</span>
-      <h2>Luźne tematy, poważna ciekawość</h2>
-      <p>Fizyka, historia cywilizacji, AI, cyberbezpieczeństwo i seria „Odkrywanie niewidzialnego” z zachowaniem tego samego rygoru źródeł i granic twierdzeń.</p>
+    <ul class="post-cards">
+    {% assign shown_lab = 0 %}
+    {% for post in site.posts %}
+      {% assign pcat = post.category | default: "analizy" %}
+      {% if pcat != "luzne" and pcat != "analizy" and shown_lab < 5 %}
+      <li class="post-card spotlight">
+        <div class="post-card-meta">
+          <span>{{ post.date | date: "%Y-%m-%d" }}</span>
+          <span class="post-card-tag">{{ post.eyebrow | default: pcat | upcase }}</span>
+          <span>~{{ post.readingTime | default: 5 }} min</span>
+        </div>
+        <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+      </li>
+      {% assign shown_lab = shown_lab | plus: 1 %}
+      {% endif %}
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="feed-col feed-outside" data-world="outside" aria-label="Ostatnio Poza Wykresem">
+    <div class="feed-col-head">
+      <div class="feed-col-title">
+        <span class="feed-dot" aria-hidden="true"></span>
+        <h3>Ostatnio Poza Wykresem</h3>
+      </div>
+      <div class="feed-col-links">
+        <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie ({{ loose | size }})</a>
+        <a href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">Fizyka (5)</a>
+      </div>
     </div>
-    <span class="go">Otwórz dział</span>
+    <ul class="post-cards">
+    {% for post in loose limit:5 %}
+      <li class="post-card spotlight">
+        <div class="post-card-meta">
+          <span>{{ post.date | date: "%Y-%m-%d" }}</span>
+          <span class="post-card-tag">{{ post.eyebrow | default: "Poza wykresem" }}</span>
+          <span>~{{ post.readingTime | default: 7 }} min</span>
+        </div>
+        <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<div class="section-head reveal">
+  <h2>Narzędzia i Fundamenty</h2>
+  <a href="{{ '/archiwum/' | relative_url }}">Pełne archiwum ({{ site.posts | size }})</a>
+</div>
+<div class="foundations-strip reveal">
+  <a class="found-card spotlight" href="{{ '/narzedzia/' | relative_url }}">
+    <span class="num">01 / KALKULATORY</span>
+    <h3>Narzędzia ryzyka</h3>
+    <p>Procent składany, Kelly, Deflated Sharpe, wielkość pozycji i odrabianie obsunięcia w przeglądarce.</p>
+    <span class="go">Otwórz kalkulatory</span>
+  </a>
+  <a class="found-card spotlight" href="{{ '/slownik/' | relative_url }}">
+    <span class="num">02 / REFERENCJA</span>
+    <h3>Słownik quant</h3>
+    <p>Zwięzłe definicje pojęć bez żargonu: alfa, beta, kointegracja, look-ahead, VaR, TCA i reżimy.</p>
+    <span class="go">Przeglądaj hasła A-Z</span>
+  </a>
+  <a class="found-card spotlight" href="{{ '/edukacja/' | relative_url }}">
+    <span class="num">03 / KOMPENDIUM</span>
+    <h3>Edukacja · {{ edu | size }} tekstów</h3>
+    <p>Trzynaście ścieżek od mechaniki księgi zleceń i statystyki po mikrostrukturę i kod.</p>
+    <span class="go">Wejdź do mapy wiedzy</span>
+  </a>
+  <a class="found-card spotlight" href="{{ '/status/' | relative_url }}">
+    <span class="num">04 / DOWODY</span>
+    <h3>Public Truth Map</h3>
+    <p>Pełna lista flag stanu, potwierdzonych mechanizmów oraz zablokowanych bramek przed LIVE.</p>
+    <span class="go">Sprawdź status projektu</span>
   </a>
 </div>
 
-<div class="section-head">
-  <h2>Najnowsze w Chronicle</h2>
-  <a href="{{ '/chronicle/' | relative_url }}">Wszystkie ({{ chron | size }})</a>
+<div class="section-head reveal">
+  <h2>Granice publikacji i uczciwości</h2>
+  <a href="{{ '/public-claims/' | relative_url }}">Zasady publicznych twierdzeń</a>
 </div>
-<ul class="post-cards">
-{% for post in chron limit:3 %}
-  <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
-    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
-  </li>
-{% endfor %}
-</ul>
-
-<div class="section-head">
-  <h2>Najnowsze w Research</h2>
-  <a href="{{ '/research/' | relative_url }}">Wszystkie ({{ res | size }})</a>
-</div>
-<ul class="post-cards">
-{% for post in res limit:2 %}
-  <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
-    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
-  </li>
-{% endfor %}
-</ul>
-
-<div class="section-head">
-  <h2>Najnowsze poza wykresem</h2>
-  <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie ({{ loose | size }})</a>
-</div>
-<ul class="post-cards">
-{% for post in loose limit:3 %}
-  <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
-    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
-  </li>
-{% endfor %}
-</ul>
-
-<div class="section-head">
-  <h2>Zasady laboratorium</h2>
-  <a href="{{ '/public-claims/' | relative_url }}">Pełna polityka twierdzeń</a>
-</div>
-<div class="truth-grid">
+<div class="truth-grid reveal">
   <section class="truth-panel confirmed">
     <h2>Publikuję</h2>
     <ul>
@@ -183,3 +190,24 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
     </ul>
   </section>
 </div>
+
+<script>
+(function(){
+  var tabs=document.getElementById('world-tabs');
+  var feed=document.getElementById('dual-feed');
+  if(!tabs||!feed) return;
+  var btns=tabs.querySelectorAll('.world-tab');
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click',function(){
+      var mode=this.getAttribute('data-mode');
+      feed.setAttribute('data-mode',mode);
+      for(var j=0;j<btns.length;j++){
+        var active=(btns[j]===this);
+        btns[j].classList.toggle('on',active);
+        btns[j].setAttribute('aria-selected',active?'true':'false');
+      }
+      if(tabs._syncFluid) tabs._syncFluid();
+    });
+  }
+})();
+</script>

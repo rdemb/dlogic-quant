@@ -1,12 +1,17 @@
 ---
 layout: default
 ---
+{% assign is_outside = false %}
+{% if page.category == 'luzne' %}{% assign is_outside = true %}{% endif %}
 <div class="post-shell">
 <article class="post" id="post-article">
   <header class="monograph-head">
     <div class="monograph-top">
       <nav class="crumbs" aria-label="Okruszki"><a href="{{ '/' | relative_url }}">Start</a><span>/</span><a href="{{ page.section_url | default: '/chronicle/' | relative_url }}">{{ page.section_label | default: 'Chronicle' }}</a></nav>
-      <span class="monograph-stamp">{{ page.date | date: "%Y-%m-%d" }} · ~{{ page.readingTime | default: 7 }} min</span>
+      <div class="monograph-meta-right">
+        <span class="world-tag"><i></i>{% if is_outside %}POZA WYKRESEM{% else %}LAB &amp; RYNKI{% endif %}</span>
+        <span class="monograph-stamp">{{ page.date | date: "%Y-%m-%d" }} · ~{{ page.readingTime | default: 7 }} min</span>
+      </div>
     </div>
     <p class="eyebrow">{{ page.eyebrow | default: "D-LOGIC Research Lab" }}</p>
     <h1>{{ page.title }}</h1>

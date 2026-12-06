@@ -1,0 +1,66 @@
+<section class="ladder-shell reveal" aria-label="Drabina dowodowa programu">
+  <div class="ladder-head">
+    <div class="ladder-head-left">
+      <span class="lab-kicker">Evidence Ladder · {{ site.data.truth.epoch }}</span>
+      <h2>Sześć bramek od hipotezy do kapitału</h2>
+    </div>
+    <div class="ladder-head-right">
+      <span class="badge badge-lock">GATE 04: H1 REJECTED</span>
+      {% if page.url != '/status/' %}<a class="telemetry-link" href="{{ '/status/' | relative_url }}">Szczegóły Truth Map</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="ladder-svg-desktop">
+    <svg viewBox="0 0 1120 156" role="img" aria-labelledby="truth-ladder-title truth-ladder-desc" xmlns="http://www.w3.org/2000/svg">
+      <title id="truth-ladder-title">Drabina dowodowa D-LOGIC Quant</title>
+      <desc id="truth-ladder-desc">Sześć bramek weryfikacji: etapy 01, 02 i 03 ukończone, etap 04 Zamrożony OOS odrzucił kandydata H1, etapy 05 i 06 zablokowane.</desc>
+
+      <line x1="92" y1="54" x2="466" y2="54" stroke="var(--up)" stroke-width="2.5"/>
+      <line x1="466" y1="54" x2="653" y2="54" stroke="var(--dn)" stroke-width="2.5"/>
+      <line x1="653" y1="54" x2="1027" y2="54" stroke="var(--line-strong)" stroke-width="2" stroke-dasharray="6 6"/>
+
+      {% for item in site.data.truth.ladder %}
+        {% assign idx = forloop.index0 %}
+        {% assign cx = idx | times: 187 | plus: 92 %}
+        {% if item.state == 'done' %}
+          {% assign col = 'var(--up)' %}
+          {% assign bg = 'var(--up-soft)' %}
+        {% elsif item.state == 'active' %}
+          {% assign col = 'var(--dn)' %}
+          {% assign bg = 'var(--dn-soft)' %}
+        {% else %}
+          {% assign col = 'var(--mut)' %}
+          {% assign bg = 'var(--recessed)' %}
+        {% endif %}
+        <g transform="translate({{ cx }} 54)">
+          {% if item.state == 'active' %}<circle r="27" fill="var(--dn-soft)" opacity=".75"/>{% endif %}
+          <circle r="20" fill="var(--surface)" stroke="{{ col }}" stroke-width="{% if item.state == 'blocked' %}1.6{% else %}2.2{% endif %}"/>
+          <circle r="19" fill="{{ bg }}"/>
+          {% if item.state == 'done' %}
+            <path d="M-6 0.5 L-2 4.5 L6.5 -4.5" fill="none" stroke="var(--up)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          {% elsif item.state == 'active' %}
+            <path d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="var(--dn)" stroke-width="2.4" stroke-linecap="round"/>
+          {% else %}
+            <rect x="-5.5" y="-1" width="11" height="8" rx="1.5" fill="none" stroke="var(--mut)" stroke-width="1.6"/>
+            <path d="M-3 -1 V-4 A3 3 0 0 1 3 -4 V-1" fill="none" stroke="var(--mut)" stroke-width="1.6"/>
+          {% endif %}
+          <text y="42" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="{{ col }}">0{{ item.step }} · {{ item.badge }}</text>
+          <text y="63" text-anchor="middle" font-family="var(--font-sans)" font-size="13" font-weight="650" fill="var(--ink)">{{ item.title }}</text>
+        </g>
+      {% endfor %}
+    </svg>
+  </div>
+
+  <div class="ladder-mobile-grid">
+  {% for item in site.data.truth.ladder %}
+    <div class="ladder-step {{ item.state }}">
+      <div class="ladder-top">
+        <span class="ladder-num">0{{ item.step }}</span>
+        <span class="badge {% if item.state == 'done' %}badge-ok{% elsif item.state == 'active' %}badge-lock{% else %}badge-mut{% endif %}">{{ item.badge }}</span>
+      </div>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.detail }}</p>
+    </div>
+  {% endfor %}
+  </div>
+</section>
