@@ -308,8 +308,10 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
 
   function escHtml(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
+  function normSearch(s){return String(s).toLowerCase().replace(/[ąćęłńóśźż]/g,function(ch){return {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'}[ch]||ch;});}
+
   function renderResults(){
-    var q=(cmdIn.value||'').trim().toLowerCase();
+    var q=normSearch(cmdIn.value||'').trim();
     var html='';
     if(!q){
       html+='<div class="cmd-group-label">Szybka nawigacja</div>';
@@ -326,9 +328,9 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
       cmdRes.innerHTML='<div class="cmd-group-label">Ładowanie indeksu publikacji</div>';
       return;
     }
-    var terms=q.split(/\s+/);
+    var terms=q.split(/\s+/).map(function(t){return t.length>5?t.slice(0,-1):t;});
     var hits=postsIdx.filter(function(it){
-      var hay=((it.title||'')+' '+(it.eyebrow||'')+' '+(it.tags||'')+' '+(it.desc||'')+' '+(it.cat||'')).toLowerCase();
+      var hay=normSearch((it.title||'')+' '+(it.eyebrow||'')+' '+(it.tags||'')+' '+(it.desc||'')+' '+(it.cat||'')+' '+(it.url||''));
       return terms.every(function(t){return hay.indexOf(t)>=0;});
     }).slice(0,24);
     html+='<div class="cmd-group-label">Publikacje ('+hits.length+')</div>';

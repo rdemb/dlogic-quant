@@ -83,14 +83,14 @@ function draw(time){
  x.save();x.beginPath();x.rect(xb,P.y,xr-xb,P.h);x.clip();x.beginPath();
  for(i=-P.h;i<xr-xb;i+=9){x.moveTo(xb+i,yb);x.lineTo(xb+i+P.h,P.y);}
  x.strokeStyle=rgba(C.lab,.07);x.stroke();x.restore();
- x.save();x.translate(ptr.sx*7,ptr.sy*4);x.lineJoin=x.lineCap='round';
+ x.save();x.beginPath();x.rect(P.x>60?0:P.x,P.y,xr-(P.x>60?0:P.x),P.h);x.clip();
+ x.translate(ptr.sx*7,ptr.sy*4);x.lineJoin=x.lineCap='round';
  var wob=still?0:time*.0006;
  for(p=0;p<N;p++){
   var c=cur[p],amp=.0035*Math.sin(wob+ph[p]*6.28);
-  x.beginPath();
-  for(k=0;k<M;k++){var px=X(k/(M-1)),py=Y(c[k]+amp*Math.sin(k*.11+ph[p]*9));k?x.lineTo(px,py):x.moveTo(px,py);}
   x.lineWidth=p%7?1:1.6;
-  for(i=0;i<2;i++){x.save();x.beginPath();i?x.rect(xb,0,W,H):x.rect(-20,0,xb+20,H);x.clip();x.strokeStyle=rgba(col[p].slice(i*4,i*4+4));x.stroke();x.restore();}
+  x.beginPath();for(k=0;k<=kb;k++){var px=X(k/(M-1)),py=Y(c[k]+amp*Math.sin(k*.11+ph[p]*9));k?x.lineTo(px,py):x.moveTo(px,py);}x.strokeStyle=rgba(col[p].slice(0,4));x.stroke();
+  x.beginPath();for(k=kb;k<M;k++){var qx=X(k/(M-1)),qy=Y(c[k]+amp*Math.sin(k*.11+ph[p]*9));k>kb?x.lineTo(qx,qy):x.moveTo(qx,qy);}x.strokeStyle=rgba(col[p].slice(4,8));x.stroke();
  }
  if(!still)for(p=0;p<N;p+=3){
   var kk=Math.floor(((time*.00005*(1+p%4*.15)+ph[p])%1)*(M-1)),cx=X(kk/(M-1)),cy=Y(cur[p][kk]),cc=col[p].slice(kk>kb?4:0,kk>kb?8:4);
@@ -101,13 +101,13 @@ function draw(time){
  if(P.x>60){
   x.save();x.globalCompositeOperation='destination-out';g=x.createLinearGradient(0,0,P.x,0);
   g.addColorStop(0,'rgba(0,0,0,.94)');g.addColorStop(.55,'rgba(0,0,0,.72)');g.addColorStop(1,'rgba(0,0,0,0)');
-  x.fillStyle=g;x.fillRect(0,0,P.x,H);x.restore();
+  x.fillStyle=g;x.fillRect(0,P.y-2,P.x,P.h+4);x.restore();
  }
  /* frozen OOS boundary */
  a=still?.5:.5+.5*Math.sin(time*.002);
  x.fillStyle=rgba(C.cyan,.05+.05*a);x.fillRect(xb-8,P.y,16,P.h);
- g=x.createLinearGradient(0,P.y,0,yb);g.addColorStop(0,rgba(C.cyan,0));g.addColorStop(.5,rgba(C.cyan,.9));g.addColorStop(1,rgba(C.cyan,0));
- x.fillStyle=g;x.fillRect(xb-.75,P.y-10,1.5,P.h+20);
+ g=x.createLinearGradient(0,P.y,0,yb);g.addColorStop(0,rgba(C.cyan,.25));g.addColorStop(.5,rgba(C.cyan,.9));g.addColorStop(1,rgba(C.cyan,.25));
+ x.fillStyle=g;x.fillRect(xb-.75,P.y,1.5,P.h);
  label('IS',xb-10,P.y+12,C.mut,'right');label('FROZEN OOS',xb+10,P.y+12,C.cyan);
  var bg=rgba(C.bg,.78);
  if((a=an.falsify)>.01){

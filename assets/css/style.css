@@ -91,8 +91,8 @@
 [data-world="outside"]{--acc:var(--acc-out);--acc-2:var(--acc-out-2);--acc-soft:var(--acc-out-soft)}
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px;scrollbar-color:var(--line-strong) transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px;scrollbar-color:var(--line-strong) transparent;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.72 var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-optical-sizing:auto;overflow-x:clip}
 ::selection{background:var(--acc);color:var(--bg)}
 a{color:var(--acc);text-decoration:none;text-underline-offset:.2em;text-decoration-thickness:1px}
 a:hover{text-decoration:underline}
