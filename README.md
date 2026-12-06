@@ -126,7 +126,7 @@ section_label: Luźne tematy
 ### Checklista przed pushem i włączaniem partnerstw
 
 1. Zero niedozwolonych znaków typograficznych (pauzy, półpauzy, wielokropka Unicode, dekoracyjnych strzałek i haczyków) oraz brak `--` i `...` w treści Markdown (Kramdown zamienia je na pauzy i wielokropki).
-2. Zero prywatnych ścieżek, numerów kont, nazw instrumentów lub wycieków prywatnego systemu handlowego.
+2. Zero prywatnych ścieżek, numerów kont, prywatnych logów wykonań, dokładnych progów z konfiguracji lub wycieków prywatnego systemu handlowego.
 3. Uruchomienie `python3 .github/scripts/validate_editorial.py` przed utworzeniem PR.
 4. Przełącznik ujawnień partnerskich znajduje się w `_data/partners.yml` (`enabled: false` domyślnie; polityka dostępna na `/partnerstwa/`).
 

@@ -9,16 +9,34 @@ permalink: /research/
 <h1>Najpierw rzetelne dane, dopiero potem model</h1>
 <p class="dek">Zanim powstaną kolejne wykresy, trzeba ustalić trzy podstawowe rzeczy: co naprawdę było wiadomo w chwili decyzji, czy zysk przetrwa prowizje i poślizg ceny oraz czy wynik jest lepszy od zwykłego przypadku.</p>
 
-<div class="lab-note"><strong>Pytanie badawcze po odrzuceniu H1:</strong> pierwszy kandydat przepadł na nowych, zamrożonych danych (23.26% trafień przy progu 36.99% do wyjścia na zero). Teraz sprawdzamy, jakie filtry ochronne realnie zmniejszają straty w gorszych warunkach bez dopasowywania się do historii.</div>
+<div class="section-head">
+  <h2>AKTYWNY PROGRAM (od grudnia 2026): kontrakty futures na Nasdaq</h2>
+  <a href="{{ '/prop-trading/' | relative_url }}">Hub Prop Trading i Nasdaq</a>
+</div>
+<div class="lab-note"><strong>Kierunek bieżących prac:</strong> kontrakty terminowe futures na Nasdaq, model półautomatyczny tylko do odczytu (semi-algo), kontrola ryzyka oraz matematyka kont fundowanych (prop trading). Pierwszy kandydat H1 został odrzucony na zamrożonych danych (23.26% TP vs 36.99% BE); sprawdzamy teraz obronną wartość filtrów ochronnych przed kolejną preregistracją SHA-256.</div>
+<div class="lab-grid">
+  <a class="lab-card" href="{{ '/2026/12/06/asystent-nasdaq-ktory-nie-sklada-zlecen/' | relative_url }}">
+    <span class="num">D-LOGIC ARCHITECTURE #02 · 2026-12-06</span>
+    <h2>Asystent do Nasdaq, który nie składa zleceń (6 warstw i bezpieczniki)</h2>
+    <p>Jak sześć warstw kontekstu i osobny silnik bezpieczników chronią bufor przed kliknięciem w złych warunkach.</p>
+    <span class="go">Czytaj o architekturze</span>
+  </a>
+  <a class="lab-card" href="{{ '/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/' | relative_url }}">
+    <span class="num">D-LOGIC CHRONICLE #10 · REJECTED (H1)</span>
+    <h2>Falsyfikacja kandydata H1 na zamrożonych danych (OOS)</h2>
+    <p>100% przyczynowości, 90.18% zgodności świec z pojedynczymi transakcjami i odrzucenie przy deficycie -13.73 p.p.</p>
+    <span class="go">Otwórz raport</span>
+  </a>
+</div>
 
 <div class="section-head">
-  <h2>Najnowsze Research Notes</h2>
-  <span></span>
+  <h2>ARCHIWUM (lato 2026): wcześniejszy cykl badawczy · Research Notes</h2>
+  <span class="badge badge-mut">ARCHIWUM · LATO 2026</span>
 </div>
 <ul class="post-cards">
 {% for post in res %}
   <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-mut">LATO 2026</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.description %}<p>{{ post.description }}</p>{% endif %}
   </li>
@@ -74,5 +92,5 @@ permalink: /research/
 
 <section class="ip-boundary">
   <h2>Co pozostaje prywatne</h2>
-  <p>Dokładne definicje zmiennych i celów modelu, własne wzory, parametry, wagi, nazwy instrumentów oraz szczegóły techniczne realizacji zleceń. Na zewnątrz pokazujemy problem, sposób sprawdzenia, zanonimizowane liczby i ograniczenia.</p>
+  <p>Numery kont i dane rachunku, prywatne logi wykonań, dokładne progi i parametry z konfiguracji, definicje zmiennych modelu, kod roboczy oraz ścieżki z dysku. Na zewnątrz pokazujemy problem, sposób sprawdzenia, zanonimizowane liczby i ograniczenia.</p>
 </section>

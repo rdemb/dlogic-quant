@@ -20,14 +20,15 @@ permalink: /chronicle/
 </div>
 
 <div class="section-head">
-  <h2>Era II · Grudzień 2026: Reaktywacja i zamrożony OOS</h2>
-  <a href="{{ '/status/' | relative_url }}">Public Truth Map</a>
+  <h2>AKTYWNY PROGRAM (od grudnia 2026): kontrakty futures na Nasdaq</h2>
+  <a href="{{ '/prop-trading/' | relative_url }}">Hub Prop Trading i Nasdaq</a>
 </div>
+<div class="lab-note"><strong>Bieżąca ścieżka badań:</strong> półautomatyczny asystent tylko do odczytu dla kontraktów futures na Nasdaq, twarde bezpieczniki kapitału, falsyfikacja na zamrożonych danych (OOS) oraz matematyka kont fundowanych (prop trading).</div>
 <ul class="post-cards">
 {% for post in chron %}
-  {% if post.eyebrow == "D-LOGIC Chronicle #10" %}
+  {% if post.eyebrow == "D-LOGIC Architecture #02" or post.eyebrow == "D-LOGIC Chronicle #10" %}
   <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-lock">REJECTED (H1)</span><span class="post-card-tag">{{ post.eyebrow }}</span><span>~{{ post.readingTime | default: 7 }} min</span></div>
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow == "D-LOGIC Chronicle #10" %}<span class="badge badge-lock">REJECTED (H1)</span>{% else %}<span class="badge badge-acc">SEMI-ALGO / READ-ONLY</span>{% endif %}<span class="post-card-tag">{{ post.eyebrow }}</span><span>~{{ post.readingTime | default: 7 }} min</span></div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.description %}<p>{{ post.description }}</p>{% endif %}
   </li>
@@ -36,8 +37,8 @@ permalink: /chronicle/
 </ul>
 
 <div class="section-head">
-  <h2>Monografie systemowe (Architektura i Strategia)</h2>
-  <span></span>
+  <h2>ARCHIWUM (lato 2026): wcześniejszy cykl badawczy · Monografie</h2>
+  <span class="badge badge-mut">ARCHIWUM · LATO 2026</span>
 </div>
 <div class="lab-grid">
 {% for post in chron %}
@@ -53,8 +54,8 @@ permalink: /chronicle/
 </div>
 
 <div class="section-head">
-  <h2>Era I · Sierpień 2026: Zasady, audyty i podstawy</h2>
-  <span>Chronicle #09 do #01</span>
+  <h2>ARCHIWUM (lato 2026): Era I · Chronicle #09 do #01</h2>
+  <span class="badge badge-mut">ARCHIWUM · LATO 2026</span>
 </div>
 <div class="chronicle-timeline">
 {% for post in chron %}
@@ -71,8 +72,8 @@ permalink: /chronicle/
 </div>
 
 <div class="section-head">
-  <h2>Era 0 · Lipiec 2026: Archiwum początkowe</h2>
-  <span class="badge badge-mut">HISTORICAL</span>
+  <h2>ARCHIWUM (lato 2026): Era 0 · Lipiec 2026</h2>
+  <span class="badge badge-mut">ARCHIWUM · LATO 2026</span>
 </div>
 <ul class="post-cards">
 {% for post in chron %}
