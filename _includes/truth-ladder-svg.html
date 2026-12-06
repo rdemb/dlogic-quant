@@ -1,86 +1,99 @@
-<section class="ladder-shell reveal" aria-label="Drabina dowodowa programu">
-  <div class="ladder-head">
-    <div class="ladder-head-left">
-      <span class="lab-kicker">Evidence Ladder · {{ site.data.truth.epoch }}</span>
-      <h2>Sześć bramek od hipotezy do kapitału</h2>
+{% assign tl_active = site.data.truth.ladder | where: "state", "active" | first %}
+{% unless tl_active %}{% assign tl_active = site.data.truth.ladder | first %}{% endunless %}
+{% assign tl_done = site.data.truth.ladder | where: "state", "done" | size %}
+{% assign tl_x_done = tl_done | minus: 1 | times: 200 | plus: 100 %}
+{% assign tl_x_act = tl_active.step | plus: 0 | times: 200 | minus: 100 %}
+<section class="pipeline reveal" aria-labelledby="pipeline-heading">
+  <div class="pipe-head">
+    <div>
+      <p class="pipe-epoch">Evidence pipeline: {{ site.data.truth.epoch }}</p>
+      <h2 id="pipeline-heading">Sześć bramek od hipotezy do kapitału</h2>
     </div>
-    <div class="ladder-head-right">
-      <span class="badge badge-lock">GATE 04: H1 REJECTED</span>
+    <div class="pipe-head-right">
+      <span class="badge badge-lock">GATE 0{{ tl_active.step }}: H1 REJECTED</span>
       {% if page.url != '/status/' %}<a class="telemetry-link" href="{{ '/status/' | relative_url }}">Szczegóły Truth Map</a>{% endif %}
     </div>
   </div>
 
-  <div class="ladder-svg-desktop">
-    <svg viewBox="0 0 1120 156" role="img" aria-labelledby="truth-ladder-title truth-ladder-desc" xmlns="http://www.w3.org/2000/svg">
-      <title id="truth-ladder-title">Drabina dowodowa D-LOGIC Quant</title>
-      <desc id="truth-ladder-desc">Sześć bramek weryfikacji: etapy 01, 02 i 03 ukończone, etap 04 Zamrożony OOS odrzucił kandydata H1, etapy 05 i 06 zablokowane.</desc>
+  <div class="pipe-track" data-pipeline>
+    <svg class="pipe-spine" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <defs>
-        <linearGradient id="tl-grad-active" x1="466" y1="0" x2="653" y2="0" gradientUnits="userSpaceOnUse">
-          <stop offset="0" class="tl-s-up"/>
-          <stop offset="1" class="tl-s-dn"/>
+        <linearGradient id="pipe-fail" x1="{{ tl_x_done }}" y1="0" x2="{{ tl_x_act }}" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" class="ps-up"/>
+          <stop offset="1" class="ps-dn"/>
         </linearGradient>
-        <filter id="tl-glow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="7"/>
-        </filter>
       </defs>
-
-      {% for item in site.data.truth.ladder %}
-        {% assign gx = forloop.index0 | times: 187 | plus: 92 %}
-        <line class="tl-grid" x1="{{ gx }}" y1="14" x2="{{ gx }}" y2="150" stroke-dasharray="1 4"/>
-      {% endfor %}
-
-      <line class="tl-base" x1="92" y1="58" x2="1027" y2="58"/>
-      <line class="tl-done-track" x1="92" y1="58" x2="466" y2="58"/>
-      <line x1="466" y1="58" x2="653" y2="58" stroke="url(#tl-grad-active)" stroke-width="2.5"/>
-      <line class="tl-blocked-track" x1="653" y1="58" x2="1027" y2="58"/>
-
-      {% for item in site.data.truth.ladder %}
-        {% assign cx = forloop.index0 | times: 187 | plus: 92 %}
-        <g class="tl-node tl-{{ item.state }}" transform="translate({{ cx }} 58)">
-          <title>{{ item.title }}: {{ item.detail }}</title>
-          {% if item.state == 'active' %}
-            <circle r="24" fill="currentColor" opacity=".38" filter="url(#tl-glow)"/>
-            <circle class="tl-pulse" r="21" fill="none" stroke="currentColor" stroke-width="1.5"/>
-            <text class="tl-here" y="-36" text-anchor="middle" fill="currentColor">BIEŻĄCA BRAMKA</text>
-            <circle r="21" class="tl-face"/>
-            <circle r="21" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2.4"/>
-            <path d="M-5.5 -5.5 L5.5 5.5 M5.5 -5.5 L-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-          {% elsif item.state == 'done' %}
-            <circle r="18" class="tl-face"/>
-            <circle r="18" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2"/>
-            <path d="M-6 0.5 L-2 4.5 L6.5 -4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-          {% else %}
-            <circle r="18" class="tl-face"/>
-            <circle r="18" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <rect x="-5.5" y="-1" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
-            <path d="M-3 -1 V-4 A3 3 0 0 1 3 -4 V-1" fill="none" stroke="currentColor" stroke-width="1.6"/>
-          {% endif %}
-          <text class="tl-k" y="{% if item.state == 'active' %}46{% else %}43{% endif %}" text-anchor="middle" fill="currentColor">0{{ item.step }} · {{ item.badge }}</text>
-          <text class="tl-t" y="{% if item.state == 'active' %}67{% else %}64{% endif %}" text-anchor="middle">{{ item.title }}</text>
-        </g>
-      {% endfor %}
+      <line class="sp-base" x1="100" y1="20" x2="1100" y2="20"/>
+      <line class="sp-done" x1="100" y1="20" x2="{{ tl_x_done }}" y2="20" pathLength="1"/>
+      <line class="sp-fail" x1="{{ tl_x_done }}" y1="20" x2="{{ tl_x_act }}" y2="20"/>
+      <line class="sp-signal" x1="100" y1="20" x2="{{ tl_x_act }}" y2="20"/>
+      <line class="sp-lock" x1="{{ tl_x_act }}" y1="20" x2="1100" y2="20"/>
     </svg>
-  </div>
-
-  <div class="ladder-mobile-grid">
-    <ol class="tl-list">
+    <ol class="pipe-gates">
     {% for item in site.data.truth.ladder %}
-      <li class="tl-item {{ item.state }}">
-        <span class="tl-dot" aria-hidden="true">
-          {% if item.state == 'done' %}<svg width="14" height="14" viewBox="-8 -8 16 16"><path d="M-5 0.5 L-1.6 3.8 L5 -3.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          {% elsif item.state == 'active' %}<svg width="12" height="12" viewBox="-7 -7 14 14"><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-          {% else %}<svg width="13" height="13" viewBox="-7 -7 14 14"><rect x="-5" y="-1" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M-2.8 -1 V-3.4 A2.8 2.8 0 0 1 2.8 -3.4 V-1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>{% endif %}
-        </span>
-        <div class="tl-body">
-          <div class="tl-top">
-            <span class="tl-num">0{{ item.step }}</span>
-            <span class="badge {% if item.state == 'done' %}badge-ok{% elsif item.state == 'active' %}badge-lock{% else %}badge-mut{% endif %}">{{ item.badge }}</span>
-          </div>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.detail }}</p>
-        </div>
+      <li>
+        <button type="button" class="gate gate-{{ item.state }}{% if item.step == tl_active.step %} is-sel{% endif %}" style="--g:{{ forloop.index0 }}" aria-pressed="{% if item.step == tl_active.step %}true{% else %}false{% endif %}" aria-controls="truth-ladder-readout" data-step="0{{ item.step }}" data-state="{{ item.state }}" data-badge="{{ item.badge | escape }}" data-title="{{ item.title | escape }}" data-detail="{{ item.detail | escape }}">
+          <span class="gate-node" aria-hidden="true">
+            {% if item.state == 'done' %}<svg width="18" height="18" viewBox="-9 -9 18 18"><path d="M-5.5 0.5 L-1.8 4.2 L5.5 -4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            {% elsif item.state == 'active' %}<svg width="16" height="16" viewBox="-8 -8 16 16"><path d="M-5 -5 L5 5 M5 -5 L-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+            {% else %}<svg width="16" height="16" viewBox="-8 -8 16 16"><rect x="-5.5" y="-1" width="11" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M-3 -1 V-3.6 A3 3 0 0 1 3 -3.6 V-1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>{% endif %}
+          </span>
+          <span class="gate-num">0{{ item.step }}</span>
+          <span class="gate-title">{{ item.title }}</span>
+          <span class="gate-badge">{{ item.badge }}</span>
+        </button>
       </li>
     {% endfor %}
     </ol>
   </div>
+
+  <div class="pipe-readout" id="truth-ladder-readout" data-state="{{ tl_active.state }}" aria-live="polite">
+    <div class="pr-meta">
+      <span class="pr-step">Bramka 0{{ tl_active.step }}</span>
+      <span class="badge pr-badge {% if tl_active.state == 'done' %}badge-ok{% elsif tl_active.state == 'active' %}badge-lock{% else %}badge-mut{% endif %}">{{ tl_active.badge }}</span>
+    </div>
+    <h3 id="truth-ladder-title">{{ tl_active.title }}</h3>
+    <p id="truth-ladder-desc">{{ tl_active.detail }}</p>
+  </div>
 </section>
+<script>
+(function(){
+  var box=document.querySelector('[data-pipeline]');
+  var out=document.getElementById('truth-ladder-readout');
+  var title=document.getElementById('truth-ladder-title');
+  var desc=document.getElementById('truth-ladder-desc');
+  if(!box||!out||!title||!desc) return;
+  var gates=box.querySelectorAll('.gate');
+  var step=out.querySelector('.pr-step'), badge=out.querySelector('.pr-badge');
+  var tone={done:'badge-ok',active:'badge-lock',blocked:'badge-mut'};
+  function pick(g,focus){
+    for(var i=0;i<gates.length;i++){
+      var on=gates[i]===g;
+      gates[i].classList.toggle('is-sel',on);
+      gates[i].setAttribute('aria-pressed',on?'true':'false');
+    }
+    var st=g.getAttribute('data-state');
+    out.setAttribute('data-state',st);
+    step.textContent='Bramka '+g.getAttribute('data-step');
+    badge.className='badge pr-badge '+(tone[st]||'badge-mut');
+    badge.textContent=g.getAttribute('data-badge');
+    title.textContent=g.getAttribute('data-title');
+    desc.textContent=g.getAttribute('data-detail');
+    out.classList.remove('flash'); void out.offsetWidth; out.classList.add('flash');
+    if(focus) g.focus();
+  }
+  for(var i=0;i<gates.length;i++) gates[i].addEventListener('click',function(){pick(this,false);});
+  box.addEventListener('keydown',function(e){
+    var idx=Array.prototype.indexOf.call(gates,document.activeElement);
+    if(idx<0) return;
+    var n=-1;
+    if(e.key==='ArrowRight'||e.key==='ArrowDown') n=(idx+1)%gates.length;
+    else if(e.key==='ArrowLeft'||e.key==='ArrowUp') n=(idx-1+gates.length)%gates.length;
+    else if(e.key==='Home') n=0;
+    else if(e.key==='End') n=gates.length-1;
+    if(n<0) return;
+    e.preventDefault();
+    pick(gates[n],true);
+  });
+})();
+</script>
