@@ -718,7 +718,12 @@
   }
   if(searchIn){
     var st=0;
-    searchIn.addEventListener('input',function(){clearTimeout(st);st=setTimeout(runSearch,90);});
+    searchIn.addEventListener('input',function(){
+      clearTimeout(st);
+      if(!norm(searchIn.value).trim()){runSearch();return;}
+      st=setTimeout(runSearch,90);
+    });
+    searchIn.addEventListener('search',function(){clearTimeout(st);runSearch();});
     searchIn.addEventListener('keydown',function(e){
       if(e.key==='Enter'){
         e.preventDefault();
@@ -773,9 +778,13 @@
     }
     if(silent) return;
     if(selected&&!selected.vis){selected=null;renderInspector();syncUrl();}
-    if(searchIn&&searchIn.value) runSearch();
+    if(resultsEl){resultsEl.hidden=true;}
+    if(searchIn&&norm(searchIn.value).trim()){runSearch();if(resultsEl)resultsEl.hidden=true;}
     fitView();
   }
+  doc.addEventListener('click',function(e){
+    if(resultsEl&&!resultsEl.hidden&&searchIn&&!e.target.closest('.brain-search-box')) resultsEl.hidden=true;
+  });
   if(filtersEl) filtersEl.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-filter]');
     if(b&&ready) setFilter(b.getAttribute('data-filter'));

@@ -1,3 +1,11 @@
+---
+layout: null
+permalink: /robots.txt
+sitemap: false
+---
 User-agent: *
 Allow: /
-Sitemap: https://rdemb.github.io/dlogic-quant/sitemap.xml
+
+Sitemap: {{ '/sitemap.xml' | absolute_url }}
+# Public Research Wiki for LLMs: {{ '/llms.txt' | absolute_url }}
+# Knowledge Graph JSON: {{ '/brain.json' | absolute_url }}
