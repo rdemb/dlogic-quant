@@ -1,0 +1,302 @@
+# D-LOGIC Second Brain: kuratorowany rejestr pojęć i proweniencji.
+# Każdy slug odpowiada plikowi w _posts/ bez prefiksu daty (YYYY-MM-DD-).
+# brain.json, /brain/, llms.txt oraz blok pod artykułami czytają ten plik.
+# Nowy codzienny wpis trafia do grafu automatycznie (węzeł + cytowania z treści);
+# tutaj dopisujemy tylko świadome relacje: ścieżki, bramki Truth Map i mosty.
+
+branches:
+  - id: branch-1
+    name: "Fundamenty rynku"
+    desc: "Jak zbudowany jest rynek i jak powstaje cena."
+    slugs:
+      - jak-dziala-rynek-rodzaje-i-notowania
+      - jak-dziala-ksiega-zlecen
+      - order-flow-jak-przeplyw-rusza-kurs
+      - aukcje-otwarcia-zamkniecia-i-fixing
+      - teoria-aukcji-vickrey-milgrom-klatwa-zwyciezcy
+      - ipo-i-aukcje-skarbowe-odkrywanie-ceny
+  - id: branch-2
+    name: "Pieniądz i banki"
+    desc: "Skąd bierze się pieniądz, jak działają banki i cały system."
+    slugs:
+      - skad-sie-bierze-pieniadz-kreacja-kredytu
+      - jak-dziala-bank-bilans-i-kruchosc
+      - regulacja-bankow-basel-kapital-bufory
+      - historia-pieniadza-od-kruszcu-do-fiat
+      - shadow-banking-system-ktorego-nie-widac
+      - prime-brokerage-kto-finansuje-rynek
+      - plynnosc-dolara-hydraulika-systemu
+      - lender-of-last-resort-bagehot
+  - id: branch-3
+    name: "Makro, stopy i waluty"
+    desc: "Co napędza stopy, inflację i kursy oraz jak działa polityka pieniężna."
+    slugs:
+      - krzywa-dochodowosci-co-wyznacza-stopy
+      - parytet-stop-i-forward-premium
+      - inflacja-realne-stopy-fisher
+      - bilans-platniczy-i-kurs
+      - banki-centralne-polityka-pieniezna
+  - id: branch-4
+    name: "Statystyka i prawda o wynikach"
+    desc: "Jak odróżnić sygnał od szumu i nie oszukać samego siebie."
+    slugs:
+      - stylizowane-fakty-rynkow-grube-ogony
+      - dlaczego-twoj-sharpe-klamie-deflated-sharpe
+      - data-snooping-jak-finanse-sie-oszukuja
+      - stacjonarnosc-i-kointegracja
+      - bootstrap-i-testy-istotnosci
+  - id: branch-5
+    name: "Matematyka i algorytmy"
+    desc: "Prawdopodobieństwo, procesy losowe, algebra liniowa, optymalizacja i szeregi czasowe, czyli aparat, na którym stoi cała reszta."
+    slugs:
+      - prawdopodobienstwo-i-rozklady
+      - procesy-stochastyczne-random-walk
+      - lancuchy-markowa-i-hmm
+      - algebra-liniowa-pca-w-quant
+      - optymalizacja-wypukla-gradient
+      - szeregi-czasowe-arima-garch
+      - kombinatoryka-i-przestrzen-hipotez
+  - id: branch-6
+    name: "Ryzyko i portfel"
+    desc: "Ile ryzykować i jak myśleć o ryzyku na poziomie całości."
+    slugs:
+      - miary-ryzyka-var-expected-shortfall
+      - drawdown-matematyka-obsuniecia
+      - ile-powinienes-grac-kelly-i-sizing
+      - teoria-portfela-markowitza-dywersyfikacja
+      - capm-i-faktory-skad-zwrot
+      - alokacja-aktywow-najwazniejsza-decyzja
+      - teoria-wartosci-ekstremalnej-ryzyko-ogona
+  - id: branch-7
+    name: "Mikrostruktura i koszty"
+    desc: "Co naprawdę dzieje się, gdy składasz zlecenie, i ile to kosztuje."
+    slugs:
+      - ile-naprawde-kosztuje-twoj-trade-tca
+      - optimal-execution-kupowac-nie-ruszajac-ceny
+      - last-look-czemu-broker-odrzuca-zlecenie
+      - polowanie-na-stopy-istnieje-osler-ny-fed
+      - jak-news-rusza-rynek-mikroefekty-makro
+      - algorytmy-anatomia-czarnej-skrzynki
+      - kolejka-zlecen-priorytet-cena-czas
+  - id: branch-8
+    name: "Strategie i paradygmaty"
+    desc: "Czy da się pobić rynek, dlaczego przewagi wygasają i co mówią badania."
+    slugs:
+      - hipoteza-rynku-efektywnego-najwiekszy-spor
+      - finanse-behawioralne-mozg-inwestora
+      - adaptive-markets-rynek-jak-ekosystem
+      - momentum-carry-trend-trzy-edge
+      - carry-crash-kiedy-carry-trade-sie-zawala
+      - czy-analiza-techniczna-dziala-badania
+      - formacje-wsparcia-opory-realne-czy-pareidolia
+      - faktory-i-smart-beta-premie-dla-cierpliwych
+      - lnl-trend-system-i-qqe-jak-dzialaja-wskazniki
+  - id: branch-9
+    name: "Instrumenty pochodne"
+    desc: "Opcje, kontrakty terminowe, wycena niepewności i zmienność jako aktywo."
+    slugs:
+      - opcje-od-zera-prawo-nie-obowiazek
+      - black-scholes-i-greckie-wycena-niepewnosci
+      - zmiennosc-prognoza-premia-ryzyka
+      - kontrakty-terminowe-contango-backwardation
+  - id: branch-10
+    name: "Uczenie maszynowe i reżimy"
+    desc: "Co z ML naprawdę działa, a co jest marketingiem."
+    slugs:
+      - ml-w-tradingu-co-dziala-co-marketing
+      - deep-learning-w-tradingu-czy-transformery-dzialaja
+      - reinforcement-learning-w-tradingu
+      - llm-i-sentyment-w-finansach
+      - jak-rozpoznac-rezim-rynku
+      - cot-kto-jest-po-drugiej-stronie
+      - feature-engineering-i-etykietowanie
+      - walidacja-modeli-ml-purged-cv
+  - id: branch-11
+    name: "Inwestowanie długoterminowe"
+    desc: "Wartość, indeksy, faktory i cierpliwość jako przewaga."
+    slugs:
+      - analiza-fundamentalna-jak-czytac-spolke
+      - value-investing-graham-buffett-pan-rynek
+      - inwestowanie-pasywne-arytmetyka-sharpea
+      - procent-skladany-osmy-cud-swiata
+      - psychologia-dlugiego-inwestora-wrog-w-lustrze
+  - id: branch-12
+    name: "Programowanie"
+    desc: "Od danych i wskaźnika po architekturę bota. Struktury i przykłady kodu w MQL5, Pine i Pythonie, bez obietnic przewagi."
+    slugs:
+      - dane-rynkowe-tick-bar-ohlc
+      - jak-liczy-sie-wskaznik-seria-okno
+      - anatomia-wskaznika-mql5
+      - pine-script-od-podstaw
+      - backtest-w-pythonie-szkielet
+      - look-ahead-w-kodzie-realizm
+      - anatomia-bota-ea-mql5
+      - architektura-automatu-warstwy
+      - optymalizacja-walk-forward-w-kodzie
+      - strategy-tester-mt5-jak-testowac
+      - optymalizacja-mt5-i-walk-forward
+      - obsluga-zlecen-i-bledow-mql5
+      - struktury-danych-i-wydajnosc-mql5
+  - id: branch-13
+    name: "Eseje i rzeczywistość rynku"
+    desc: "Klasyka spekulacji, brutalna arytmetyka day tradingu i długie cykle długu."
+    slugs:
+      - czego-uczy-klasyka-spekulacji
+      - brutalna-matematyka-day-tradingu
+      - cykle-dlugu-dlaczego-historia-sie-rymuje
+
+# Proweniencja: które publikacje dokumentują stan bramek Public Truth Map.
+# gate: gate-N odpowiada ladder.step w _data/truth.yml.
+# rel: proves (dokumentuje działający mechanizm), falsifies (wynik odrzucający),
+#      blocks (dokumentuje powód blokady), context (tło metodologiczne).
+# epoch: current (OOS Falsification Cycle 01), historical (Audit Reconciliation 19, SUPERSEDED)
+#        albo reference (materiał edukacyjny opisujący metodę).
+# flags: klucze z truth.yml; wartości są czytane na żywo z truth.yml, nigdy kopiowane tutaj.
+provenance:
+  - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
+    gate: gate-4
+    rel: falsifies
+    epoch: current
+    note: "Kandydat H1 odrzucony na zamrożonym OOS: 23.26% TP wobec progu 36.99% BE, deficyt -13.73 p.p. Filtry ochronne mają rolę defensywną bez roszczenia alfy."
+    flags: [CANDIDATE_H1_OOS, H1_TP_VS_BE, PROTECTIVE_FILTERS, MODEL_EDGE_PROVEN]
+  - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
+    gate: gate-3
+    rel: proves
+    epoch: current
+    note: "Źródło publicznego pomiaru zgodności bar-vs-tick (90.18%) oraz opisu kontroli Matched 4D Placebo i sekwencyjnego e-process."
+    flags: [BAR_VS_TICK_AGREEMENT, PLACEBO_CONTROL, SEQUENTIAL_CONTROL]
+  - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
+    gate: gate-2
+    rel: proves
+    epoch: current
+    note: "Raport cyklu OOS dokumentuje 100% kauzalność sprawdzanego toru przed oceną wyniku."
+    flags: [CAUSALITY_AUDIT]
+  - slug: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
+    gate: gate-1
+    rel: proves
+    epoch: current
+    note: "Specyfikacja H1, reguły filtrów i kryterium odrzucenia zamrożone skrótem SHA-256 przed odczytem OOS."
+    flags: [PREREGISTRATION_SHA256]
+  - slug: pierwszy-model-zaczyna-sie-przed-modelem
+    gate: gate-1
+    rel: context
+    epoch: historical
+    note: "Research Note #02 opisuje zasadę zamrożenia informacji, targetu, kosztów, baseline'ów i budżetu prób zanim powstanie model."
+    flags: []
+  - slug: nie-buduje-bota-buduje-system-ktory-ma-prawo-powiedziec-nie-wiem
+    gate: gate-1
+    rel: context
+    epoch: historical
+    note: "Manifest Chronicle #01: system najpierw uczy się odrzucać własne złudzenia, dopiero potem może dostać prawo do ryzyka."
+    flags: []
+  - slug: 340-prob-obejscia-falszywy-hash-juz-nie-przeszedl
+    gate: gate-1
+    rel: proves
+    epoch: historical
+    note: "Chronicle #06: każdy obowiązkowy identyfikator dowodowy prowadzi do uwierzytelnionego obiektu. Precedens integralności skrótów, na którym opiera się preregistracja."
+    flags: []
+  - slug: 30-testow-przeszlo-falszywy-hash-rowniez
+    gate: gate-1
+    rel: context
+    epoch: historical
+    note: "Chronicle #05: red-team pokazał, że poprawnie wyglądający hash nie zawsze wskazywał realny obiekt dowodowy. Luka zamknięta w Chronicle #06."
+    flags: []
+  - slug: poprawny-json-moze-opowiadac-niemozliwa-historie
+    gate: gate-2
+    rel: context
+    epoch: historical
+    note: "Research Note #01: dowód musi zgadzać się z przebiegiem zdarzeń w czasie, a sam poprawny schemat i podpis tego nie gwarantują."
+    flags: []
+  - slug: 143-testy-przeszly-poprawny-wynik-inconclusive
+    gate: gate-2
+    rel: context
+    epoch: historical
+    note: "Chronicle #02: zielony zestaw testów nie dowodzi właściwości, której eksperyment nie zdołał zaobserwować. Uczciwy werdykt brzmiał INCONCLUSIVE."
+    flags: []
+  - slug: najbezpieczniejszy-filtr-potrafi-uniewaznic-wlasny-eksperyment
+    gate: gate-3
+    rel: context
+    epoch: historical
+    note: "Chronicle #03: zbyt szeroki filtr bezpieczeństwa potrafi unieważnić pomiar, który miał chronić. Tło dla dopasowanej kontroli placebo."
+    flags: []
+  - slug: bezpieczny-pomiar-moze-poswiadczyc-niepelny-system
+    gate: gate-3
+    rel: context
+    epoch: historical
+    note: "Chronicle #04: bezpieczna obserwacja może zmierzyć tylko wygodny fragment systemu. Dlatego zgodność bar-vs-tick jest raportowana z jawnym marginesem."
+    flags: []
+  - slug: naprawilismy-substrat-model-nadal-nie-dostal-prawa-sie-uczyc
+    gate: gate-4
+    rel: blocks
+    epoch: historical
+    note: "Chronicle #08: naprawa implementacji nie dała modelowi prawa do dopasowania. Prawo do kolejnego kroku daje dopiero dowód naukowy."
+    flags: []
+  - slug: semi-algo-first-autonomia-dopiero-po-dowodzie
+    gate: gate-5
+    rel: blocks
+    epoch: historical
+    note: "Strategy #01: automatyzacja rozwijana najpierw w trybie shadow, autonomia dopiero po dowodzie. Bramka forward pozostaje zamknięta bez kandydata po OOS."
+    flags: [FORWARD_EDGE_PROVEN]
+  - slug: architektura-dlogic-piec-warstw-miedzy-obserwacja-a-dzialaniem
+    gate: gate-6
+    rel: context
+    epoch: historical
+    note: "Architecture #01: niezależna warstwa kontroli ryzyka i wykonania oddzielona od warstwy decyzji. Opis koncepcji, bez autoryzacji wykonania."
+    flags: [RISK_GOVERNOR_READY]
+  - slug: trzy-blokady-ktore-zadzialaly-system-nadal-nie-ma-prawa-ruszyc
+    gate: gate-6
+    rel: blocks
+    epoch: historical
+    note: "Chronicle #09 (Audit 19, SUPERSEDED): trzy zaakceptowane artefakty zatrzymały kolejne kroki. Wykonanie i LIVE pozostają nieautoryzowane."
+    flags: [LIVE_TRADING_APPROVED]
+  - slug: look-ahead-w-kodzie-realizm
+    gate: gate-2
+    rel: context
+    epoch: reference
+    note: "Materiał edukacyjny: jak przeciek przyszłej informacji wchodzi do kodu backtestu i jak go wykrywać."
+    flags: []
+  - slug: dane-rynkowe-tick-bar-ohlc
+    gate: gate-3
+    rel: context
+    epoch: reference
+    note: "Materiał edukacyjny: różnica między tickiem a świecą OHLC, czyli powód, dla którego zgodność bar-vs-tick wymaga pomiaru."
+    flags: []
+
+# Mosty pojęciowe: eseje Poza wykresem (category: luzne) połączone z Lab & Rynki.
+bridges:
+  - from: czy-naprawde-widzimy-atomy
+    to: dane-rynkowe-tick-bar-ohlc
+    note: "Obraz atomu jest odpowiedzią aparatury, a świeca OHLC jest odpowiedzią agregacji. W obu przypadkach najpierw trzeba wiedzieć, co mierzy przyrząd."
+  - from: czy-naprawde-widzimy-atomy
+    to: falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony
+    note: "Dwie metody pomiaru tego samego zjawiska rzadko zgadzają się w 100%. Zgodność bar-vs-tick 90.18% jest raportowana razem z marginesem, tak jak rozdzielczość mikroskopu."
+  - from: czy-oddychasz-cezarem
+    to: prawdopodobienstwo-i-rozklady
+    note: "Wartość oczekiwana nie jest gwarancją pojedynczego wyniku. Rozkład Poissona z eseju o Cezarze to ten sam aparat, który opisuje rzadkie zdarzenia na rynku."
+  - from: nieoznaczonosc-nie-jest-bledem-mikroskopu
+    to: procesy-stochastyczne-random-walk
+    note: "Losowość może być strukturą modelu, a nie wadą pomiaru. Błądzenie losowe opisuje rynek bez założenia, że szum to usterka obserwatora."
+  - from: atom-nie-jest-pusty
+    to: stylizowane-fakty-rynkow-grube-ogony
+    note: "Zła metafora ukrywa strukturę: pustka w atomie i rozkład normalny w zwrotach upraszczają obraz dokładnie tam, gdzie mieszka ryzyko."
+  - from: grawitacja-nie-jest-sila-ale-to-zdanie-tez-oszukuje
+    to: hipoteza-rynku-efektywnego-najwiekszy-spor
+    note: "Krótkie hasło potrafi oszukiwać. Zarówno w fizyce, jak i w sporze o efektywność rynku trzeba dopowiedzieć, w jakim modelu zdanie jest prawdziwe."
+  - from: bogowie-z-brazu-talos-antykithira
+    to: algorytmy-anatomia-czarnej-skrzynki
+    note: "Mit automatu kontra mechanizm, który da się rozebrać na tryby. Algorytm rynkowy też warto czytać jako mechanizm, a nie jako bóstwo z brązu."
+  - from: bogowie-z-brazu-talos-antykithira
+    to: data-snooping-jak-finanse-sie-oszukuja
+    note: "Dopisywanie narracji do znaleziska zamienia mit w pseudohistorię, a przeszukiwanie danych bez korekty zamienia przypadek w rzekomą przewagę."
+  - from: kiedy-przestaly-przyplywac-statki
+    to: cykle-dlugu-dlaczego-historia-sie-rymuje
+    note: "Połączony system ratujący centrum kosztem peryferiów traci odporność. Cykle długu pokazują podobną kruchość w finansach."
+  - from: kiedy-przestaly-przyplywac-statki
+    to: plynnosc-dolara-hydraulika-systemu
+    note: "Gdy przestają płynąć statki albo dolary, peryferia sieci odczuwają niedobór jako pierwsze."
+  - from: openai-daybreak-blue-zaufany-dostep-nie-odznaka
+    to: llm-i-sentyment-w-finansach
+    note: "Model językowy jako narzędzie z zakresem odpowiedzialności. W finansach LLM jest czujnikiem z ograniczeniami, a nie wyrocznią."
+  - from: openai-daybreak-blue-zaufany-dostep-nie-odznaka
+    to: 340-prob-obejscia-falszywy-hash-juz-nie-przeszedl
+    note: "Bezpieczeństwo jako zobowiązanie: zaufany dostęp i red-team przenośnego pakietu dowodowego wymagają tej samej dyscypliny weryfikacji."

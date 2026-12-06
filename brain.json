@@ -1,0 +1,69 @@
+---
+layout: null
+permalink: /brain.json
+sitemap: false
+---
+{%- assign kb = site.data.knowledge -%}
+{%- capture url_index -%}|{%- for p in site.posts -%}{{ p.url }}|{%- endfor -%}{%- endcapture -%}
+{%- capture slug_index -%}|{%- for p in site.posts -%}{{ p.slug }}|{%- endfor -%}{%- endcapture -%}
+{%- capture gate_index -%}|{%- for g in site.data.truth.ladder -%}gate-{{ g.step }}|{%- endfor -%}{%- endcapture -%}
+{%- capture links_json -%}
+{%- for p in site.posts -%}
+  {%- assign segs = p.content | split: 'href="' -%}
+  {%- if segs.size > 1 -%}
+    {%- assign seen = "|" -%}
+    {%- for seg in segs offset:1 -%}
+      {%- assign h = seg | split: '"' | first | split: '#' | first | split: '?' | first | remove_first: site.url | remove_first: site.baseurl -%}
+      {%- assign tail = h | slice: -1, 1 -%}
+      {%- if tail != "/" -%}{%- assign h = h | append: "/" -%}{%- endif -%}
+      {%- assign needle = h | prepend: "|" | append: "|" -%}
+      {%- if h != p.url and url_index contains needle -%}
+        {%- unless seen contains needle -%}
+          {%- assign seen = seen | append: h | append: "|" -%}
+          {%- assign target = h | split: "/" | last -%}
+,{"source":{{ p.slug | jsonify }},"target":{{ target | jsonify }},"rel":"cites"}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for b in kb.branches -%}
+  {%- for s in b.slugs -%}
+    {%- assign needle = s | prepend: "|" | append: "|" -%}
+    {%- if slug_index contains needle -%}
+,{"source":{{ s | jsonify }},"target":{{ b.id | jsonify }},"rel":"branch"}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- for item in kb.provenance -%}
+  {%- assign needle = item.slug | prepend: "|" | append: "|" -%}
+  {%- assign gneedle = item.gate | prepend: "|" | append: "|" -%}
+  {%- if slug_index contains needle and gate_index contains gneedle -%}
+,{"source":{{ item.slug | jsonify }},"target":{{ item.gate | jsonify }},"rel":{{ item.rel | jsonify }},"epoch":{{ item.epoch | default: "current" | jsonify }},"flags":{% if item.flags %}{{ item.flags | jsonify }}{% else %}[]{% endif %},"note":{{ item.note | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+{%- for item in kb.bridges -%}
+  {%- assign fneedle = item.from | prepend: "|" | append: "|" -%}
+  {%- assign tneedle = item.to | prepend: "|" | append: "|" -%}
+  {%- if slug_index contains fneedle and slug_index contains tneedle -%}
+,{"source":{{ item.from | jsonify }},"target":{{ item.to | jsonify }},"rel":"bridge","note":{{ item.note | jsonify }}}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+{
+"meta":{"epoch":{{ site.data.truth.epoch | jsonify }},"updated":{{ site.data.truth.updated_iso | jsonify }},"updated_label":{{ site.data.truth.updated_label | jsonify }},"baseurl":{{ site.baseurl | jsonify }},"posts":{{ site.posts | size }},"flags":[{%- for f in site.data.truth.flags -%}{"key":{{ f.key | jsonify }},"value":{{ f.value | jsonify }},"tone":{{ f.tone | jsonify }},"note":{{ f.note | jsonify }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]},
+"nodes":[
+{%- for p in site.posts -%}
+{%- assign pcat = p.category | default: "analizy" -%}
+{"id":{{ p.slug | jsonify }},"type":"post","title":{{ p.title | jsonify }},"url":{{ p.url | relative_url | jsonify }},"cat":{{ pcat | jsonify }},"world":{% if pcat == "luzne" %}"outside"{% else %}"lab"{% endif %},"eyebrow":{{ p.eyebrow | default: "" | jsonify }},"date":{{ p.date | date: "%Y-%m-%d" | jsonify }},"rt":{{ p.readingTime | default: 5 | plus: 0 }},"desc":{{ p.description | default: p.dek | default: "" | strip_html | strip_newlines | jsonify }},"tags":{% if p.tags and p.tags.size > 0 %}{{ p.tags | jsonify }}{% else %}[]{% endif %}},
+{% endfor -%}
+{%- for b in kb.branches -%}
+{%- capture burl -%}/edukacja/#{{ b.id }}{%- endcapture -%}
+{"id":{{ b.id | jsonify }},"type":"branch","title":{{ b.name | jsonify }},"url":{{ burl | relative_url | jsonify }},"world":"lab","desc":{{ b.desc | jsonify }},"size":{{ b.slugs | size }}},
+{% endfor -%}
+{%- for g in site.data.truth.ladder -%}
+{"id":"gate-{{ g.step }}","type":"truth","step":{{ g.step | plus: 0 }},"title":{{ g.title | jsonify }},"url":{{ "/status/" | relative_url | jsonify }},"state":{{ g.state | jsonify }},"badge":{{ g.badge | jsonify }},"detail":{{ g.detail | jsonify }},"world":"lab"}{%- unless forloop.last -%},{%- endunless %}
+{% endfor -%}
+],
+"links":[{{ links_json | strip | remove_first: "," }}]
+}

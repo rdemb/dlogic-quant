@@ -180,9 +180,12 @@ cinema_hero: true
   </section>
 </div>
 
-<div class="section-head reveal">
+<div class="section-head has-actions reveal">
   <h2>Narzędzia i fundamenty</h2>
-  <a href="{{ '/archiwum/' | relative_url }}">Pełne archiwum ({{ site.posts | size }})</a>
+  <div class="section-head-actions">
+    <a class="brain-pill" href="{{ '/brain/' | relative_url }}"><i aria-hidden="true"></i>Second Brain: graf wiedzy</a>
+    <a href="{{ '/archiwum/' | relative_url }}">Pełne archiwum ({{ site.posts | size }})</a>
+  </div>
 </div>
 <div class="bento reveal">
   <a class="bento-card b-wide spotlight" href="{{ '/narzedzia/' | relative_url }}">
