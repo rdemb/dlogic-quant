@@ -12,8 +12,8 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
 <section class="hero-split">
   <div class="hero-copy">
     <div class="hero-badges">
-      <span class="world-pill lab"><i></i>LAB &amp; RYNKI</span>
-      <span class="world-pill outside"><i></i>POZA WYKRESEM</span>
+      <a class="world-pill lab" href="{{ '/chronicle/' | relative_url }}"><i></i>LAB &amp; RYNKI</a>
+      <a class="world-pill outside" href="{{ '/luzne-tematy/' | relative_url }}"><i></i>POZA WYKRESEM</a>
     </div>
     <h1>Buduję system, który ma prawo powiedzieć: <em>„nie wiem”</em>.</h1>
     <p class="lab-lead">Niezależne laboratorium badawcze łączące rygorystyczną kronikę falsyfikacji quant oraz wiedzę o rynkach z działem Poza wykresem o AI, nauce, historii i technologii.</p>
@@ -22,42 +22,53 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
       <a class="lab-button secondary" href="{{ '/luzne-tematy/' | relative_url }}">Poza wykresem</a>
       <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Truth Map</a>
     </div>
+    <p class="hero-stamp"><i aria-hidden="true"></i>Public Truth Map zaktualizowana {{ site.data.truth.updated_label }}</p>
   </div>
 
   {% if latest_chron %}
   <aside class="dossier-card spotlight" aria-label="Raport z zamrożonego OOS">
     <div>
       <div class="dossier-head">
-        <span class="dossier-id">OOS DOSSIER · {{ site.data.truth.epoch }}</span>
+        <span class="dossier-id">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <span>OOS Dossier · {{ site.data.truth.epoch }}</span>
+        </span>
         <span class="badge badge-lock">H1 REJECTED</span>
       </div>
       <h2 class="dossier-title"><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
-      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym OOS (deficyt -13.73 p.p.).</p>
+      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym OOS.</p>
 
       <div class="metric-bars">
         <div class="mbar-row">
-          <div class="mbar-labels"><span>H1 TP vs próg BE (skala 0-50%)</span><strong class="lock">23.26% / 36.99%</strong></div>
-          <div class="mbar-track">
+          <div class="mbar-labels"><span>H1 TP vs próg BE</span><strong class="lock">-13.73 p.p.</strong></div>
+          <div class="mbar-track" role="img" aria-label="Wynik H1 23.26% TP wobec progu 36.99% BE, deficyt -13.73 p.p., skala od 0 do 50%">
             <div class="mbar-fill dn" style="width:46.52%"></div>
-            <div class="mbar-marker" style="left:73.98%" title="Próg BE: 36.99%"></div>
+            <div class="mbar-gap" style="left:46.52%;width:27.46%"></div>
+            <div class="mbar-marker" style="left:73.98%"></div>
+          </div>
+          <div class="mbar-scale" aria-hidden="true"><span>0%</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50%</span></div>
+          <div class="mbar-legend" aria-hidden="true">
+            <span><i class="k-fill"></i>TP 23.26%</span>
+            <span><i class="k-gap"></i>Deficyt</span>
+            <span><i class="k-mark"></i>BE 36.99%</span>
           </div>
         </div>
         <div class="mbar-row">
           <div class="mbar-labels"><span>Zgodność symulacji bar-vs-tick</span><strong class="ok">90.18%</strong></div>
-          <div class="mbar-track">
+          <div class="mbar-track q4" role="img" aria-label="Zgodność bar-vs-tick 90.18%, skala od 0 do 100%">
             <div class="mbar-fill up" style="width:90.18%"></div>
           </div>
         </div>
       </div>
 
-      <div class="dossier-tags">
+      <div class="dossier-tags" aria-label="Kontrole metodologiczne zaliczone">
         <span>100% CAUSAL</span>
         <span>SHA-256 PREREG</span>
-        <span>4D PLACEBO</span>
+        <span>MATCHED 4D PLACEBO</span>
         <span>E-PROCESS</span>
       </div>
     </div>
-    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz raport falsyfikacji</a>
+    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz raport falsyfikacji <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </aside>
   {% endif %}
 </section>
@@ -69,14 +80,14 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
     <h2>Dwa światy publikacji</h2>
     <p>Przełącz widok lub czytaj równolegle: twarde badania i rynki po lewej, AI, nauka i historia po prawej.</p>
   </div>
-  <div class="world-tabs" id="world-tabs" data-fluid role="tablist" aria-label="Filtr strumieni publikacji">
-    <button type="button" class="world-tab on" data-mode="both" role="tab" aria-selected="true">Dwa światy</button>
-    <button type="button" class="world-tab" data-mode="lab" role="tab" aria-selected="false">Lab &amp; Rynki</button>
-    <button type="button" class="world-tab" data-mode="outside" role="tab" aria-selected="false">Poza wykresem</button>
+  <div class="world-tabs" id="world-tabs" data-fluid data-active="both" role="tablist" aria-label="Filtr strumieni publikacji">
+    <button type="button" class="world-tab on" data-mode="both" role="tab" aria-selected="true" aria-controls="dual-feed">Dwa światy</button>
+    <button type="button" class="world-tab" data-mode="lab" role="tab" aria-selected="false" aria-controls="dual-feed" tabindex="-1">Lab &amp; Rynki</button>
+    <button type="button" class="world-tab" data-mode="outside" role="tab" aria-selected="false" aria-controls="dual-feed" tabindex="-1">Poza wykresem</button>
   </div>
 </div>
 
-<div class="dual-feed reveal" id="dual-feed" data-mode="both">
+<div class="dual-feed reveal" id="dual-feed" data-mode="both" role="tabpanel" aria-label="Strumienie publikacji">
   <section class="feed-col feed-lab" data-world="lab" aria-label="Ostatnio w Labie i Rynkach">
     <div class="feed-col-head">
       <div class="feed-col-title">
@@ -141,25 +152,29 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
 </div>
 <div class="foundations-strip reveal">
   <a class="found-card spotlight" href="{{ '/narzedzia/' | relative_url }}">
-    <span class="num">01 / KALKULATORY</span>
+    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h1.5M12 12h1.5M16 12h0M8 16h1.5M12 16h1.5M16 16h0"/></svg></span>
+    <span class="num">KALKULATORY</span>
     <h3>Narzędzia ryzyka</h3>
     <p>Procent składany, Kelly, Deflated Sharpe, wielkość pozycji i odrabianie obsunięcia w przeglądarce.</p>
     <span class="go">Otwórz kalkulatory</span>
   </a>
   <a class="found-card spotlight" href="{{ '/slownik/' | relative_url }}">
-    <span class="num">02 / REFERENCJA</span>
+    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6M9 11.5h4"/></svg></span>
+    <span class="num">REFERENCJA</span>
     <h3>Słownik quant</h3>
     <p>Zwięzłe definicje pojęć bez żargonu: alfa, beta, kointegracja, look-ahead, VaR, TCA i reżimy.</p>
     <span class="go">Przeglądaj hasła A-Z</span>
   </a>
   <a class="found-card spotlight" href="{{ '/edukacja/' | relative_url }}">
-    <span class="num">03 / KOMPENDIUM</span>
+    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8.2 6h7.6M7.1 7.9l3.8 8.2M16.9 7.9l-3.8 8.2"/></svg></span>
+    <span class="num">KOMPENDIUM</span>
     <h3>Edukacja · {{ edu | size }} tekstów</h3>
     <p>Trzynaście ścieżek od mechaniki księgi zleceń i statystyki po mikrostrukturę i kod.</p>
     <span class="go">Wejdź do mapy wiedzy</span>
   </a>
   <a class="found-card spotlight" href="{{ '/status/' | relative_url }}">
-    <span class="num">04 / DOWODY</span>
+    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12.2l2.1 2.1L15.2 10"/></svg></span>
+    <span class="num">DOWODY</span>
     <h3>Public Truth Map</h3>
     <p>Pełna lista flag stanu, potwierdzonych mechanizmów oraz zablokowanych bramek przed LIVE.</p>
     <span class="go">Sprawdź status projektu</span>
@@ -197,17 +212,33 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
   var feed=document.getElementById('dual-feed');
   if(!tabs||!feed) return;
   var btns=tabs.querySelectorAll('.world-tab');
-  for(var i=0;i<btns.length;i++){
-    btns[i].addEventListener('click',function(){
-      var mode=this.getAttribute('data-mode');
-      feed.setAttribute('data-mode',mode);
-      for(var j=0;j<btns.length;j++){
-        var active=(btns[j]===this);
-        btns[j].classList.toggle('on',active);
-        btns[j].setAttribute('aria-selected',active?'true':'false');
-      }
-      if(tabs._syncFluid) tabs._syncFluid();
-    });
+  function select(btn,focus){
+    var mode=btn.getAttribute('data-mode');
+    feed.setAttribute('data-mode',mode);
+    tabs.setAttribute('data-active',mode);
+    for(var j=0;j<btns.length;j++){
+      var active=(btns[j]===btn);
+      btns[j].classList.toggle('on',active);
+      btns[j].setAttribute('aria-selected',active?'true':'false');
+      btns[j].setAttribute('tabindex',active?'0':'-1');
+    }
+    if(focus) btn.focus();
+    if(tabs._syncFluid) tabs._syncFluid();
   }
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click',function(){select(this,false);});
+  }
+  tabs.addEventListener('keydown',function(e){
+    var idx=Array.prototype.indexOf.call(btns,document.activeElement);
+    if(idx<0) return;
+    var next=-1;
+    if(e.key==='ArrowRight') next=(idx+1)%btns.length;
+    else if(e.key==='ArrowLeft') next=(idx-1+btns.length)%btns.length;
+    else if(e.key==='Home') next=0;
+    else if(e.key==='End') next=btns.length-1;
+    if(next<0) return;
+    e.preventDefault();
+    select(btns[next],true);
+  });
 })();
 </script>
