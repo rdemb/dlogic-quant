@@ -3,7 +3,7 @@ layout: labpost
 title: "Pierwszy model zaczyna się przed modelem"
 description: "Dlaczego poważny research alfy powinien najpierw zamrozić informację dostępną w chwili decyzji, target, koszty, baseline’y i budżet prób."
 dek: "Najłatwiej otworzyć notebook i trenować. Znacznie trudniej najpierw zdefiniować warunki, w których atrakcyjny wynik będzie miał prawo cokolwiek znaczyć."
-date: 2026-08-11 09:00:00 +0200
+date: 2026-08-11 12:00:00 +0200
 category: research
 eyebrow: "D-LOGIC Research Note #02"
 readingTime: 9

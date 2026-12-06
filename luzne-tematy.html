@@ -7,7 +7,7 @@ permalink: /luzne-tematy/
 {% assign loose = site.posts | where: "category", "luzne" %}
 {% assign legacy_rozkminy = site.posts | where: "category", "rozkminy" %}
 
-<p class="lab-kicker">Poza wykresem</p>
+<p class="lab-kicker">Poza wykresem · {{ loose | size }} publikacji</p>
 <h1>Luźne tematy, które nie są przypadkowymi tematami</h1>
 <p class="dek">Miejsce na rzeczy, które naprawdę mnie interesują: historię, technologię, AI, cyberbezpieczeństwo, naukę, mitologię, geopolitykę, książki i pytania, które zaczynają się od zwykłej ciekawości, ale zasługują na rzetelne źródła oraz głębsze śledztwo.</p>
 
@@ -53,7 +53,7 @@ permalink: /luzne-tematy/
 
 <div class="section-head">
   <h2>Publikacje</h2>
-  <span></span>
+  <a href="{{ '/archiwum/?cat=luzne' | relative_url }}">Filtruj w archiwum</a>
 </div>
 <ul class="post-cards">
 {% for post in loose %}

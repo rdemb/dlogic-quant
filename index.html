@@ -1,7 +1,7 @@
 ---
 layout: default
 title: "D-LOGIC Quant Research Lab"
-description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, audyty, falsyfikacje, wyniki negatywne i kolejne etapy rozwoju."
+description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, audyty, falsyfikacje na zamrożonym OOS, wyniki negatywne i polska baza wiedzy."
 ---
 {% assign edu = site.posts | where: "category", "edukacja" %}
 {% assign chron = site.posts | where: "category", "algo" %}
@@ -9,76 +9,117 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 {% assign loose = site.posts | where: "category", "luzne" %}
 {% assign latest_chron = chron | first %}
 
-<section class="lab-hero">
-  <p class="lab-kicker">Independent Quant Research Lab</p>
-  <h1>Buduję system, który ma prawo powiedzieć: „nie wiem”.</h1>
-  <p class="lab-lead">D-LOGIC to publiczna kronika budowy adaptacyjnego systemu quant: od hipotezy i preregistracji SHA-256, przez audyt oraz falsyfikację na zamrożonym OOS, aż do dowodu. Bez sygnałów, bez obietnic i bez przedstawiania architektury jako alfy.</p>
-  <div class="lab-actions">
-    {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj najnowszy raport ({{ latest_chron.eyebrow | default: "Chronicle" }})</a>{% endif %}
-    <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Sprawdź Public Truth Map</a>
+<div class="telemetry-bar" aria-label="Telemetria programu badawczego">
+  <div class="telemetry-items">
+    <span class="telemetry-item"><span class="telemetry-dot ok"></span>LAB: <b>ACTIVE</b></span>
+    <span class="telemetry-item"><span class="telemetry-dot ok"></span>CAUSALITY: <b>100%</b></span>
+    <span class="telemetry-item"><span class="telemetry-dot ok"></span>BAR-VS-TICK: <b>90.18%</b></span>
+    <span class="telemetry-item"><span class="telemetry-dot lock"></span>OOS H1: <b>REJECTED</b></span>
+    <span class="telemetry-item"><span class="telemetry-dot lock"></span>LIVE: <b>NOT AUTHORIZED</b></span>
   </div>
+  <a class="telemetry-link" href="{{ '/status/' | relative_url }}">Truth Map ({{ site.data.truth.updated_label }})</a>
+</div>
+
+<section class="hero-split">
+  <div class="hero-copy">
+    <p class="lab-kicker">Independent Quant Research Lab</p>
+    <h1>Buduję system, który ma prawo powiedzieć: <em>„nie wiem”</em>.</h1>
+    <p class="lab-lead">D-LOGIC to publiczna kronika budowy adaptacyjnego systemu quant: od preregistracji SHA-256 i kontroli kauzalności, przez falsyfikację na zamrożonym OOS, aż do dowodu. Bez sygnałów, bez obietnic i bez przedstawiania architektury jako alfy.</p>
+    <div class="lab-actions">
+      {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj Chronicle #10</a>{% endif %}
+      <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Public Truth Map</a>
+      <a class="lab-button secondary" href="{{ '/archiwum/' | relative_url }}">Archiwum ({{ site.posts | size }})</a>
+    </div>
+  </div>
+
+  {% if latest_chron %}
+  <aside class="dossier-card" aria-label="Raport z zamrożonego OOS">
+    <div>
+      <div class="dossier-head">
+        <span class="dossier-id">OOS DOSSIER · {{ site.data.truth.epoch }}</span>
+        <span class="badge badge-lock">REJECTED</span>
+      </div>
+      <h2 class="dossier-title"><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
+      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym zbiorze OOS (deficyt -13.73 p.p.).</p>
+
+      <div class="metric-bars">
+        <div class="mbar-row">
+          <div class="mbar-labels"><span>H1 TP vs próg BE (skala 0-50%)</span><strong class="lock">23.26% / 36.99%</strong></div>
+          <div class="mbar-track">
+            <div class="mbar-fill dn" style="width:46.52%"></div>
+            <div class="mbar-marker" style="left:73.98%" title="Próg BE: 36.99%"></div>
+          </div>
+        </div>
+        <div class="mbar-row">
+          <div class="mbar-labels"><span>Zgodność symulacji bar-vs-tick</span><strong class="ok">90.18%</strong></div>
+          <div class="mbar-track">
+            <div class="mbar-fill up" style="width:90.18%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-tags">
+        <span>100% CAUSAL</span>
+        <span>SHA-256 PREREG</span>
+        <span>4D PLACEBO</span>
+        <span>E-PROCESS</span>
+      </div>
+    </div>
+    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz pełny raport falsyfikacji</a>
+  </aside>
+  {% endif %}
 </section>
 
 {% include status-strip.html %}
 
-{% if latest_chron %}
-<article class="featured-post">
-  <div class="featured-top">
-    <span class="badge badge-lock">OOS VERDICT: H1 REJECTED</span>
-    <span class="featured-meta">{{ latest_chron.eyebrow | default: "D-LOGIC Chronicle" }} · {{ latest_chron.date | date: "%Y-%m-%d" }} · ~{{ latest_chron.readingTime | default: 7 }} min</span>
-  </div>
-  <h2><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
-  <p>{{ latest_chron.description }}</p>
-  <div class="kpi-strip" aria-label="Zanonimizowane metryki raportu OOS">
-    <div class="kpi-tile"><small>Kauzalność</small><strong class="ok">100%</strong></div>
-    <div class="kpi-tile"><small>Bar-vs-tick</small><strong class="ok">90.18%</strong></div>
-    <div class="kpi-tile"><small>Kandydat H1 (TP)</small><strong class="lock">23.26%</strong></div>
-    <div class="kpi-tile"><small>Próg BE</small><strong>36.99%</strong></div>
-  </div>
-</article>
-{% endif %}
+<div class="lab-note"><strong>Aktualny stan ({{ site.data.truth.updated_label }}):</strong> {{ site.data.truth.summary }}</div>
 
-<div class="lab-note"><strong>Aktualny etap ({{ site.data.truth.updated_label }}):</strong> {{ site.data.truth.summary }}</div>
-
-<div class="lab-grid">
-  <a class="lab-card" href="{{ '/chronicle/' | relative_url }}">
-    <span class="num">01 / CHRONICLE</span>
+<div class="bento-grid">
+  <a class="lab-card bento-span-7" href="{{ '/chronicle/' | relative_url }}">
+    <span class="num">01 / CHRONICLE · {{ chron | size }} WPISÓW</span>
     <h2>Budowa bez mitu założycielskiego</h2>
-    <p>Decyzje, błędy, pivoty, audyty i falsyfikacje. Zapis tego, co powstało, co zostało odrzucone i czego nadal nie wiadomo.</p>
-    <span class="go">Otwórz kronikę</span>
+    <p>Oś czasu decyzji, audytów, blokad i falsyfikacji. Zapis tego, co powstało, jakie hipotezy odpadły na zamrożonym OOS i czego nadal nie wolno nazywać przewagą.</p>
+    <span class="go">Otwórz oś czasu Chronicle</span>
   </a>
-  <a class="lab-card" href="{{ '/research/' | relative_url }}">
-    <span class="num">02 / RESEARCH</span>
+  <a class="lab-card bento-span-5" href="{{ '/research/' | relative_url }}">
+    <span class="num">02 / RESEARCH · {{ res | size }} NOTATKI</span>
     <h2>Hipotezy przed wynikami</h2>
-    <p>Leakage-safe research, preregistracja SHA-256, placebo, e-process, koszty i pytania, które mają prawo zakończyć się wynikiem FAIL.</p>
-    <span class="go">Zobacz program badawczy</span>
+    <p>Preregistracja SHA-256, Matched 4D Placebo, sekwencyjny e-process, koszty i kryteria, które mają prawo zwrócić FAIL.</p>
+    <span class="go">Program badawczy</span>
   </a>
-  <a class="lab-card" href="{{ '/edukacja/' | relative_url }}">
-    <span class="num">03 / KNOWLEDGE BASE</span>
-    <h2>Wiedza stojąca za systemem</h2>
-    <p>{{ edu | size }} materiałów o statystyce, mikrostrukturze, ryzyku, makro, matematyce i programowaniu po polsku i na źródłach.</p>
+  <a class="lab-card bento-span-5" href="{{ '/edukacja/' | relative_url }}">
+    <span class="num">03 / KNOWLEDGE BASE · 13 ŚCIEŻEK</span>
+    <h2>Kompendium quant i rynkowe</h2>
+    <p>{{ edu | size }} opracowań o statystyce, mikrostrukturze, ryzyku, makro, matematyce oraz programowaniu po polsku i na źródłach.</p>
     <span class="go">Wejdź do bazy wiedzy</span>
   </a>
-  <a class="lab-card" href="{{ '/status/' | relative_url }}">
-    <span class="num">04 / TRUTH MAP</span>
-    <h2>Co jest faktem, a co nadal ambicją</h2>
-    <p>Publiczna granica twierdzeń: potwierdzone elementy metodologii, wyniki odrzucone na OOS oraz zablokowane bramki wykonawcze.</p>
-    <span class="go">Przejdź do statusu</span>
+  <a class="lab-card bento-span-7" href="{{ '/status/' | relative_url }}">
+    <span class="num">04 / PUBLIC TRUTH MAP</span>
+    <h2>Co jest faktem, co odrzucono, a co jest zablokowane</h2>
+    <p>Granica pomiędzy działającą metodologią (100% kauzalność, 90.18% bar-vs-tick), odrzuconym kandydatem H1 (23.26% vs 36.99% BE) i brakiem zgody na LIVE.</p>
+    <div class="mini-ladder" aria-hidden="true">
+      <span class="mini-rung done"></span>
+      <span class="mini-rung done"></span>
+      <span class="mini-rung done"></span>
+      <span class="mini-rung active"></span>
+      <span class="mini-rung"></span>
+      <span class="mini-rung"></span>
+    </div>
+    <span class="go">Sprawdź drabinę dowodową i flagi</span>
+  </a>
+  <a class="lab-card wide bento-span-12" href="{{ '/luzne-tematy/' | relative_url }}">
+    <div class="wide-body">
+      <span class="num">05 / OUTSIDE THE CHART · {{ loose | size }} ESEJÓW</span>
+      <h2>Luźne tematy, poważna ciekawość</h2>
+      <p>Fizyka, historia cywilizacji, AI, cyberbezpieczeństwo i seria „Odkrywanie niewidzialnego” z zachowaniem tego samego rygoru źródeł i granic twierdzeń.</p>
+    </div>
+    <span class="go">Otwórz dział</span>
   </a>
 </div>
 
-<a class="lab-card wide" href="{{ '/luzne-tematy/' | relative_url }}">
-  <div class="wide-body">
-    <span class="num">05 / OUTSIDE THE CHART</span>
-    <h2>Luźne tematy, poważna ciekawość</h2>
-    <p>Historia, fizyka, technologia, AI, cyberbezpieczeństwo, geopolityka i eseje wykraczające poza wykres, z zachowaniem tego samego rygoru źródeł.</p>
-  </div>
-  <span class="go">Otwórz dział</span>
-</a>
-
 <div class="section-head">
   <h2>Najnowsze w Chronicle</h2>
-  <a href="{{ '/chronicle/' | relative_url }}">Wszystkie wpisy ({{ chron | size }})</a>
+  <a href="{{ '/chronicle/' | relative_url }}">Wszystkie ({{ chron | size }})</a>
 </div>
 <ul class="post-cards">
 {% for post in chron limit:3 %}
@@ -92,7 +133,7 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 
 <div class="section-head">
   <h2>Najnowsze w Research</h2>
-  <a href="{{ '/research/' | relative_url }}">Wszystkie notatki ({{ res | size }})</a>
+  <a href="{{ '/research/' | relative_url }}">Wszystkie ({{ res | size }})</a>
 </div>
 <ul class="post-cards">
 {% for post in res limit:2 %}
@@ -106,7 +147,7 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 
 <div class="section-head">
   <h2>Najnowsze poza wykresem</h2>
-  <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie publikacje ({{ loose | size }})</a>
+  <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie ({{ loose | size }})</a>
 </div>
 <ul class="post-cards">
 {% for post in loose limit:3 %}
@@ -120,7 +161,7 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 
 <div class="section-head">
   <h2>Zasady laboratorium</h2>
-  <a href="{{ '/public-claims/' | relative_url }}">Pełna polityka</a>
+  <a href="{{ '/public-claims/' | relative_url }}">Pełna polityka twierdzeń</a>
 </div>
 <div class="truth-grid">
   <section class="truth-panel confirmed">

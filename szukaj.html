@@ -7,7 +7,7 @@ sitemap: false
 ---
 <p class="lab-kicker">Search index · {{ site.posts | size }} publikacji</p>
 <h1>Szukaj w całym kompendium</h1>
-<p class="dek">Wpisz słowo z tytułu, tagu albo opisu, na przykład OOS, Sharpe, Kelly, mikrostruktura, MQL5, opcje.</p>
+<p class="dek">Wpisz słowo z tytułu, tagu albo opisu, na przykład OOS, Sharpe, Kelly, mikrostruktura, MQL5, opcje. Zobacz także <a href="{{ '/archiwum/' | relative_url }}">pełne archiwum z filtrami kategorii</a>.</p>
 
 <input id="q" class="q-input" type="search" placeholder="Wpisz hasło, tag lub kategorię" autocomplete="off" spellcheck="false">
 <p id="q-count" class="q-count"></p>
@@ -21,9 +21,9 @@ sitemap: false
     var s=q.value.trim().toLowerCase();
     if(s.length<2){ res.innerHTML=''; cnt.textContent=''; return; }
     var terms=s.split(/\s+/);
-    var out=idx.filter(function(it){ var hay=((it.title||'')+' '+(it.tags||'')+' '+(it.desc||'')+' '+(it.cat||'')).toLowerCase(); return terms.every(function(t){ return hay.indexOf(t)>=0; }); });
+    var out=idx.filter(function(it){ var hay=((it.title||'')+' '+(it.eyebrow||'')+' '+(it.tags||'')+' '+(it.desc||'')+' '+(it.cat||'')).toLowerCase(); return terms.every(function(t){ return hay.indexOf(t)>=0; }); });
     cnt.textContent = out.length+' '+(out.length===1?'wynik':(out.length%10>=2&&out.length%10<=4&&(out.length<10||out.length>20)?'wyniki':'wyników'));
-    res.innerHTML = out.slice(0,50).map(function(it){ return '<li class="post-card"><div class="post-card-meta"><span>'+esc(it.date)+'</span><span class="post-card-tag">'+esc(it.cat||'archiwum')+'</span></div><a class="post-card-title" href="'+esc(it.url)+'">'+esc(it.title)+'</a>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+'</li>'; }).join('');
+    res.innerHTML = out.slice(0,50).map(function(it){ return '<li class="post-card"><div class="post-card-meta"><span>'+esc(it.date)+'</span><span class="post-card-tag">'+esc(it.eyebrow||it.cat||'archiwum')+'</span>'+(it.rt?'<span>~'+esc(it.rt)+' min</span>':'')+'</div><a class="post-card-title" href="'+esc(it.url)+'">'+esc(it.title)+'</a>'+(it.desc?'<p>'+esc(it.desc)+'</p>':'')+'</li>'; }).join('');
   }
   fetch('{{ "/search.json" | relative_url }}').then(function(r){ return r.json(); }).then(function(d){ idx=d; var p=new URLSearchParams(location.search).get('q'); if(p){ q.value=p; run(); } q.focus(); });
   q.addEventListener('input',run);
