@@ -32,6 +32,7 @@ permalink: /narzedzia/
 
 <div class="pill-bar" aria-label="Przejdź do kalkulatora">
   <a class="pill-jump" href="#c-prop">Matematyka kont fundowanych</a>
+  <a class="pill-jump" href="#c-oos">Symulator Overfittingu OOS</a>
   <a class="pill-jump" href="#c-comp">Procent składany</a>
   <a class="pill-jump" href="#c-kelly">Kryterium Kelly</a>
   <a class="pill-jump" href="#c-dsr">Deflated Sharpe</a>
@@ -68,6 +69,30 @@ permalink: /narzedzia/
   </div>
   <svg id="pf-svg" viewBox="0 0 680 225" font-family="var(--font-sans)" xmlns="http://www.w3.org/2000/svg"></svg>
   <p class="note">Uwaga metodologiczna: model liczy ryzyko ruiny dla statycznej bariery DD (rozwiązanie równania martyngałowego). Prawdziwy EOD Trailing Drawdown podążający w górę za szczytem kapitału na końcu dnia jest surowszy, dlatego wyliczone ryzyko ruiny stanowi dolne ograniczenie.</p>
+</div>
+
+<div class="calc" id="c-oos">
+  <h3>Symulator przeuczenia (Overfitting) i zamrożonego OOS</h3>
+  <p class="desc">Przetestuj dziesiątki całkowicie losowych strategii na czystym szumie (prawdziwa wartość oczekiwana = 0). System wybiera pozornie najlepszego „zwycięzcę” w historii (IS), a następnie puszcza go bez zmian na nowych, zamrożonych danych (OOS). Zobacz na żywo, jak złudzenie z próby rozpada się po prawej stronie pionowej linii.</p>
+  <div class="presets" aria-label="Liczba testowanych losowych strategii">
+    <button type="button" class="preset-btn" data-n="10">10 strategii</button>
+    <button type="button" class="preset-btn active" data-n="50">50 strategii</button>
+    <button type="button" class="preset-btn" data-n="200">200 strategii</button>
+    <button type="button" class="preset-btn" id="oos-run">Losuj nową próbę na czystym szumie</button>
+  </div>
+  <div class="grid">
+    <div><label for="oos-n">Liczba losowych strategii</label><input id="oos-n" type="number" value="50" min="5" max="300" step="5"></div>
+    <div><label for="oos-is">Dni w historii (IS)</label><input id="oos-is" type="number" value="180" min="30" max="500" step="10"></div>
+    <div><label for="oos-out">Dni zamrożone (OOS)</label><input id="oos-out" type="number" value="90" min="20" max="300" step="10"></div>
+  </div>
+  <div class="out">
+    <div class="kpi"><div class="v" id="oos-win-is">0.00</div><div class="l" id="oos-win-is-sub">zwycięzca w historii (Sharpe IS)</div></div>
+    <div class="kpi"><div class="v" id="oos-win-oos">0.00</div><div class="l" id="oos-win-oos-sub">ten sam model na OOS (Sharpe)</div></div>
+    <div class="kpi"><div class="v" id="oos-med">0.00</div><div class="l">mediana N strategii na OOS</div></div>
+    <div class="kpi"><div class="v" id="oos-thr">0.00</div><div class="l">teoretyczny próg szumu (DSR)</div></div>
+  </div>
+  <svg id="oos-svg" viewBox="0 0 680 250" font-family="var(--font-sans)" xmlns="http://www.w3.org/2000/svg"></svg>
+  <p class="note">Wszystkie linie startują ze sprawiedliwego rzutu monetą (zero przewagi). Im więcej wariantów przeszukujesz w historii, tym wyżej wędruje najlepszy przypadek przed linią zamrożenia i tym boleśniej wraca do zera na nowych danych. Zobacz też raport <a href="{{ '/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/' | relative_url }}">Chronicle #10</a> oraz opis <a href="{{ '/2026/07/09/dlaczego-twoj-sharpe-klamie-deflated-sharpe/' | relative_url }}">Deflated Sharpe</a>.</p>
 </div>
 
 <div class="calc" id="c-comp">
@@ -370,6 +395,118 @@ permalink: /narzedzia/
       propCalc();
     });
   }
-  propCalc(); comp(); kelly(); dsr(); psize(); ddrec();
+  function gauss(){
+    var u=0, v=0;
+    while(u===0) u=Math.random();
+    while(v===0) v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*v);
+  }
+  function calcSharpe(arr, start, end){
+    var m=0, len=end-start, i;
+    if(len<2) return 0;
+    for(i=start;i<end;i++) m+=arr[i];
+    m/=len;
+    var v=0;
+    for(i=start;i<end;i++){ var d=arr[i]-m; v+=d*d; }
+    var sd=Math.sqrt(v/(len-1));
+    return sd>0?(m/sd)*Math.sqrt(252):0;
+  }
+  function oosSim(){
+    var N=Math.min(300,Math.max(5,+document.getElementById('oos-n').value||50));
+    var nIS=Math.min(500,Math.max(30,+document.getElementById('oos-is').value||180));
+    var nOOS=Math.min(300,Math.max(20,+document.getElementById('oos-out').value||90));
+    var T=nIS+nOOS, sigma=0.01, paths=[], isSh=[], oosSh=[], i, t;
+    var bestIdx=0, bestSh=-1e9;
+    for(i=0;i<N;i++){
+      var rets=[], eq=[0];
+      for(t=0;t<T;t++){
+        var r=gauss()*sigma;
+        rets.push(r);
+        eq.push(eq[eq.length-1]+r*100);
+      }
+      var sIS=calcSharpe(rets,0,nIS), sOOS=calcSharpe(rets,nIS,T);
+      paths.push(eq); isSh.push(sIS); oosSh.push(sOOS);
+      if(sIS>bestSh){ bestSh=sIS; bestIdx=i; }
+    }
+    var sortedOOS=oosSh.slice().sort(function(a,b){return a-b;});
+    var medOOS=sortedOOS[Math.floor(sortedOOS.length/2)];
+    var thr=Math.sqrt(2*Math.log(Math.max(2,N))/(nIS/252));
+    var winPath=paths[bestIdx], winISRet=winPath[nIS], winOOSRet=winPath[T]-winPath[nIS];
+
+    var elIs=document.getElementById('oos-win-is');
+    elIs.textContent=bestSh.toFixed(2);
+    elIs.style.color='var(--acc)';
+    document.getElementById('oos-win-is-sub').textContent='zwrot w próbie IS: '+(winISRet>=0?'+':'')+winISRet.toFixed(1)+'%';
+
+    var elOos=document.getElementById('oos-win-oos');
+    var oosVal=oosSh[bestIdx];
+    elOos.textContent=oosVal.toFixed(2);
+    elOos.style.color=(oosVal>=0.5)?'var(--up)':'var(--dn)';
+    document.getElementById('oos-win-oos-sub').textContent='zwrot na OOS: '+(winOOSRet>=0?'+':'')+winOOSRet.toFixed(1)+'%';
+
+    document.getElementById('oos-med').textContent=medOOS.toFixed(2);
+    document.getElementById('oos-thr').textContent=thr.toFixed(2);
+    drawOosSvg(paths,bestIdx,nIS,T);
+  }
+  function drawOosSvg(paths,bestIdx,nIS,T){
+    var W=680, H=250, ml=44, mr=16, mt=26, mb=28, iw=W-ml-mr, ih=H-mt-mb;
+    var minY=-5, maxY=5, i, t;
+    for(i=0;i<paths.length;i++){
+      for(t=0;t<paths[i].length;t++){
+        var v=paths[i][t];
+        if(v<minY) minY=v;
+        if(v>maxY) maxY=v;
+      }
+    }
+    var pad=(maxY-minY)*0.08; minY-=pad; maxY+=pad;
+    function X(k){ return ml + iw*(k/T); }
+    function Y(v){ return mt + ih*(1 - (v-minY)/(maxY-minY)); }
+    var xSplit=X(nIS), yZero=Y(0);
+    var bg='';
+    var stepBg=Math.max(1,Math.floor(paths.length/45));
+    for(i=0;i<paths.length;i+=stepBg){
+      if(i===bestIdx) continue;
+      var d='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1);
+      for(t=1;t<=T;t+=2) d+=' L'+X(t).toFixed(1)+' '+Y(paths[i][t]).toFixed(1);
+      d+=' L'+X(T).toFixed(1)+' '+Y(paths[i][T]).toFixed(1);
+      bg+='<path d="'+d+'" fill="none" stroke="currentColor" stroke-opacity="0.13" stroke-width="1"/>';
+    }
+    var wp=paths[bestIdx];
+    var dIS='M'+X(0).toFixed(1)+' '+Y(wp[0]).toFixed(1);
+    for(t=1;t<=nIS;t++) dIS+=' L'+X(t).toFixed(1)+' '+Y(wp[t]).toFixed(1);
+    var dOOS='M'+X(nIS).toFixed(1)+' '+Y(wp[nIS]).toFixed(1);
+    for(t=nIS+1;t<=T;t++) dOOS+=' L'+X(t).toFixed(1)+' '+Y(wp[t]).toFixed(1);
+    var oosRet=wp[T]-wp[nIS];
+    var colOos=(oosRet>2)?'var(--up)':'var(--dn)';
+    var svg=''
+      +'<rect x="'+xSplit.toFixed(1)+'" y="'+mt+'" width="'+(W-mr-xSplit).toFixed(1)+'" height="'+ih+'" fill="var(--dn)" fill-opacity="0.04"/>'
+      +'<line x1="'+ml+'" y1="'+yZero.toFixed(1)+'" x2="'+(W-mr)+'" y2="'+yZero.toFixed(1)+'" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="4 4"/>'
+      +bg
+      +'<path d="'+dIS+'" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-linejoin="round"/>'
+      +'<path d="'+dOOS+'" fill="none" stroke="'+colOos+'" stroke-width="2.6" stroke-linejoin="round"/>'
+      +'<line x1="'+xSplit.toFixed(1)+'" y1="'+(mt-6)+'" x2="'+xSplit.toFixed(1)+'" y2="'+(mt+ih)+'" stroke="var(--teal)" stroke-width="2" stroke-dasharray="5 3"/>'
+      +'<circle cx="'+xSplit.toFixed(1)+'" cy="'+Y(wp[nIS]).toFixed(1)+'" r="4" fill="var(--teal)"/>'
+      +'<text x="'+(xSplit-8).toFixed(1)+'" y="15" text-anchor="end" font-size="11" font-family="var(--font-mono)" fill="currentColor" opacity="0.72">HISTORIA (IS)</text>'
+      +'<text x="'+(xSplit+8).toFixed(1)+'" y="15" font-size="11" font-family="var(--font-mono)" fill="var(--teal)">ZAMROZONY OOS</text>'
+      +'<text x="'+(ml-6)+'" y="'+(yZero+4).toFixed(1)+'" text-anchor="end" font-size="10.5" font-family="var(--font-mono)" fill="currentColor" opacity="0.6">0%</text>'
+      +'<text x="'+ml+'" y="'+(H-6)+'" font-size="10.5" font-family="var(--font-mono)" fill="var(--acc)">Zwyciezca na IS (najlepszy z '+paths.length+' losowych torow)</text>'
+      +'<text x="'+(W-mr)+'" y="'+(H-6)+'" text-anchor="end" font-size="10.5" font-family="var(--font-mono)" fill="'+colOos+'">Dalszy los na OOS</text>';
+    document.getElementById('oos-svg').innerHTML=svg;
+  }
+  ['oos-n','oos-is','oos-out'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',oosSim);
+  });
+  var oosPre=document.querySelectorAll('#c-oos .preset-btn[data-n]');
+  for(var oi=0;oi<oosPre.length;oi++){
+    oosPre[oi].addEventListener('click',function(){
+      for(var oj=0;oj<oosPre.length;oj++) oosPre[oj].classList.remove('active');
+      this.classList.add('active');
+      document.getElementById('oos-n').value=this.getAttribute('data-n');
+      oosSim();
+    });
+  }
+  document.getElementById('oos-run').addEventListener('click',oosSim);
+
+  propCalc(); oosSim(); comp(); kelly(); dsr(); psize(); ddrec();
 })();
 </script>

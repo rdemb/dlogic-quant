@@ -1,0 +1,78 @@
+---
+layout: default
+title: "Prop Trading i Konta Fundowane Futures"
+description: "Centrum wiedzy o kontach fundowanych futures i półautomatycznej kontroli ryzyka na Nasdaq: kalkulator kont ewaluacyjnych, symulator overfittingu OOS, raporty z badań oraz zasady transparentności."
+permalink: /prop-trading/
+---
+<p class="lab-kicker">Aktywny program (od grudnia 2026) · Nasdaq Futures</p>
+<h1>Prop trading i konta fundowane futures bez lukru</h1>
+<p class="dek">Wszystkie materiały praktyczne z aktywnego programu badawczego dla kontraktów na Nasdaq w jednym miejscu: architektura asystenta tylko do odczytu, twarda arytmetyka kont ewaluacyjnych na przykładzie Tradeify, interaktywne narzędzia oraz wyniki falsyfikacji na zamrożonych danych (OOS).</p>
+
+<div class="article-status">
+  <span class="primary">PROGRAM: NASDAQ FUTURES (SEMI-ALGO)</span>
+  <span>ZERO SYGNAŁÓW</span>
+  <span>AFILIACJA: {% if site.data.partners.enabled %}AKTYWNA{% else %}WYŁĄCZONA (FALSE){% endif %}</span>
+  <span>LIVE: NOT AUTHORIZED</span>
+</div>
+
+<div class="section-head">
+  <h2>Dwa flagowe przewodniki</h2>
+  <a href="{{ '/status/' | relative_url }}">Mapa prawdy (Public Truth Map)</a>
+</div>
+<div class="lab-grid">
+  <a class="lab-card" href="{{ '/2026/12/06/asystent-nasdaq-ktory-nie-sklada-zlecen/' | relative_url }}">
+    <span class="num">LAB / ARCHITEKTURA #02 · SEMI-ALGO</span>
+    <h2>Asystent do Nasdaq, który nie składa zleceń (i dlaczego blokuje kliknięcie)</h2>
+    <p>Sześć prawdziwych warstw kontekstu rynkowego, osobny silnik twardych bezpieczników ryzyka w trybie tylko do odczytu oraz wnioski po Chronicle #10.</p>
+    <span class="go">Czytaj o architekturze</span>
+  </a>
+  <a class="lab-card" href="{{ '/2026/12/06/konta-fundowane-futures-matematyka-ryzyka-tradeify/' | relative_url }}">
+    <span class="num">EDUKACJA / PROP FIRMS · TRADEIFY</span>
+    <h2>Konta fundowane futures bez lukru: prawdziwa matematyka ryzyka</h2>
+    <p>Dlaczego nominalne 100k USD to realnie 3 000 USD bufora (EOD Trailing Drawdown), czym różni się EOD od Intraday, jak działa reguła 40% konsystencji i ile kosztują resety.</p>
+    <span class="go">Czytaj analizę matematyki</span>
+  </a>
+</div>
+
+<div class="section-head">
+  <h2>Interaktywne narzędzia przed każdą ewaluacją</h2>
+  <a href="{{ '/narzedzia/' | relative_url }}">Wszystkie kalkulatory (7)</a>
+</div>
+<div class="lab-grid">
+  <a class="lab-card" href="{{ '/narzedzia/#c-prop' | relative_url }}">
+    <span class="num">KALKULATOR #C-PROP</span>
+    <h2>Matematyka kont fundowanych (Prop Firm Reality Check)</h2>
+    <p>Przelicz swój bufor EOD Drawdown w jednostkach pojedynczej straty (1R), realny próg rentowności po kosztach oraz ryzyko ruiny przed osiągnięciem celu.</p>
+    <span class="go">Uruchom kalkulator konta</span>
+  </a>
+  <a class="lab-card" href="{{ '/narzedzia/#c-oos' | relative_url }}">
+    <span class="num">SYMULATOR #C-OOS</span>
+    <h2>Symulator przeuczenia (Overfitting) i zamrożonego OOS</h2>
+    <p>Przetestuj 10, 50 albo 200 losowych strategii na czystym szumie i zobacz na własne oczy, jak „zwycięzca z historii” rozpada się po przekroczeniu granicy OOS.</p>
+    <span class="go">Przetestuj na czystym szumie</span>
+  </a>
+</div>
+
+<div class="section-head">
+  <h2>Falsyfikacja, podstawy ryzyka i zasady transparentności</h2>
+  <a href="{{ '/brain/' | relative_url }}">Zobacz w Grafie Wiedzy</a>
+</div>
+<div class="lab-grid">
+  <a class="lab-card" href="{{ '/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/' | relative_url }}">
+    <span class="num">D-LOGIC CHRONICLE #10 · REJECTED (H1)</span>
+    <h2>Dlaczego pierwszy kandydat H1 odpadł na zamrożonych danych</h2>
+    <p>100% przyczynowości, 90.18% zgodności świec z pojedynczymi transakcjami (bar-vs-tick), wynik 23.26% trafień wobec progu 36.99% BE oraz rola filtrów obronnych.</p>
+    <span class="go">Otwórz raport falsyfikacji</span>
+  </a>
+  <a class="lab-card" href="{{ '/partnerstwa/' | relative_url }}">
+    <span class="num">TRANSPARENTNOŚĆ I PRAWO</span>
+    <h2>Zasady partnerstw, brak doradztwa i wyniki symulowane</h2>
+    <p>Dlaczego afiliacja pozostaje obecnie wyłączona (enabled: false), jak oznaczamy przyszłe polecenia i dlaczego konta ewaluacyjne to środowisko symulowane.</p>
+    <span class="go">Sprawdź zasady partnerstw</span>
+  </a>
+</div>
+
+<section class="ip-boundary">
+  <h2>Powiązane podstawy matematyki ryzyka</h2>
+  <p>Przed startem w ewaluacji warto też znać <a href="{{ '/2026/07/08/drawdown-matematyka-obsuniecia/' | relative_url }}">asymetrię obsunięcia kapitału (drawdown)</a>, <a href="{{ '/2026/07/09/ile-powinienes-grac-kelly-i-sizing/' | relative_url }}">kryterium Kelly'ego i dobór pozycji</a>, <a href="{{ '/2026/07/09/ile-naprawde-kosztuje-twoj-trade-tca/' | relative_url }}">prawdziwe koszty transakcji (TCA)</a> oraz <a href="{{ '/2026/07/09/dlaczego-twoj-sharpe-klamie-deflated-sharpe/' | relative_url }}">pułapkę wyboru najlepszej z wielu prób (Deflated Sharpe)</a>.</p>
+</section>

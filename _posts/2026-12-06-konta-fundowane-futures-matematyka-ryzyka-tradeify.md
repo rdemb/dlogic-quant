@@ -112,7 +112,7 @@ Zamiast zgadywać, wrzuć swój rozmiar stopa (`1R`), relację zysku do ryzyka (
 
 - **[Otwórz Kalkulator Matematyki Kont Fundowanych (`#c-prop`) w dziale Narzędzia]({{ '/narzedzia/#c-prop' | relative_url }})**
 
-Zobaczysz tam od razu na wykresie trzy liczby, od których trzeba zacząć każdą ocenę prop firmy: ile strat `1R` naprawdę mieści się w buforze `EOD DD`, jak koszty podnoszą próg wyjścia na zero oraz jakie jest matematyczne ryzyko wyzerowania konta przed dojściem do celu. Przydatne definicje znajdziesz też w [Słowniku pojęć]({{ '/slownik/' | relative_url }}) oraz w [Mapie prawdy]({{ '/status/' | relative_url }}).
+Zobaczysz tam od razu na wykresie trzy liczby, od których trzeba zacząć każdą ocenę prop firmy: ile strat `1R` naprawdę mieści się w buforze `EOD DD`, jak koszty podnoszą próg wyjścia na zero oraz jakie jest matematyczne ryzyko wyzerowania konta przed dojściem do celu. Przydatne definicje znajdziesz też w [Słowniku pojęć]({{ '/slownik/' | relative_url }}), w [Mapie prawdy]({{ '/status/' | relative_url }}) oraz w centrum [Prop Trading i Konta Fundowane Futures]({{ '/prop-trading/' | relative_url }}).
 
 ## Uczciwe plusy i minusy Tradeify (bez marketingu)
 
