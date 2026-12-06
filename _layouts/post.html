@@ -1,13 +1,13 @@
 ---
 layout: default
 ---
-{% assign catUrl = "/edukacja/" %}{% assign catLabel = "Edukacja" %}{% assign fallbackEyebrow = "Baza wiedzy" %}
+{% assign catUrl = "/edukacja/" %}{% assign catLabel = "Edukacja" %}{% assign fallbackEyebrow = "Baza wiedzy" %}{% assign is_outside = false %}
 {% case page.category %}
   {% when "analizy" %}{% assign catUrl = "/analizy/" %}{% assign catLabel = "Archiwum analiz" %}{% assign fallbackEyebrow = "Archiwum analiz" %}
   {% when "rozkminy" %}{% assign catUrl = "/edukacja/" %}{% assign catLabel = "Baza wiedzy" %}{% assign fallbackEyebrow = "Rozkminy" %}
   {% when "algo" %}{% assign catUrl = "/chronicle/" %}{% assign catLabel = "Chronicle" %}{% assign fallbackEyebrow = "Dziennik archiwalny" %}
   {% when "research" %}{% assign catUrl = "/research/" %}{% assign catLabel = "Research" %}{% assign fallbackEyebrow = "Research" %}
-  {% when "luzne" %}{% assign catUrl = "/luzne-tematy/" %}{% assign catLabel = "Luźne tematy" %}{% assign fallbackEyebrow = "Luźne tematy" %}
+  {% when "luzne" %}{% assign catUrl = "/luzne-tematy/" %}{% assign catLabel = "Luźne tematy" %}{% assign fallbackEyebrow = "Luźne tematy" %}{% assign is_outside = true %}
 {% endcase %}
 
 <div class="post-shell">
@@ -15,7 +15,10 @@ layout: default
   <header class="monograph-head">
     <div class="monograph-top">
       <nav class="crumbs" aria-label="Okruszki"><a href="{{ '/' | relative_url }}">Start</a><span>/</span><a href="{{ catUrl | relative_url }}">{{ catLabel }}</a></nav>
-      <span class="monograph-stamp">{{ page.date | date: "%Y-%m-%d" }} · ~{{ page.readingTime | default: 5 }} min</span>
+      <div class="monograph-meta-right">
+        <span class="world-tag"><i></i>{% if is_outside %}POZA WYKRESEM{% else %}LAB &amp; RYNKI{% endif %}</span>
+        <span class="monograph-stamp">{{ page.date | date: "%Y-%m-%d" }} · ~{{ page.readingTime | default: 5 }} min</span>
+      </div>
     </div>
     <p class="eyebrow">{{ page.eyebrow | default: fallbackEyebrow }}</p>
     <h1>{{ page.title }}</h1>
