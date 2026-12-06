@@ -17,6 +17,9 @@ permalink: /narzedzia/
 .calc .kpi .l{font-size:12.5px;color:var(--mut);margin-top:3px}
 .calc .note{font-family:var(--font-sans);font-size:13px;color:var(--mut);margin:14px 0 0;line-height:1.5}
 .calc svg{width:100%;height:auto;display:block;margin-top:16px;color:var(--ink)}
+.calc .presets{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}
+.calc .preset-btn{padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--recessed);color:var(--ink2);font:600 12px var(--font-mono);cursor:pointer;transition:border-color .15s ease,color .15s ease}
+.calc .preset-btn:hover,.calc .preset-btn.active{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
 </style>
 
 <p class="lab-kicker">Interactive Tools · Client-side</p>
@@ -24,11 +27,43 @@ permalink: /narzedzia/
 <p class="dek">Proste, przejrzyste kalkulatory ilustrujące pojęcia z kompendium. Liczą się lokalnie w przeglądarce i nic nie wysyłają. Są pomocą edukacyjną, a nie poradą inwestycyjną.</p>
 
 <div class="pill-bar" aria-label="Przejdź do kalkulatora">
+  <a class="pill-jump" href="#c-prop">Matematyka kont fundowanych</a>
   <a class="pill-jump" href="#c-comp">Procent składany</a>
   <a class="pill-jump" href="#c-kelly">Kryterium Kelly</a>
   <a class="pill-jump" href="#c-dsr">Deflated Sharpe</a>
   <a class="pill-jump" href="#c-size">Wielkość pozycji</a>
   <a class="pill-jump" href="#c-dd">Odrabianie obsunięcia</a>
+</div>
+
+<div class="calc" id="c-prop">
+  <h3>Matematyka kont fundowanych (Prop Firm Reality Check)</h3>
+  <p class="desc">Realna matematyka ewaluacji: nie grasz kapitałem nominalnym z banera, tylko buforem EOD Trailing Drawdown. Sprawdź, ile strat 1R mieści się w buforze, jak koszty podnoszą próg rentowności i jakie jest ryzyko ruiny przed celem.</p>
+  <div class="presets" aria-label="Przykładowe szablony kont">
+    <button type="button" class="preset-btn active" data-size="50000" data-target="3000" data-dd="2000" data-cons="40">Szablon $50k</button>
+    <button type="button" class="preset-btn" data-size="100000" data-target="6000" data-dd="3000" data-cons="40">Szablon $100k</button>
+    <button type="button" class="preset-btn" data-size="150000" data-target="9000" data-dd="4500" data-cons="40">Szablon $150k</button>
+  </div>
+  <div class="grid">
+    <div><label for="pf-size">Nominał konta ($)</label><input id="pf-size" type="number" value="50000" min="1000" step="1000"></div>
+    <div><label for="pf-target">Cel zysku ($)</label><input id="pf-target" type="number" value="3000" min="100" step="100"></div>
+    <div><label for="pf-dd">EOD Drawdown ($)</label><input id="pf-dd" type="number" value="2000" min="100" step="100"></div>
+    <div><label for="pf-cons">Konsystencja (%)</label><input id="pf-cons" type="number" value="40" min="0" max="100" step="5"></div>
+    <div><label for="pf-risk">SL brutto 1R ($)</label><input id="pf-risk" type="number" value="250" min="10" step="10"></div>
+    <div><label for="pf-rr">Relacja TP / SL</label><input id="pf-rr" type="number" value="1.5" min="0.2" step="0.1"></div>
+    <div><label for="pf-cost">Koszt round-trip ($)</label><input id="pf-cost" type="number" value="12" min="0" step="1"></div>
+    <div><label for="pf-wr">Twój Win Rate (%)</label><input id="pf-wr" type="number" value="45" min="1" max="99" step="1"></div>
+    <div><label for="pf-tpd">Transakcje / dzień</label><input id="pf-tpd" type="number" value="2" min="1" max="30" step="1"></div>
+  </div>
+  <div class="out">
+    <div class="kpi"><div class="v" id="pf-be">0%</div><div class="l" id="pf-be-sub">próg WR netto</div></div>
+    <div class="kpi"><div class="v" id="pf-buf">0</div><div class="l" id="pf-buf-sub">realnych 1R w buforze DD</div></div>
+    <div class="kpi"><div class="v" id="pf-maxday">$0</div><div class="l" id="pf-maxday-sub">limit dzienny z konsystencji</div></div>
+    <div class="kpi"><div class="v" id="pf-ev">$0</div><div class="l">EV netto na transakcję</div></div>
+    <div class="kpi"><div class="v" id="pf-ruin">0%</div><div class="l">ryzyko ruiny (bariera statyczna)</div></div>
+    <div class="kpi"><div class="v" id="pf-days">0 dni</div><div class="l">realistyczny czas do celu</div></div>
+  </div>
+  <svg id="pf-svg" viewBox="0 0 680 225" font-family="var(--font-sans)" xmlns="http://www.w3.org/2000/svg"></svg>
+  <p class="note">Uwaga metodologiczna: model liczy ryzyko ruiny dla statycznej bariery DD (rozwiązanie równania martyngałowego). Prawdziwy EOD Trailing Drawdown podążający w górę za szczytem kapitału na końcu dnia jest surowszy, dlatego wyliczone ryzyko ruiny stanowi dolne ograniczenie.</p>
 </div>
 
 <div class="calc" id="c-comp">
@@ -112,6 +147,8 @@ permalink: /narzedzia/
 
 <p class="start">Kalkulatory mają charakter edukacyjny i nie stanowią porady inwestycyjnej. OBSERVE_ONLY.</p>
 
+{% include partner-card.html context="tools" %}
+
 <script>
 (function(){
   function fmt(x){ return (Math.round(x)).toLocaleString('pl-PL'); }
@@ -190,6 +227,145 @@ permalink: /narzedzia/
   ['ds-sr','ds-y','ds-n'].forEach(function(id){ document.getElementById(id).addEventListener('input',dsr); });
   ['ps-cap','ps-risk','ps-stop'].forEach(function(id){ document.getElementById(id).addEventListener('input',psize); });
   document.getElementById('dd-x').addEventListener('input',ddrec);
-  comp(); kelly(); dsr(); psize(); ddrec();
+
+  function ruinStatic(p, winNet, lossNet, dd, target){
+    if(winNet<=0 || p<=0) return 1;
+    if(p>=1) return 0;
+    var q=1-p, a=winNet/lossNet, D=dd/lossNet, T=target/lossNet;
+    var evNorm=p*a - q;
+    if(Math.abs(evNorm)<1e-6) return T/(D+T);
+    function f(u){ return p*Math.pow(u,a) + q/u - 1; }
+    var u=1;
+    if(evNorm>0){
+      var lo=1e-6, hi=1-1e-7;
+      for(var i=0;i<70;i++){
+        var mid=0.5*(lo+hi);
+        if(f(mid)>0) lo=mid; else hi=mid;
+      }
+      u=0.5*(lo+hi);
+      var num=Math.pow(u,D)-Math.pow(u,D+T);
+      var den=1-Math.pow(u,D+T);
+      return den>0?Math.min(1,Math.max(0,num/den)):0;
+    }else{
+      var lo2=1+1e-7, hi2=2;
+      while(f(hi2)<0 && hi2<1e6) hi2*=2;
+      for(var j=0;j<70;j++){
+        var mid2=0.5*(lo2+hi2);
+        if(f(mid2)<0) lo2=mid2; else hi2=mid2;
+      }
+      u=0.5*(lo2+hi2);
+      var num2=1-Math.pow(u,-T);
+      var den2=1-Math.pow(u,-(D+T));
+      return den2>0?Math.min(1,Math.max(0,num2/den2)):1;
+    }
+  }
+
+  function propCalc(){
+    var size=Math.max(1000,+document.getElementById('pf-size').value||50000);
+    var target=Math.max(100,+document.getElementById('pf-target').value||3000);
+    var dd=Math.max(100,+document.getElementById('pf-dd').value||2000);
+    var cons=Math.min(100,Math.max(0,+document.getElementById('pf-cons').value||0));
+    var risk=Math.max(10,+document.getElementById('pf-risk').value||250);
+    var rr=Math.max(0.1,+document.getElementById('pf-rr').value||1.5);
+    var cost=Math.max(0,+document.getElementById('pf-cost').value||0);
+    var wr=Math.min(99,Math.max(1,+document.getElementById('pf-wr').value||45));
+    var tpd=Math.max(1,+document.getElementById('pf-tpd').value||1);
+
+    var winGross=risk*rr, lossGross=risk;
+    var winNet=winGross-cost, lossNet=lossGross+cost;
+    var beGross=lossGross/(winGross+lossGross);
+    var beNet=(winNet<=0)?1:(lossNet/(winNet+lossNet));
+    var bufR=dd/lossNet;
+    var ddPct=(dd/size)*100;
+    var maxDay=cons>0?(target*(cons/100)):Infinity;
+    var minDaysCons=cons>0?Math.ceil(100/cons):1;
+    var p=wr/100, q=1-p;
+    var evTrade=p*winNet - q*lossNet;
+    var evDay=evTrade*tpd;
+    var ruin=ruinStatic(p,winNet,lossNet,dd,target);
+
+    var beEl=document.getElementById('pf-be');
+    beEl.textContent=(beNet*100).toFixed(2)+'%';
+    beEl.style.color=(p>beNet)?'var(--up)':'var(--dn)';
+    document.getElementById('pf-be-sub').textContent='brutto '+(beGross*100).toFixed(1)+'% (+'+((beNet-beGross)*100).toFixed(1)+' p.p. koszt)';
+
+    var bufEl=document.getElementById('pf-buf');
+    bufEl.textContent=bufR.toFixed(1)+'R';
+    bufEl.style.color=(bufR>=8)?'var(--up)':((bufR>=5)?'var(--warn)':'var(--dn)');
+    document.getElementById('pf-buf-sub').textContent='bufor DD: '+ddPct.toFixed(1)+'% nominału';
+
+    document.getElementById('pf-maxday').textContent=(cons>0)?('$'+fmt(maxDay)):'bez limitu';
+    document.getElementById('pf-maxday-sub').textContent=(cons>0)?('min. '+minDaysCons+' dni zyskownych'):'brak reguły konsystencji';
+
+    var evEl=document.getElementById('pf-ev');
+    evEl.textContent=(evTrade>=0?'+$':'-$')+fmt(Math.abs(evTrade));
+    evEl.style.color=(evTrade>0)?'var(--up)':'var(--dn)';
+
+    var rEl=document.getElementById('pf-ruin');
+    rEl.textContent=(ruin*100).toFixed(1)+'%';
+    rEl.style.color=(ruin<0.25)?'var(--up)':((ruin<0.5)?'var(--warn)':'var(--dn)');
+
+    var dEl=document.getElementById('pf-days');
+    if(evTrade<=0){
+      dEl.textContent='nieosiągalny';
+      dEl.style.color='var(--dn)';
+    }else{
+      var effDay=cons>0?Math.min(evDay,maxDay):evDay;
+      var estDays=Math.max(minDaysCons,Math.ceil(target/effDay));
+      dEl.textContent='~'+estDays+' dni';
+      dEl.style.color='var(--acc)';
+    }
+    drawPropSvg(beGross,beNet,p,bufR,ruin);
+  }
+
+  function drawPropSvg(beGross,beNet,p,bufR,ruin){
+    var W=680, ml=16, mr=16, bw=W-ml-mr;
+    var pass=1-ruin;
+    var colWr=(p>beNet)?'var(--up)':'var(--dn)';
+    var blocks=Math.min(24,Math.max(1,Math.floor(bufR)));
+    var gap=4, blkW=Math.min(22,(bw-(blocks-1)*gap)/blocks);
+    var blkHtml='';
+    for(var i=0;i<blocks;i++){
+      var bx=ml+i*(blkW+gap);
+      var bcol=(i<Math.floor(blocks*0.5))?'var(--up)':((i<Math.floor(blocks*0.8))?'var(--warn)':'var(--dn)');
+      blkHtml+='<rect x="'+bx.toFixed(1)+'" y="114" width="'+blkW.toFixed(1)+'" height="16" rx="3" fill="'+bcol+'" fill-opacity="0.85"/>';
+    }
+    var svg=''
+      +'<text x="'+ml+'" y="18" font-size="11.5" font-family="var(--font-mono)" fill="currentColor" opacity="0.72">WIN RATE VS PROG RENTOWNOSCI (NETTO PO KOSZTACH)</text>'
+      +'<rect x="'+ml+'" y="28" width="'+bw+'" height="16" rx="8" fill="var(--recessed)" stroke="var(--line)"/>'
+      +'<rect x="'+ml+'" y="28" width="'+(bw*p).toFixed(1)+'" height="16" rx="8" fill="'+colWr+'" fill-opacity="0.82"/>'
+      +'<line x1="'+(ml+bw*beGross).toFixed(1)+'" y1="24" x2="'+(ml+bw*beGross).toFixed(1)+'" y2="48" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.5" stroke-dasharray="3 2"/>'
+      +'<line x1="'+(ml+bw*beNet).toFixed(1)+'" y1="22" x2="'+(ml+bw*beNet).toFixed(1)+'" y2="50" stroke="var(--acc)" stroke-width="2.4"/>'
+      +'<text x="'+ml+'" y="67" font-size="11.5" font-family="var(--font-mono)" fill="'+colWr+'">Twój WR: '+(p*100).toFixed(1)+'%</text>'
+      +'<text x="'+(ml+bw*0.5)+'" y="67" text-anchor="middle" font-size="11.5" font-family="var(--font-mono)" fill="var(--acc)">BE netto: '+(beNet*100).toFixed(1)+'%</text>'
+      +'<text x="'+(W-mr)+'" y="67" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" fill="currentColor" opacity="0.65">BE brutto: '+(beGross*100).toFixed(1)+'%</text>'
+
+      +'<text x="'+ml+'" y="102" font-size="11.5" font-family="var(--font-mono)" fill="currentColor" opacity="0.72">BUFOR EOD DD W JEDNOSTKACH 1R NETTO ('+bufR.toFixed(1)+'R DO ZEROWANIA KONTA)</text>'
+      +blkHtml
+
+      +'<text x="'+ml+'" y="162" font-size="11.5" font-family="var(--font-mono)" fill="currentColor" opacity="0.72">SZANSA CELU PRZED RUINA VS RUINA PRZED CELEM (BARIERA STATYCZNA)</text>'
+      +'<rect x="'+ml+'" y="172" width="'+(bw*pass).toFixed(1)+'" height="16" rx="4" fill="var(--up)" fill-opacity="0.82"/>'
+      +'<rect x="'+(ml+bw*pass).toFixed(1)+'" y="172" width="'+(bw*ruin).toFixed(1)+'" height="16" rx="4" fill="var(--dn)" fill-opacity="0.82"/>'
+      +'<text x="'+ml+'" y="206" font-size="11.5" font-family="var(--font-mono)" fill="var(--up)">P(cel przed ruina): '+(pass*100).toFixed(1)+'%</text>'
+      +'<text x="'+(W-mr)+'" y="206" text-anchor="end" font-size="11.5" font-family="var(--font-mono)" fill="var(--dn)">P(ruina przed celem): '+(ruin*100).toFixed(1)+'%</text>';
+    document.getElementById('pf-svg').innerHTML=svg;
+  }
+
+  ['pf-size','pf-target','pf-dd','pf-cons','pf-risk','pf-rr','pf-cost','pf-wr','pf-tpd'].forEach(function(id){
+    document.getElementById(id).addEventListener('input',propCalc);
+  });
+  var pbtns=document.querySelectorAll('#c-prop .preset-btn');
+  for(var pi=0;pi<pbtns.length;pi++){
+    pbtns[pi].addEventListener('click',function(){
+      for(var pj=0;pj<pbtns.length;pj++) pbtns[pj].classList.remove('active');
+      this.classList.add('active');
+      document.getElementById('pf-size').value=this.getAttribute('data-size');
+      document.getElementById('pf-target').value=this.getAttribute('data-target');
+      document.getElementById('pf-dd').value=this.getAttribute('data-dd');
+      document.getElementById('pf-cons').value=this.getAttribute('data-cons');
+      propCalc();
+    });
+  }
+  propCalc(); comp(); kelly(); dsr(); psize(); ddrec();
 })();
 </script>

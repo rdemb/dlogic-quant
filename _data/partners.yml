@@ -1,0 +1,16 @@
+enabled: false
+disclosure_page: "/partnerstwa/"
+status_label: "W PRZYGOTOWANIU (NIEAKTYWNE)"
+
+items:
+  - id: "tradeify"
+    name: "Tradeify"
+    badge: "UJAWNIENIE PARTNERSKIE"
+    summary: "Jeśli po przejściu przez kalkulator matematyki kont fundowanych i zapoznaniu się z ryzykiem zdecydujesz się na ewaluację futures, ten link wspiera dalsze utrzymanie otwartych narzędzi badawczych D-LOGIC bez dodatkowego kosztu dla Ciebie."
+    cta_label: "Przejdź do oferty partnera"
+    url: ""
+    categories:
+      - "edukacja"
+      - "algo"
+      - "research"
+    show_on_tools: true

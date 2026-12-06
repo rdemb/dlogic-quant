@@ -1,0 +1,26 @@
+{% if site.data.partners.enabled == true %}
+  {% assign chosen = nil %}
+  {% for item in site.data.partners.items %}
+    {% if item.url and item.url != "" %}
+      {% if include.context == "tools" and item.show_on_tools %}
+        {% assign chosen = item %}{% break %}
+      {% elsif page.category and item.categories contains page.category %}
+        {% assign chosen = item %}{% break %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
+  {% if chosen %}
+  <aside class="partner-card" aria-label="Ujawnienie partnerskie">
+    <div class="partner-card-head">
+      <span class="badge badge-warn">{{ chosen.badge | default: "AFILIACJA / UJAWNIENIE" }}</span>
+      <a class="partner-policy-link" href="{{ site.data.partners.disclosure_page | default: '/partnerstwa/' | relative_url }}">Zasady transparentności</a>
+    </div>
+    <p class="partner-card-title">Współpraca edukacyjna: {{ chosen.name }}</p>
+    <p class="partner-card-body">{{ chosen.summary }}</p>
+    <div class="partner-card-foot">
+      <a class="lab-button secondary" href="{{ chosen.url }}" rel="sponsored noopener noreferrer" target="_blank">{{ chosen.cta_label | default: "Zobacz szczegóły" }}</a>
+      <span class="partner-card-note">Link sponsorski bez wpływu na wyniki badań ani status Public Truth Map.</span>
+    </div>
+  </aside>
+  {% endif %}
+{% endif %}
