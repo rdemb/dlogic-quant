@@ -5,6 +5,7 @@ description: "Poza tradingiem: historia idei, technologia, AI, cyberbezpieczeńs
 permalink: /luzne-tematy/
 ---
 {% assign loose = site.posts | where: "category", "luzne" %}
+{% assign legacy_rozkminy = site.posts | where: "category", "rozkminy" %}
 
 <p class="lab-kicker">Poza wykresem</p>
 <h1>Luźne tematy, które nie są przypadkowymi tematami</h1>
@@ -31,14 +32,9 @@ permalink: /luzne-tematy/
     <span class="go">Czytaj o Daybreak Blue</span>
   </a>
   <div class="lab-card">
-    <span class="num">GEOPOLITYKA I SYSTEMY</span>
+    <span class="num">GEOPOLITYKA, SYSTEMY I ZAJAWKI</span>
     <h2>Jak niewidzialne zależności sterują światem?</h2>
-    <p>Surowce, energia, pieniądz, łańcuchy dostaw, państwa i mechanizmy, które stają się widoczne dopiero podczas kryzysu.</p>
-  </div>
-  <div class="lab-card">
-    <span class="num">ZAJAWKI</span>
-    <h2>To, co mnie po prostu jara</h2>
-    <p>Książki, filmy, idee i osobiste tropy, które uruchamiają większe pytanie. Bez udawania, że każda fascynacja jest od razu odkryciem.</p>
+    <p>Surowce, energia, pieniądz, łańcuchy dostaw, państwa oraz książki i idee, które uruchamiają większe pytania poza wykresem.</p>
   </div>
 </div>
 
@@ -46,10 +42,12 @@ permalink: /luzne-tematy/
   <h2>Aktualna seria</h2>
   <a href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">Zobacz całość</a>
 </div>
-<a class="lab-card" href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">
-  <span class="num">ODKRYWANIE NIEWIDZIALNEGO · 5 ESEJÓW</span>
-  <h2>Świat jest dziwniejszy niż jego najpopularniejsze metafory</h2>
-  <p>Czy grawitacja jest siłą? Czy atom jest pusty? Co naprawdę przedstawia obraz atomowy? Czy Heisenberg opisuje błąd pomiaru? Czy wdychasz cząsteczkę z oddechu Cezara? Pięć tekstów prowadzi od intuicji do eksperymentu, równania i granicy twierdzenia.</p>
+<a class="lab-card wide" href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">
+  <div class="wide-body">
+    <span class="num">ODKRYWANIE NIEWIDZIALNEGO · 5 ESEJÓW</span>
+    <h2>Świat jest dziwniejszy niż jego najpopularniejsze metafory</h2>
+    <p>Czy grawitacja jest siłą? Czy atom jest pusty? Co naprawdę przedstawia obraz atomowy? Czy Heisenberg opisuje błąd pomiaru? Czy wdychasz cząsteczkę z oddechu Cezara? Pięć tekstów prowadzi od intuicji do eksperymentu, równania i granicy twierdzenia.</p>
+  </div>
   <span class="go">Wejdź do serii</span>
 </a>
 
@@ -57,14 +55,28 @@ permalink: /luzne-tematy/
   <h2>Publikacje</h2>
   <span></span>
 </div>
-<ul class="posts">
+<ul class="post-cards">
 {% for post in loose %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
-{% if loose.size == 0 %}
-  <li><span class="ds">Dział jest gotowy. Pierwszy tekst pojawi się wtedy, gdy temat będzie wart pełnego researchu, a nie tylko po to, aby wypełnić nową zakładkę.</span></li>
-{% endif %}
 </ul>
+
+{% if legacy_rozkminy.size > 0 %}
+<details class="lab-details">
+  <summary>Wcześniejsze eseje rynkowe (Rozkminy · {{ legacy_rozkminy | size }})</summary>
+  <div class="lab-details-body">
+    <ul class="posts">
+    {% for post in legacy_rozkminy %}
+      <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+    {% endfor %}
+    </ul>
+  </div>
+</details>
+{% endif %}
 
 <section class="ip-boundary">
   <h2>Inny temat, ten sam rygor</h2>

@@ -1,97 +1,94 @@
 ---
 layout: default
 title: "Stan projektu"
-description: "Publiczny stan D-LOGIC po Audit Reconciliation 19: co zostało potwierdzone w A01HR, A01DM i S02G, co nadal pozostaje zablokowane oraz jakie są następne autoryzowane gate'y."
+description: "Public Truth Map D-LOGIC Quant: potwierdzone mechanizmy walidacji, odrzucenie kandydata H1 na zamrożonym OOS oraz zablokowane bramki wykonawcze."
 permalink: /status/
 ---
-<p class="lab-kicker">Public truth map</p>
+<p class="lab-kicker">Public truth map · {{ site.data.truth.epoch }}</p>
 <h1>Stan projektu bez marketingowego skrótu</h1>
-<p class="dek">Ta strona pokazuje granicę pomiędzy zaakceptowanym artefaktem, wiarygodnym dowodem operacyjnym, prawem do eksperymentu i prawem do wykonania. Sukces jednej warstwy nie awansuje automatycznie pozostałych.</p>
+<p class="dek">Ta strona rozdziela działającą metodologię badawczą, wyniki falsyfikacji na zamrożonym OOS i prawo do wykonania. Przejście audytu przyczynowości albo odrzucenie hipotezy nigdy nie awansuje automatycznie warstwy wykonawczej.</p>
 
-<div class="lab-status">
-  <div class="status-card"><small>Research program</small><b class="ok">ACTIVE</b></div>
-  <div class="status-card"><small>Audit 19</small><b class="ok">REVIEWED</b></div>
-  <div class="status-card"><small>Execution surface</small><b class="warn">LOCKDOWN</b></div>
-  <div class="status-card"><small>LIVE trading</small><b class="lock">NOT AUTHORIZED</b></div>
+{% include status-strip.html %}
+
+<h2>Drabina dowodowa programu</h2>
+<div class="ladder" role="list" aria-label="Etapy drabiny dowodowej">
+{% for item in site.data.truth.ladder %}
+  <div class="ladder-step {{ item.state }}" role="listitem">
+    <div class="ladder-top">
+      <span class="ladder-num">0{{ item.step }}</span>
+      <span class="badge {% if item.state == 'done' %}badge-ok{% elsif item.state == 'active' %}badge-lock{% else %}badge-warn{% endif %}">{{ item.badge }}</span>
+    </div>
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.detail }}</p>
+  </div>
+{% endfor %}
 </div>
 
-<div class="truth-grid">
+<div class="truth-grid-3">
   <section class="truth-panel confirmed">
-    <h2>Potwierdzone publicznie</h2>
+    <h2>Potwierdzone (CURRENT FACT)</h2>
     <ul>
-      <li>WP13 pozostaje zaakceptowanym syntetycznym artefaktem Evidence Object Closure,</li>
-      <li>S01H pozostaje zaakceptowanym handoffem dokładnych źródeł i kontraktu odzyskanego produktu,</li>
-      <li>A01 Fix Wave 02 pozostaje zaakceptowanym artefaktem trzech konkretnych poprawek implementacyjnych,</li>
-      <li>A01HR zamroził dokładną prospective policy przed pierwszym oknem holdoutu, a zewnętrzny znacznik czasu potwierdza wcześniejsze istnienie tych bajtów,</li>
-      <li>A01DM poprawnie zakończył się na capability preflight bez wykonania pomiaru brokera,</li>
-      <li>S02G świeżo odtworzył odmowy procesu, egzekucji i sieci w trybie LOCKDOWN,</li>
-      <li>niezależny replacement RED odtworzył naruszenie absolutnej ścieżki, którego nie potrafił zamknąć wcześniejszy verifier,</li>
-      <li>żaden zaakceptowany pakiet nie posiada zdolności wysłania zlecenia ani prawa do LIVE.</li>
+      <li>100% kauzalność sprawdzanego toru (brak look-ahead leakage),</li>
+      <li>preregistracja kryptograficzna SHA-256 przed odczytem OOS,</li>
+      <li>kontrola pozorna Matched 4D Placebo i sekwencyjny e-process,</li>
+      <li>zgodność symulacji bar-vs-tick na poziomie 90.18%,</li>
+      <li>pozytywna rola defensywna filtrów ochronnych w ograniczaniu ekspozycji,</li>
+      <li>brak zdolności automatycznego wysyłania zleceń i brak zgody na LIVE.</li>
+    </ul>
+  </section>
+  <section class="truth-panel rejected">
+    <h2>Odrzucone (REJECTED)</h2>
+    <ul>
+      <li>kandydat H1 na zamrożonym zbiorze OOS: 23.26% TP wobec wymaganego progu 36.99% BE,</li>
+      <li>deficyt -13.73 punktu procentowego wobec progu rentowności,</li>
+      <li>zakaz dostrajania lub ponownego otwierania H1 na tym samym zamrożonym zbiorze OOS,</li>
+      <li>traktowanie filtrów ochronnych jako rzekomej samodzielnej alfy.</li>
     </ul>
   </section>
   <section class="truth-panel unproven">
-    <h2>Niepotwierdzone lub nadal zablokowane</h2>
+    <h2>Niepotwierdzone / zablokowane</h2>
     <ul>
-      <li>operacyjna custody prospective holdoutu, osobny podmiot bezpieczeństwa, write-only ingestion, append-only access history i wymuszony brak odczytu,</li>
-      <li>uniwersalny dowód trusted commitment time niezależny od czasu zadeklarowanego w samym artefakcie,</li>
-      <li>autoryzowana ścieżka pierwszego read-only pomiaru brokera i tożsamość skanowanego, importowanego oraz wykonywanego workera,</li>
-      <li>snapshot brokera, spread, margin, PnL, jakość danych, koszty i wykonalność kapitałowa,</li>
-      <li>zamknięcie zewnętrznego autorytetu RED w S02G2 oraz prawo do rozpoczęcia S03,</li>
-      <li>loadability przypiętego EX5 i zachowanie prawdziwego runtime'u Wine oraz MT5,</li>
-      <li>cost-adjusted independent OOS edge, forward edge i Risk Governor readiness,</li>
-      <li>instalacja, wykonanie, broker write i LIVE.</li>
+      <li>jakikolwiek nowy kandydat z dodatnim, cost-adjusted edge na zamrożonym OOS,</li>
+      <li>forward / shadow edge w czasie rzeczywistym po pełnych kosztach wykonania,</li>
+      <li>gotowość Risk Governor dla wdrożenia produkcyjnego,</li>
+      <li>autoryzacja egzekucji oraz handel LIVE.</li>
     </ul>
   </section>
 </div>
 
-<h2>Trzy tory po Audit Reconciliation 19</h2>
-<div class="lab-grid">
-  <div class="lab-card">
-    <span class="num">HOLDOUT AUTHORITY</span>
-    <h2>A01HC prospective custody</h2>
-    <p>A01HR potwierdził, że dokładna polityka istniała przed aktywacją. A01HC ma udowodnić, że przyszłe wyniki są technicznie odseparowane, zapisywane bez prawa odczytu i chronione przez rozdzielone role oraz historię dostępu.</p>
-  </div>
-  <div class="lab-card">
-    <span class="num">BROKER PREFLIGHT</span>
-    <h2>A01DMP fixed read-only request</h2>
-    <p>Następny artefakt ma związać jeden content-addressed worker, jeden zamrożony graf akcji i jedną autoryzację operatora. Nadal nie jest to pozwolenie na pomiar, tylko kandydat do niezależnej akceptacji.</p>
-  </div>
-  <div class="lab-card">
-    <span class="num">CAPABILITY FIREWALL</span>
-    <h2>S02G2 external RED closure</h2>
-    <p>Nowy zewnętrzny obiekt RED ma zostać przypięty jako autorytet bez osłabienia testów call-target provenance, argumentów, ścieżek, powierzchni wykonywalnej oraz świeżego runtime denial. S03 pozostaje wyłączony.</p>
-  </div>
-</div>
-
-<h2>Aktualna granica twierdzeń</h2>
-<p>A01HR dowodzi, że dokładna prospective policy została zapisana przed pierwszym oknem i nie zawierała wyników ani odczytów. Nie dowodzi operacyjnej custody. A01DM dowodzi, że system potrafił zatrzymać pomiar przy braku autoryzowanej capability path. Nie dostarcza żadnych danych brokerskich. S02G dowodzi świeżego lockdown replayu oraz rozpoznania klasy naruszenia ścieżki. Nie zamyka jeszcze zewnętrznego autorytetu bezpieczeństwa.</p>
-
-<p>Program może nadal tworzyć artefakty research i shadow, klasyfikować, abstainować, przygotowywać deterministyczne bilety oraz rejestrować hipotetyczne decyzje. Nie może kontaktować się z brokerem w celu pomiaru bez osobnej autoryzacji, instalować komponentów wykonawczych, wysłać zlecenia ani awansować do LIVE.</p>
+<h2>Kanoniczne flagi stanu</h2>
+<table class="flag-table">
+  <thead><tr><th>Flaga</th><th>Status</th><th>Znaczenie w Public Truth Map</th></tr></thead>
+  <tbody>
+  {% for f in site.data.truth.flags %}
+    <tr>
+      <td>{{ f.key }}</td>
+      <td><span class="badge {% if f.tone == 'ok' %}badge-ok{% elsif f.tone == 'warn' %}badge-warn{% else %}badge-lock{% endif %}">{{ f.value }}</span></td>
+      <td>{{ f.note }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
 
 <h2>Co musi wydarzyć się dalej</h2>
 <ol class="stage-list">
-  <li><b>A01HC custody candidate</b><span>Zewnętrzny czas, tożsamość obiektu, rozdzielenie ról, historia dostępu i brak zdolności odczytu muszą zostać związane w jednym sprawdzalnym artefakcie.</span></li>
-  <li><b>A01DMP preflight candidate</b><span>Dokładnie ten sam worker musi zostać przeskanowany, zaimportowany i wywołany, a operator ma autoryzować zamrożony request hash.</span></li>
-  <li><b>S02G2 authority closure</b><span>Replacement RED musi wejść do autorytetu verifiera, a wszystkie wcześniejsze blokady capability, argumentów, ścieżek i runtime'u muszą pozostać aktywne.</span></li>
-  <li><b>Independent raw-archive review</b><span>Każdy tor kończy się osobnym, niezmiennym handoffem. Plan następnego pakietu nie jest wynikiem.</span></li>
-  <li><b>Only later: measurement and model gates</b><span>A01C, A02, broker measurement, runtime, forward i execution wymagają odrębnych decyzji po spełnieniu własnych warunków.</span></li>
+  <li><b>Nowa preregistracja SHA-256</b><span>Kolejny kandydat badawczy wymaga osobnego zamrożenia definicji, kryterium odrzucenia i budżetu prób przed dotknięciem OOS.</span></li>
+  <li><b>Utrzymanie spójności bar-vs-tick</b><span>Margines 9.82% rozbieżności między świecami a tickiem wymaga dalszej dyscypliny poślizgu i kolejności trafień wewnątrz bara.</span></li>
+  <li><b>Przejście zamrożonego OOS ponad próg BE</b><span>Nowa hipoteza musi pobić kosztowy próg rentowności oraz kontrolę Matched 4D Placebo i e-process.</span></li>
+  <li><b>Forward / shadow i Risk Governor</b><span>Dopiero po sukcesie OOS możliwe jest przejście do testu w czasie rzeczywistym oraz niezależnej walidacji warstwy ryzyka.</span></li>
 </ol>
 
-<h2>Kanoniczne statusy</h2>
-<pre><code>A01C_AUTHORIZED = false
-A02_AUTHORIZED = false
-S03_AUTHORIZED = false
-BROKER_MEASUREMENT_AUTHORIZED = false
-BROKER_WRITE_AUTHORIZED = false
-SAFE_TO_SIGN = false
-SAFE_TO_INSTALL = false
-SAFE_TO_EXECUTE = false
-LIFECYCLE = COMPILED
-LOADABLE = UNKNOWN
-DATA_VALIDATED = false
-MODEL_EDGE_PROVEN = false
-FORWARD_EDGE_PROVEN = false
-RISK_GOVERNOR_READY = false
-LIVE_TRADING_APPROVED = false</code></pre>
+<details class="lab-details">
+  <summary>Archiwum wcześniejszej epoki: Audit Reconciliation 19 (14 sierpnia 2026) · SUPERSEDED / HISTORICAL FACT</summary>
+  <div class="lab-details-body">
+    <p>Poniższy zapis dokumentuje stan historyczny z 14 sierpnia 2026 roku (Chronicle #09). Zgodnie z polityką <a href="{{ '/public-claims/' | relative_url }}">Zasad publicznych twierdzeń</a> nie usuwamy wcześniejszych etapów z kroniki, ale oznaczamy tę ścieżkę infrastrukturalną jako <strong>HISTORICAL FACT / SUPERSEDED</strong> w ramach obecnego programu walidacji OOS.</p>
+    <ul>
+      <li><strong>A01HR (HISTORICAL FACT):</strong> zamrożenie prospective policy przed pierwszym oknem holdoutu bez potwierdzenia operacyjnej custody (A01HC).</li>
+      <li><strong>A01DM (HISTORICAL FACT):</strong> preflight brokera zakończony zatrzymaniem pomiaru przed wykonaniem zapytania (A01DMP pozostał niezamknięty).</li>
+      <li><strong>S02G (HISTORICAL FACT):</strong> świeży replay odmów procesu i sieci w trybie LOCKDOWN bez domknięcia zewnętrznego autorytetu RED (S02G2).</li>
+      <li><strong>Legacy flagi tamtej epoki:</strong> <code>A01C_AUTHORIZED = false</code>, <code>A02_AUTHORIZED = false</code>, <code>S03_AUTHORIZED = false</code>, <code>BROKER_MEASUREMENT_AUTHORIZED = false</code>, <code>SAFE_TO_EXECUTE = false</code>.</li>
+    </ul>
+  </div>
+</details>
 
-<div class="lab-archive">Status zaktualizowano po niezależnym Audit Reconciliation 19 z 14 sierpnia 2026. A01HR, A01DM i S02G są zaakceptowanymi artefaktami w ograniczonych zakresach. Każdy z nich zachowuje blokadę kolejnego działania.</div>
+<div class="lab-archive">Public Truth Map zaktualizowano {{ site.data.truth.updated_label }} ({{ site.data.truth.epoch }}). Wszystkie wartości opierają się na zanonimizowanym raporcie metodologicznym opisanym w <a href="{{ '/chronicle/' | relative_url }}">D-LOGIC Chronicle #10</a>.</div>

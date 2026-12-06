@@ -1,12 +1,14 @@
 ---
 layout: default
 title: "Edukacja"
+description: "Mapa wiedzy D-LOGIC Quant: dwanaście ścieżek nauki od mechaniki rynku, makro i statystyki po ryzyko, mikrostrukturę i programowanie."
 permalink: /edukacja/
 ---
-<section class="intro">
-  <p>Mapa wiedzy. Całe kompendium ułożone w dwanaście ścieżek nauki, od mechaniki rynku i pieniądza, przez makro, statystykę, matematykę, ryzyko, mikrostrukturę i strategie, po programowanie wskaźników i botów. Czytaj w kolejności w obrębie gałęzi albo skacz tam, gdzie masz lukę. Odnośniki w tekście artykułów prowadzą do tematów powiązanych.</p>
-  <p class="start">Zupełny start: <a href="{{ '/2026/07/05/jak-dziala-rynek-rodzaje-i-notowania/' | relative_url }}">jak działa rynek</a>, potem <a href="{{ '/2026/07/07/hipoteza-rynku-efektywnego-najwiekszy-spor/' | relative_url }}">czy da się go pobić</a>, a na koniec <a href="{{ '/2026/07/07/inwestowanie-pasywne-arytmetyka-sharpea/' | relative_url }}">co z tego wynika dla Ciebie</a>.</p>
-</section>
+<p class="lab-kicker">Knowledge Base · 12 ścieżek</p>
+<h1>Mapa wiedzy quant i rynkowej</h1>
+<p class="dek">Całe kompendium ułożone w dwanaście ścieżek nauki, od mechaniki rynku i pieniądza, przez makro, statystykę, matematykę, ryzyko, mikrostrukturę i strategie, po programowanie wskaźników i botów. Zobacz także <a href="{{ '/slownik/' | relative_url }}">słownik pojęć</a> oraz <a href="{{ '/analizy/' | relative_url }}">archiwum analiz rynkowych</a>.</p>
+
+<p class="start">Zupełny start: <a href="{{ '/2026/07/05/jak-dziala-rynek-rodzaje-i-notowania/' | relative_url }}">jak działa rynek</a>, potem <a href="{{ '/2026/07/07/hipoteza-rynku-efektywnego-najwiekszy-spor/' | relative_url }}">czy da się go pobić</a>, a na koniec <a href="{{ '/2026/07/07/inwestowanie-pasywne-arytmetyka-sharpea/' | relative_url }}">co z tego wynika dla Ciebie</a>.</p>
 
 <div class="paths">
   <a class="path-card" href="{{ '/2026/07/05/jak-dziala-rynek-rodzaje-i-notowania/' | relative_url }}"><b>Dla początkującego</b><span>Zacznij od zera: jak działa rynek, czy da się go pobić i co z tego wynika dla Twoich pieniędzy.</span><em>Zacznij tutaj</em></a>
@@ -14,19 +16,51 @@ permalink: /edukacja/
   <a class="path-card" href="{{ '/2026/07/11/dane-rynkowe-tick-bar-ohlc/' | relative_url }}"><b>Dla programisty</b><span>Od danych i wskaźnika, przez backtest i look-ahead, po architekturę bota.</span><em>Do kodu</em></a>
 </div>
 
-{% assign branches = "Fundamenty rynku|Jak zbudowany jest rynek i jak powstaje cena.|jak-dziala-rynek-rodzaje-i-notowania,jak-dziala-ksiega-zlecen,order-flow-jak-przeplyw-rusza-kurs,aukcje-otwarcia-zamkniecia-i-fixing,teoria-aukcji-vickrey-milgrom-klatwa-zwyciezcy,ipo-i-aukcje-skarbowe-odkrywanie-ceny;;Pieniądz i banki|Skąd bierze się pieniądz, jak działają banki i cały system.|skad-sie-bierze-pieniadz-kreacja-kredytu,jak-dziala-bank-bilans-i-kruchosc,regulacja-bankow-basel-kapital-bufory,historia-pieniadza-od-kruszcu-do-fiat,shadow-banking-system-ktorego-nie-widac,plynnosc-dolara-hydraulika-systemu,lender-of-last-resort-bagehot;;Makro, stopy i waluty|Co napędza stopy, inflację i kursy oraz jak działa polityka pieniężna.|krzywa-dochodowosci-co-wyznacza-stopy,parytet-stop-i-forward-premium,inflacja-realne-stopy-fisher,bilans-platniczy-i-kurs,banki-centralne-polityka-pieniezna;;Statystyka i prawda o wynikach|Jak odróżnić sygnał od szumu i nie oszukać samego siebie.|stylizowane-fakty-rynkow-grube-ogony,dlaczego-twoj-sharpe-klamie-deflated-sharpe,data-snooping-jak-finanse-sie-oszukuja,stacjonarnosc-i-kointegracja,bootstrap-i-testy-istotnosci;;Matematyka i algorytmy|Prawdopodobieństwo, procesy losowe, algebra liniowa, optymalizacja i szeregi czasowe, czyli aparat, na którym stoi cała reszta.|prawdopodobienstwo-i-rozklady,procesy-stochastyczne-random-walk,lancuchy-markowa-i-hmm,algebra-liniowa-pca-w-quant,optymalizacja-wypukla-gradient,szeregi-czasowe-arima-garch,kombinatoryka-i-przestrzen-hipotez;;Ryzyko i portfel|Ile ryzykować i jak myśleć o ryzyku na poziomie całości.|miary-ryzyka-var-expected-shortfall,drawdown-matematyka-obsuniecia,ile-powinienes-grac-kelly-i-sizing,teoria-portfela-markowitza-dywersyfikacja,capm-i-faktory-skad-zwrot,alokacja-aktywow-najwazniejsza-decyzja,teoria-wartosci-ekstremalnej-ryzyko-ogona;;Mikrostruktura i koszty|Co naprawdę dzieje się, gdy składasz zlecenie, i ile to kosztuje.|ile-naprawde-kosztuje-twoj-trade-tca,optimal-execution-kupowac-nie-ruszajac-ceny,last-look-czemu-broker-odrzuca-zlecenie,polowanie-na-stopy-istnieje-osler-ny-fed,jak-news-rusza-rynek-mikroefekty-makro,algorytmy-anatomia-czarnej-skrzynki,kolejka-zlecen-priorytet-cena-czas;;Strategie i paradygmaty|Czy da się pobić rynek, dlaczego przewagi wygasają i co mówią badania.|hipoteza-rynku-efektywnego-najwiekszy-spor,finanse-behawioralne-mozg-inwestora,adaptive-markets-rynek-jak-ekosystem,momentum-carry-trend-trzy-edge,carry-crash-kiedy-carry-trade-sie-zawala,czy-analiza-techniczna-dziala-badania,formacje-wsparcia-opory-realne-czy-pareidolia,faktory-i-smart-beta-premie-dla-cierpliwych,lnl-trend-system-i-qqe-jak-dzialaja-wskazniki;;Instrumenty pochodne|Opcje, kontrakty terminowe, wycena niepewności i zmienność jako aktywo.|opcje-od-zera-prawo-nie-obowiazek,black-scholes-i-greckie-wycena-niepewnosci,zmiennosc-prognoza-premia-ryzyka,kontrakty-terminowe-contango-backwardation;;Uczenie maszynowe i reżimy|Co z ML naprawdę działa, a co jest marketingiem.|ml-w-tradingu-co-dziala-co-marketing,deep-learning-w-tradingu-czy-transformery-dzialaja,reinforcement-learning-w-tradingu,llm-i-sentyment-w-finansach,jak-rozpoznac-rezim-rynku,cot-kto-jest-po-drugiej-stronie,feature-engineering-i-etykietowanie,walidacja-modeli-ml-purged-cv;;Inwestowanie długoterminowe|Wartość, indeksy, faktory i cierpliwość jako przewaga.|analiza-fundamentalna-jak-czytac-spolke,value-investing-graham-buffett-pan-rynek,inwestowanie-pasywne-arytmetyka-sharpea,procent-skladany-osmy-cud-swiata,psychologia-dlugiego-inwestora-wrog-w-lustrze;;Programowanie|Od danych i wskaźnika po architekturę bota. Struktury i przykłady kodu w MQL5, Pine i Pythonie, bez obietnic przewagi.|dane-rynkowe-tick-bar-ohlc,jak-liczy-sie-wskaznik-seria-okno,anatomia-wskaznika-mql5,pine-script-od-podstaw,backtest-w-pythonie-szkielet,look-ahead-w-kodzie-realizm,anatomia-bota-ea-mql5,architektura-automatu-warstwy,optymalizacja-walk-forward-w-kodzie,strategy-tester-mt5-jak-testowac,optymalizacja-mt5-i-walk-forward,obsluga-zlecen-i-bledow-mql5,struktury-danych-i-wydajnosc-mql5" | split: ";;" %}
+{% assign branches = "Fundamenty rynku|Jak zbudowany jest rynek i jak powstaje cena.|jak-dziala-rynek-rodzaje-i-notowania,jak-dziala-ksiega-zlecen,order-flow-jak-przeplyw-rusza-kurs,aukcje-otwarcia-zamkniecia-i-fixing,teoria-aukcji-vickrey-milgrom-klatwa-zwyciezcy,ipo-i-aukcje-skarbowe-odkrywanie-ceny;;Pieniądz i banki|Skąd bierze się pieniądz, jak działają banki i cały system.|skad-sie-bierze-pieniadz-kreacja-kredytu,jak-dziala-bank-bilans-i-kruchosc,regulacja-bankow-basel-kapital-bufory,historia-pieniadza-od-kruszcu-do-fiat,shadow-banking-system-ktorego-nie-widac,prime-brokerage-kto-finansuje-rynek,plynnosc-dolara-hydraulika-systemu,lender-of-last-resort-bagehot;;Makro, stopy i waluty|Co napędza stopy, inflację i kursy oraz jak działa polityka pieniężna.|krzywa-dochodowosci-co-wyznacza-stopy,parytet-stop-i-forward-premium,inflacja-realne-stopy-fisher,bilans-platniczy-i-kurs,banki-centralne-polityka-pieniezna;;Statystyka i prawda o wynikach|Jak odróżnić sygnał od szumu i nie oszukać samego siebie.|stylizowane-fakty-rynkow-grube-ogony,dlaczego-twoj-sharpe-klamie-deflated-sharpe,data-snooping-jak-finanse-sie-oszukuja,stacjonarnosc-i-kointegracja,bootstrap-i-testy-istotnosci;;Matematyka i algorytmy|Prawdopodobieństwo, procesy losowe, algebra liniowa, optymalizacja i szeregi czasowe, czyli aparat, na którym stoi cała reszta.|prawdopodobienstwo-i-rozklady,procesy-stochastyczne-random-walk,lancuchy-markowa-i-hmm,algebra-liniowa-pca-w-quant,optymalizacja-wypukla-gradient,szeregi-czasowe-arima-garch,kombinatoryka-i-przestrzen-hipotez;;Ryzyko i portfel|Ile ryzykować i jak myśleć o ryzyku na poziomie całości.|miary-ryzyka-var-expected-shortfall,drawdown-matematyka-obsuniecia,ile-powinienes-grac-kelly-i-sizing,teoria-portfela-markowitza-dywersyfikacja,capm-i-faktory-skad-zwrot,alokacja-aktywow-najwazniejsza-decyzja,teoria-wartosci-ekstremalnej-ryzyko-ogona;;Mikrostruktura i koszty|Co naprawdę dzieje się, gdy składasz zlecenie, i ile to kosztuje.|ile-naprawde-kosztuje-twoj-trade-tca,optimal-execution-kupowac-nie-ruszajac-ceny,last-look-czemu-broker-odrzuca-zlecenie,polowanie-na-stopy-istnieje-osler-ny-fed,jak-news-rusza-rynek-mikroefekty-makro,algorytmy-anatomia-czarnej-skrzynki,kolejka-zlecen-priorytet-cena-czas;;Strategie i paradygmaty|Czy da się pobić rynek, dlaczego przewagi wygasają i co mówią badania.|hipoteza-rynku-efektywnego-najwiekszy-spor,finanse-behawioralne-mozg-inwestora,adaptive-markets-rynek-jak-ekosystem,momentum-carry-trend-trzy-edge,carry-crash-kiedy-carry-trade-sie-zawala,czy-analiza-techniczna-dziala-badania,formacje-wsparcia-opory-realne-czy-pareidolia,faktory-i-smart-beta-premie-dla-cierpliwych,lnl-trend-system-i-qqe-jak-dzialaja-wskazniki;;Instrumenty pochodne|Opcje, kontrakty terminowe, wycena niepewności i zmienność jako aktywo.|opcje-od-zera-prawo-nie-obowiazek,black-scholes-i-greckie-wycena-niepewnosci,zmiennosc-prognoza-premia-ryzyka,kontrakty-terminowe-contango-backwardation;;Uczenie maszynowe i reżimy|Co z ML naprawdę działa, a co jest marketingiem.|ml-w-tradingu-co-dziala-co-marketing,deep-learning-w-tradingu-czy-transformery-dzialaja,reinforcement-learning-w-tradingu,llm-i-sentyment-w-finansach,jak-rozpoznac-rezim-rynku,cot-kto-jest-po-drugiej-stronie,feature-engineering-i-etykietowanie,walidacja-modeli-ml-purged-cv;;Inwestowanie długoterminowe|Wartość, indeksy, faktory i cierpliwość jako przewaga.|analiza-fundamentalna-jak-czytac-spolke,value-investing-graham-buffett-pan-rynek,inwestowanie-pasywne-arytmetyka-sharpea,procent-skladany-osmy-cud-swiata,psychologia-dlugiego-inwestora-wrog-w-lustrze;;Programowanie|Od danych i wskaźnika po architekturę bota. Struktury i przykłady kodu w MQL5, Pine i Pythonie, bez obietnic przewagi.|dane-rynkowe-tick-bar-ohlc,jak-liczy-sie-wskaznik-seria-okno,anatomia-wskaznika-mql5,pine-script-od-podstaw,backtest-w-pythonie-szkielet,look-ahead-w-kodzie-realizm,anatomia-bota-ea-mql5,architektura-automatu-warstwy,optymalizacja-walk-forward-w-kodzie,strategy-tester-mt5-jak-testowac,optymalizacja-mt5-i-walk-forward,obsluga-zlecen-i-bledow-mql5,struktury-danych-i-wydajnosc-mql5" | split: ";;" %}
+
+<div class="pill-bar" aria-label="Szybki skok do ścieżek wiedzy">
+{% for b in branches %}
+  {% assign parts = b | split: "|" %}
+  <a class="pill-jump" href="#branch-{{ forloop.index }}">{{ forloop.index }}. {{ parts[0] }}</a>
+{% endfor %}
+  <button type="button" class="pill-action" id="toggle-branches">Rozwiń wszystkie</button>
+</div>
 
 {% for b in branches %}
   {% assign parts = b | split: "|" %}
   {% assign slugs = parts[2] | split: "," %}
-  <section class="map-branch">
-    <h2 class="cat-h">{{ forloop.index }}. {{ parts[0] }}</h2>
-    <p class="cat-desc">{{ parts[1] }}</p>
-    <ol class="path">
-    {% for s in slugs %}
-      {% assign p = site.posts | where: "slug", s | first %}
-      {% if p %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endif %}
-    {% endfor %}
-    </ol>
-  </section>
+  <details class="lab-details branch-acc" id="branch-{{ forloop.index }}"{% if forloop.index <= 2 %} open{% endif %}>
+    <summary>{{ forloop.index }}. {{ parts[0] }} <span class="badge badge-acc">{{ slugs | size }}</span></summary>
+    <div class="lab-details-body">
+      <p class="cat-desc">{{ parts[1] }}</p>
+      <ol class="path">
+      {% for s in slugs %}
+        {% assign p = site.posts | where: "slug", s | first %}
+        {% if p %}<li><a href="{{ p.url | relative_url }}">{{ p.title }}</a></li>{% endif %}
+      {% endfor %}
+      </ol>
+    </div>
+  </details>
 {% endfor %}
+
+<script>
+(function(){
+  var btn=document.getElementById('toggle-branches');
+  if(!btn) return;
+  var boxes=document.querySelectorAll('.branch-acc');
+  var pills=document.querySelectorAll('.pill-jump');
+  for(var i=0;i<pills.length;i++){
+    pills[i].addEventListener('click',function(){
+      var id=this.getAttribute('href').slice(1);
+      var target=document.getElementById(id);
+      if(target) target.open=true;
+    });
+  }
+  btn.addEventListener('click',function(){
+    var allOpen=true;
+    for(var j=0;j<boxes.length;j++){ if(!boxes[j].open){ allOpen=false; break; } }
+    for(var k=0;k<boxes.length;k++){ boxes[k].open=!allOpen; }
+    btn.textContent=allOpen?'Rozwiń wszystkie':'Zwiń wszystkie';
+  });
+})();
+</script>

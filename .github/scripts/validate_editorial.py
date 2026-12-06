@@ -24,6 +24,10 @@ AUDIT_PATTERNS = {
     "legacy_desk_dependency": re.compile(
         r"(?:site\.data\.desk|assets/js/desk\.js|window\.DESK)"
     ),
+    "private_local_path": re.compile(
+        r"(?:[A-Za-z]:\\Users\\|[A-Za-z]:/Users/|/Users/[^/\s]+/|Gebruiker)", re.I
+    ),
+    "private_desk_leak": re.compile(r"\b(?:nq[-_ ]?desk|tradeify)\b", re.I),
 }
 FORBIDDEN = {
     "em_dash",
@@ -33,6 +37,8 @@ FORBIDDEN = {
     "decorative_check",
     "legacy_desk_markup",
     "legacy_desk_dependency",
+    "private_local_path",
+    "private_desk_leak",
 }
 
 

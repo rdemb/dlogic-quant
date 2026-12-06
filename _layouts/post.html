@@ -1,7 +1,8 @@
 ---
 layout: default
 ---
-<article class="post">
+<div class="post-shell">
+<article class="post" id="post-article">
   {% assign doy = page.date | date: "%j" | plus: 0 %}
   {% assign amp = doy | modulo: 24 | plus: 14 %}
   <figure class="cover" aria-hidden="true">
@@ -100,7 +101,7 @@ layout: default
     </svg>
   </figure>
   {% assign catUrl = "/edukacja/" %}{% assign catLabel = "Edukacja" %}
-  {% case page.category %}{% when "analizy" %}{% assign catUrl = "/analizy/" %}{% assign catLabel = "Analizy" %}{% when "rozkminy" %}{% assign catUrl = "/rozkminy/" %}{% assign catLabel = "Rozkminy" %}{% when "algo" %}{% assign catUrl = "/moje-algo/" %}{% assign catLabel = "Moje Algo" %}{% endcase %}
+  {% case page.category %}{% when "analizy" %}{% assign catUrl = "/analizy/" %}{% assign catLabel = "Analizy" %}{% when "rozkminy" %}{% assign catUrl = "/rozkminy/" %}{% assign catLabel = "Rozkminy" %}{% when "algo" %}{% assign catUrl = "/chronicle/" %}{% assign catLabel = "Chronicle" %}{% when "research" %}{% assign catUrl = "/research/" %}{% assign catLabel = "Research" %}{% when "luzne" %}{% assign catUrl = "/luzne-tematy/" %}{% assign catLabel = "Luźne tematy" %}{% endcase %}
   <nav class="crumbs" aria-label="Okruszki"><a href="{{ '/' | relative_url }}">Start</a><span>›</span><a href="{{ catUrl | relative_url }}">{{ catLabel }}</a></nav>
   <p class="eyebrow">{{ page.eyebrow | default: "Raport dnia" }}</p>
   <h1>{{ page.title }}</h1>
@@ -110,7 +111,7 @@ layout: default
   {% assign rel = site.posts | where: "category", page.category %}
   {% if rel.size > 1 %}
   <nav class="related">
-    <h3>Zobacz też w dziale {{ page.category | capitalize }}</h3>
+    <h3>Zobacz też w dziale {{ catLabel }}</h3>
     <ul>
     {% assign shown = 0 %}
     {% for p in rel %}{% if p.url != page.url and shown < 4 %}
@@ -125,7 +126,9 @@ layout: default
     <a class="sx" href="https://twitter.com/intent/tweet?text={{ page.title | uri_escape }}&url={{ page.url | absolute_url | uri_escape }}&via=takitamrafal" target="_blank" rel="noopener">X / Twitter</a>
     <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">LinkedIn</a>
     <a href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url | uri_escape }}" target="_blank" rel="noopener">Facebook</a>
-    <button type="button" class="copy" onclick="navigator.clipboard.writeText('{{ page.url | absolute_url }}');this.textContent='Skopiowano '">Kopiuj link</button>
+    <button type="button" class="copy" onclick="var b=this;navigator.clipboard.writeText('{{ page.url | absolute_url }}').then(function(){b.textContent='Skopiowano';setTimeout(function(){b.textContent='Kopiuj link';},1800);});">Kopiuj link</button>
   </div>
-  <p class="back"><a href="{{ '/' | relative_url }}">Wszystkie wpisy</a></p>
+  <p class="back"><a href="{{ catUrl | relative_url }}">Wszystkie wpisy w dziale {{ catLabel }}</a></p>
 </article>
+<aside class="post-toc" id="post-toc" aria-label="Spis treści"></aside>
+</div>

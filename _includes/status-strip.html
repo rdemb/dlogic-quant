@@ -1,0 +1,9 @@
+<div class="lab-status" aria-label="Publiczny status projektu">
+{% for card in site.data.truth.cards %}
+  <div class="status-card">
+    <small>{{ card.label }}</small>
+    <b class="{{ card.tone }}">{{ card.value }}</b>
+    {% if card.note %}<span class="status-note">{{ card.note }}</span>{% endif %}
+  </div>
+{% endfor %}
+</div>

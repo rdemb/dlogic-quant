@@ -52,9 +52,11 @@ Prywatne pozostają między innymi pełne definicje cech i targetów, parametry,
 |---|---|
 | `_posts/` | artykuły, Chronicle i notatki badawcze |
 | `_layouts/` | szablony stron i wpisów |
-| `assets/` | style, obrazy i skrypty używane przez witrynę |
-| strony `*.html` | sekcje, mapy treści i narzędzia |
-| `.github/workflows/` | automatyczna walidacja pull requestów |
+| `_includes/` | współdzielone komponenty interfejsu |
+| `_data/` | kanoniczne dane Public Truth Map (`truth.yml`) |
+| `assets/` | style, obrazy i ikona używane przez witrynę |
+| strony `*.html` | sekcje, mapy treści, narzędzia i `404.html` |
+| `.github/workflows/` | automatyczna walidacja i publikacja na GitHub Pages |
 | `.github/scripts/` | narzędzia kontroli jakości, wykluczone z publikacji |
 
 ## Uruchamianie kontroli źródeł
@@ -63,7 +65,7 @@ Prywatne pozostają między innymi pełne definicje cech i targetów, parametry,
 python3 .github/scripts/validate_editorial.py
 ```
 
-Pełny build i kontrola wyrenderowanej witryny są wykonywane w GitHub Actions przy każdym pull requeście oraz po zmianie `main`.
+Pełny build Jekylla, kontrola wyrenderowanego artefaktu (`validate_rendered_site.py`) oraz publikacja na GitHub Pages (`actions/deploy-pages`) są wykonywane w GitHub Actions: pull requesty przechodzą pełny build i walidację, a merge do `main` publikuje witrynę dopiero po zaliczeniu obu kontroli.
 
 ## Zastrzeżenie
 
