@@ -1,12 +1,17 @@
 ---
-layout: post
+layout: labpost
 title: "Nie buduję bota. Buduję system, który ma prawo powiedzieć: „nie wiem”"
 description: "Dlaczego system tradingowy powinien najpierw nauczyć się odrzucać własne złudzenia, zanim otrzyma prawo do ryzykowania kapitału."
 dek: "Architektura może być imponująca, testy zielone, a backtest atrakcyjny - i nadal może nie istnieć żadna przewaga."
 category: algo
 eyebrow: "D-LOGIC Chronicle #01"
 readingTime: 12
-cover: risk
+section_url: /chronicle/
+section_label: Chronicle
+cover_brand: "D-LOGIC CHRONICLE #01"
+cover_title: "PRAWO POWIEDZIEĆ: NIE WIEM"
+cover_subtitle: "MANIFEST / EVIDENCE BEFORE CLAIMS"
+cover_kind: lifecycle
 ---
 <div class="article-status"><span class="primary">MANIFEST</span><span>RESEARCH / SHADOW</span><span>MODEL EDGE: UNPROVEN</span><span>LIVE: NOT AUTHORIZED</span></div>
 

@@ -1,73 +1,78 @@
 ---
 layout: default
 title: "Research"
-description: "Program badawczy D-LOGIC: hipotezy, falsyfikacja, jakość danych, koszty, baseline’y, holdout governance i wyniki negatywne."
+description: "Program badawczy D-LOGIC: hipotezy, falsyfikacja, jakość danych, koszty, baseline'y, holdout governance i wyniki negatywne."
 permalink: /research/
 ---
 {% assign res = site.posts | where: "category", "research" %}
 <p class="lab-kicker">Research program</p>
 <h1>Najpierw informacja, później model</h1>
-<p class="dek">D-LOGIC nie zaczyna kolejnego eksperymentu od wyboru algorytmu. Najpierw ustala, co było rzeczywiście dostępne w chwili decyzji, jaki wynik ma sens ekonomiczny po kosztach i jaki prosty baseline trzeba pokonać.</p>
+<p class="dek">D-LOGIC nie zaczyna kolejnego eksperymentu od wyboru algorytmu. Najpierw ustala, co było rzeczywiście dostępne w chwili decyzji, jaki wynik ma sens ekonomiczny po kosztach i jaki próg oraz placebo trzeba pokonać.</p>
 
-<div class="lab-note"><strong>Aktualne pytanie:</strong> które dostępne zbiory są wystarczająco wiarygodne, aby zbudować prerejestrowany, cost-aware pilot bez otwierania końcowego holdoutu i bez dopasowywania historii po wyniku?</div>
+<div class="lab-note"><strong>Aktualne pytanie po falsyfikacji H1:</strong> po odrzuceniu pierwszego prerejestrowanego kandydata (23.26% TP vs 36.99% BE) badamy, które mechanizmy ochronne ograniczają stratę bez dopasowywania do historii i jakie nowe hipotezy zasługują na świeżą preregistrację SHA-256.</div>
 
 <div class="section-head">
   <h2>Najnowsze Research Notes</h2>
   <span></span>
 </div>
-<ul class="posts">
+<ul class="post-cards">
 {% for post in res %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
-{% if res.size == 0 %}
-  <li><span class="ds">Pierwsze research notes są przygotowywane do publikacji.</span></li>
-{% endif %}
 </ul>
 
 <div class="lab-grid">
   <div class="lab-card">
-    <span class="num">DATA TRUST</span>
-    <h2>Czy plik jest dowodem?</h2>
-    <p>Provenance, timestampy, dostępność informacji, luki, duplikaty, rewizje i deterministyczny replay poprzedzają modelowanie.</p>
+    <span class="num">DATA TRUST &amp; CAUSALITY</span>
+    <h2>Czy plik i sygnał są przyczynowe?</h2>
+    <p>Provenance, timestampy, 100% audyt kauzalności, zgodność bar-vs-tick (90.18%) i deterministyczny replay poprzedzają ocenę wyniku.</p>
   </div>
   <div class="lab-card">
     <span class="num">FALSIFICATION</span>
     <h2>Jak hipoteza może przegrać?</h2>
-    <p>Kryteria odrzucenia powstają przed wynikiem. FAIL i INCONCLUSIVE są pełnoprawnymi rezultatami.</p>
+    <p>Kryteria odrzucenia powstają przed wynikiem i są zamrażane skrótem SHA-256. REJECTED i INCONCLUSIVE są pełnoprawnymi rezultatami.</p>
   </div>
   <div class="lab-card">
     <span class="num">COST AWARENESS</span>
     <h2>Czy prognozę da się wykonać?</h2>
-    <p>Spread, poślizg, finansowanie, ograniczenia kontraktowe i wykonalność są częścią targetu, nie przypisem po backteście.</p>
+    <p>Spread, poślizg, próg BE oraz ograniczenia rozliczeń są częścią kryterium od początku, a nie przypisem po backteście.</p>
   </div>
   <div class="lab-card">
     <span class="num">RESEARCH GOVERNANCE</span>
-    <h2>Ile prób wolno wykonać?</h2>
-    <p>Holdout, power, MDE i budżet multiple testing mają ograniczać możliwość przypadkowego „odkrywania” alfy.</p>
+    <h2>Jak chronić próby przed zużyciem?</h2>
+    <p>Matched 4D Placebo, sekwencyjny e-process oraz budżet multiple testing ograniczają ryzyko przypadkowego „odkrywania” alfy.</p>
   </div>
 </div>
 
 <h2>Drabina dowodowa</h2>
-<ol class="stage-list">
-  <li><b>Specified</b><span>Problem, dane, target, koszty i kryterium falsyfikacji są zapisane.</span></li>
-  <li><b>Offline tested</b><span>Kontrakty i failure modes zostały sprawdzone poza środowiskiem wykonawczym.</span></li>
-  <li><b>Data validated</b><span>Dokładny podzbiór danych przeszedł testy jakości, czasu i point-in-time.</span></li>
-  <li><b>Independent OOS</b><span>Model pokonał właściwy baseline poza procesem dopasowania.</span></li>
-  <li><b>Forward / shadow</b><span>Wynik przetrwał kolejne, niezależne decyzje w czasie rzeczywistym.</span></li>
-  <li><b>Execution survival</b><span>Prognoza zachowała wartość po realnych kosztach i ograniczeniach wykonania.</span></li>
-</ol>
+<div class="ladder" role="list" aria-label="Drabina dowodowa badań">
+{% for item in site.data.truth.ladder %}
+  <div class="ladder-step {{ item.state }}" role="listitem">
+    <div class="ladder-top">
+      <span class="ladder-num">0{{ item.step }}</span>
+      <span class="badge {% if item.state == 'done' %}badge-ok{% elsif item.state == 'active' %}badge-lock{% else %}badge-warn{% endif %}">{{ item.badge }}</span>
+    </div>
+    <h3>{{ item.title }}</h3>
+    <p>{{ item.detail }}</p>
+  </div>
+{% endfor %}
+</div>
 
 <h2>Publiczne kierunki badań</h2>
 <ul>
-  <li>wiarygodność informacji dostępnej w chwili decyzji,</li>
-  <li>dynamiczna lokalizacja przewidywalności i zmiana liderów informacji,</li>
-  <li>oddzielny model oceniający wiarygodność modelu podstawowego,</li>
-  <li>instrumenty jako cele, sensory, referencje i redundancja,</li>
+  <li>wiarygodność informacji dostępnej w chwili decyzji (100% kauzalność),</li>
+  <li>kontrola wielowymiarowa przez Matched 4D Placebo oraz e-process,</li>
+  <li>rozróżnienie roli ochronnej filtrów defensywnych od samodzielnej alfy,</li>
+  <li>zgodność symulacji bar-vs-tick i wpływ mikrostruktury na próg BE,</li>
   <li>rozróżnienie prediction edge od execution edge,</li>
   <li>statystyczny koszt wielokrotnego testowania hipotez.</li>
 </ul>
 
 <section class="ip-boundary">
   <h2>Co pozostaje prywatne</h2>
-  <p>Dokładne definicje cech i targetów, autorskie wzory, parametry, wagi, reguły routingu, pełna topologia systemu oraz szczegóły egzekucji. Publiczny research opisuje problem, mechanizm, dowód i ograniczenia - nie kompletną recepturę.</p>
+  <p>Dokładne definicje cech i targetów, autorskie wzory, parametry, wagi, reguły routingu, pełna topologia systemu, nazwy instrumentów oraz szczegóły egzekucji. Publiczny research opisuje problem, mechanizm, dowód i ograniczenia bez udostępniania receptury.</p>
 </section>

@@ -7,86 +7,114 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
 {% assign chron = site.posts | where: "category", "algo" %}
 {% assign res = site.posts | where: "category", "research" %}
 {% assign loose = site.posts | where: "category", "luzne" %}
+{% assign latest_chron = chron | first %}
 
 <section class="lab-hero">
   <p class="lab-kicker">Independent Quant Research Lab</p>
   <h1>Buduję system, który ma prawo powiedzieć: „nie wiem”.</h1>
-  <p class="lab-lead">D-LOGIC to publiczna kronika budowy adaptacyjnego systemu quant: od hipotezy, przez audyt i falsyfikację, do dowodu. Bez sygnałów, bez obietnic i bez przedstawiania architektury jako alfy.</p>
+  <p class="lab-lead">D-LOGIC to publiczna kronika budowy adaptacyjnego systemu quant: od hipotezy i preregistracji SHA-256, przez audyt oraz falsyfikację na zamrożonym OOS, aż do dowodu. Bez sygnałów, bez obietnic i bez przedstawiania architektury jako alfy.</p>
   <div class="lab-actions">
-    <a class="lab-button" href="{{ '/chronicle/' | relative_url }}">Czytaj D-LOGIC Chronicle</a>
-    <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Sprawdź aktualny stan</a>
+    {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj najnowszy raport ({{ latest_chron.eyebrow | default: "Chronicle" }})</a>{% endif %}
+    <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Sprawdź Public Truth Map</a>
   </div>
 </section>
 
-<div class="lab-status" aria-label="Publiczny status projektu">
-  <div class="status-card"><small>Program badawczy</small><b class="ok">ACTIVE</b></div>
-  <div class="status-card"><small>Audit 19</small><b class="ok">REVIEWED</b></div>
-  <div class="status-card"><small>Execution surface</small><b class="warn">LOCKDOWN</b></div>
-  <div class="status-card"><small>LIVE</small><b class="lock">NOT AUTHORIZED</b></div>
-</div>
+{% include status-strip.html %}
+
+{% if latest_chron %}
+<article class="featured-post">
+  <div class="featured-top">
+    <span class="badge badge-lock">OOS VERDICT: H1 REJECTED</span>
+    <span class="featured-meta">{{ latest_chron.eyebrow | default: "D-LOGIC Chronicle" }} · {{ latest_chron.date | date: "%Y-%m-%d" }} · ~{{ latest_chron.readingTime | default: 7 }} min</span>
+  </div>
+  <h2><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
+  <p>{{ latest_chron.description }}</p>
+  <div class="kpi-strip" aria-label="Zanonimizowane metryki raportu OOS">
+    <div class="kpi-tile"><small>Kauzalność</small><strong class="ok">100%</strong></div>
+    <div class="kpi-tile"><small>Bar-vs-tick</small><strong class="ok">90.18%</strong></div>
+    <div class="kpi-tile"><small>Kandydat H1 (TP)</small><strong class="lock">23.26%</strong></div>
+    <div class="kpi-tile"><small>Próg BE</small><strong>36.99%</strong></div>
+  </div>
+</article>
+{% endif %}
+
+<div class="lab-note"><strong>Aktualny etap ({{ site.data.truth.updated_label }}):</strong> {{ site.data.truth.summary }}</div>
 
 <div class="lab-grid">
   <a class="lab-card" href="{{ '/chronicle/' | relative_url }}">
     <span class="num">01 / CHRONICLE</span>
     <h2>Budowa bez mitu założycielskiego</h2>
-    <p>Decyzje, błędy, pivoty, audyty i milestone'y. Zapis tego, co powstało, co zostało odrzucone i czego nadal nie wiadomo.</p>
+    <p>Decyzje, błędy, pivoty, audyty i falsyfikacje. Zapis tego, co powstało, co zostało odrzucone i czego nadal nie wiadomo.</p>
     <span class="go">Otwórz kronikę</span>
   </a>
   <a class="lab-card" href="{{ '/research/' | relative_url }}">
     <span class="num">02 / RESEARCH</span>
     <h2>Hipotezy przed wynikami</h2>
-    <p>Leakage-safe research, koszty, baseline'y, holdout governance, mikrostruktura i pytania, które mają prawo zakończyć się wynikiem FAIL.</p>
+    <p>Leakage-safe research, preregistracja SHA-256, placebo, e-process, koszty i pytania, które mają prawo zakończyć się wynikiem FAIL.</p>
     <span class="go">Zobacz program badawczy</span>
   </a>
   <a class="lab-card" href="{{ '/edukacja/' | relative_url }}">
     <span class="num">03 / KNOWLEDGE BASE</span>
     <h2>Wiedza stojąca za systemem</h2>
-    <p>{{ edu | size }} materiałów o statystyce, mikrostrukturze, ryzyku, makro, matematyce i programowaniu - po polsku i na źródłach.</p>
+    <p>{{ edu | size }} materiałów o statystyce, mikrostrukturze, ryzyku, makro, matematyce i programowaniu po polsku i na źródłach.</p>
     <span class="go">Wejdź do bazy wiedzy</span>
   </a>
   <a class="lab-card" href="{{ '/status/' | relative_url }}">
     <span class="num">04 / TRUTH MAP</span>
     <h2>Co jest faktem, a co nadal ambicją</h2>
-    <p>Publiczna granica twierdzeń: zaakceptowane artefakty, status produktu, blokery naukowe i kolejne autoryzowane gate'y.</p>
+    <p>Publiczna granica twierdzeń: potwierdzone elementy metodologii, wyniki odrzucone na OOS oraz zablokowane bramki wykonawcze.</p>
     <span class="go">Przejdź do statusu</span>
-  </a>
-  <a class="lab-card" href="{{ '/luzne-tematy/' | relative_url }}">
-    <span class="num">05 / OUTSIDE THE CHART</span>
-    <h2>Luźne tematy, poważna ciekawość</h2>
-    <p>Historia, nauka, technologia, AI, cyberbezpieczeństwo, geopolityka i zajawki, które wychodzą poza trading, ale nadal zasługują na źródła i logiczne śledztwo.</p>
-    <span class="go">Otwórz luźne tematy</span>
   </a>
 </div>
 
-<div class="lab-note"><strong>Aktualny etap:</strong> Audit 19 zaakceptował dokładne artefakty A01HR, A01DM i S02G, ale utrzymał trzy osobne blokady. Prospective policy istnieje przed aktywacją, lecz custody nie jest gotowa. Preflight brokera nie wykonał pomiaru. Lockdown odtworzył odmowy, lecz zewnętrzny autorytet RED wymaga domknięcia. A01C, A02, S03, broker measurement, wykonanie i LIVE pozostają wyłączone.</div>
+<a class="lab-card wide" href="{{ '/luzne-tematy/' | relative_url }}">
+  <div class="wide-body">
+    <span class="num">05 / OUTSIDE THE CHART</span>
+    <h2>Luźne tematy, poważna ciekawość</h2>
+    <p>Historia, fizyka, technologia, AI, cyberbezpieczeństwo, geopolityka i eseje wykraczające poza wykres, z zachowaniem tego samego rygoru źródeł.</p>
+  </div>
+  <span class="go">Otwórz dział</span>
+</a>
 
 <div class="section-head">
   <h2>Najnowsze w Chronicle</h2>
-  <a href="{{ '/chronicle/' | relative_url }}">Wszystkie wpisy</a>
+  <a href="{{ '/chronicle/' | relative_url }}">Wszystkie wpisy ({{ chron | size }})</a>
 </div>
-<ul class="posts">
-{% for post in chron limit:5 %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+<ul class="post-cards">
+{% for post in chron limit:3 %}
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
 </ul>
 
 <div class="section-head">
   <h2>Najnowsze w Research</h2>
-  <a href="{{ '/research/' | relative_url }}">Wszystkie notatki</a>
+  <a href="{{ '/research/' | relative_url }}">Wszystkie notatki ({{ res | size }})</a>
 </div>
-<ul class="posts">
-{% for post in res limit:4 %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+<ul class="post-cards">
+{% for post in res limit:2 %}
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
 </ul>
 
 <div class="section-head">
   <h2>Najnowsze poza wykresem</h2>
-  <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie publikacje</a>
+  <a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie publikacje ({{ loose | size }})</a>
 </div>
-<ul class="posts">
+<ul class="post-cards">
 {% for post in loose limit:3 %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
 </ul>
 
@@ -98,19 +126,19 @@ description: "Publiczna kronika budowy adaptacyjnego systemu quant: hipotezy, au
   <section class="truth-panel confirmed">
     <h2>Publikuję</h2>
     <ul>
-      <li>problemy badawcze i mechanizmy,</li>
-      <li>kryteria falsyfikacji,</li>
-      <li>wyniki negatywne i zmiany zdania,</li>
-      <li>status gate'ów oraz ograniczenia.</li>
+      <li>problemy badawcze i mechanizmy weryfikacji,</li>
+      <li>kryteria falsyfikacji przed odczytem OOS,</li>
+      <li>wyniki negatywne (REJECTED) i zmiany zdania,</li>
+      <li>status bramek oraz jawne ograniczenia.</li>
     </ul>
   </section>
-  <section class="truth-panel unproven">
+  <section class="truth-panel rejected">
     <h2>Nie publikuję</h2>
     <ul>
-      <li>danych rachunku i kapitału,</li>
-      <li>pełnych feature sets i targetów,</li>
-      <li>progów, wag oraz reguł egzekucji,</li>
-      <li>szczegółów umożliwiających skopiowanie systemu.</li>
+      <li>danych rachunku, numerów kont i kapitału,</li>
+      <li>pełnych feature sets, definicji targetów i wag,</li>
+      <li>progów, nazw instrumentów oraz ścieżek lokalnych,</li>
+      <li>kodu produkcyjnego ani reguł egzekucji.</li>
     </ul>
   </section>
 </div>

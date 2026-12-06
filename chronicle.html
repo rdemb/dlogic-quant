@@ -8,9 +8,9 @@ permalink: /chronicle/
 
 <p class="lab-kicker">D-LOGIC Chronicle</p>
 <h1>Budowa systemu bez przepisywania historii po fakcie</h1>
-<p class="dek">Kronika dokumentuje to, co rzeczywiście powstało, jakie założenia zostały odrzucone, gdzie audyt zatrzymał projekt oraz czego nadal nie wolno nazywać przewagą.</p>
+<p class="dek">Kronika dokumentuje to, co rzeczywiście powstało, jakie hipotezy zostały odrzucone na zamrożonym OOS, gdzie audyt zatrzymał projekt oraz czego nadal nie wolno nazywać przewagą.</p>
 
-<div class="lab-note"><strong>Zasada serii:</strong> architektura nie jest alfą, test offline nie jest runtime’em, OOS nie jest forwardem, a piękny backtest nie jest dowodem, dopóki nie przetrwa kosztów, leakage, multiple testing i niezależnej walidacji.</div>
+<div class="lab-note"><strong>Zasada serii:</strong> architektura nie jest alfą, test offline nie jest runtime'em, OOS nie jest forwardem, a piękny backtest nie jest dowodem, dopóki nie przetrwa kosztów, leakage, multiple testing i niezależnej walidacji.</div>
 
 <div class="article-status">
   <span class="primary">BUILD IN PUBLIC</span>
@@ -19,13 +19,14 @@ permalink: /chronicle/
   <span>IP BOUNDARY</span>
 </div>
 
-<ul class="posts">
+<ul class="post-cards">
 {% for post in chron %}
-  <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
 {% endfor %}
-{% if chron.size == 0 %}
-  <li><span class="ds">Pierwsze wpisy Chronicle pojawią się po wdrożeniu odświeżonej wersji strony.</span></li>
-{% endif %}
 </ul>
 
 <section class="ip-boundary">

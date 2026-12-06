@@ -15,3 +15,5 @@ Thumbs.db
 *.swp
 *.tmp
 deploy.bat
+__pycache__/
+*.pyc
