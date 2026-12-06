@@ -74,10 +74,10 @@ permalink: /narzedzia/
   <h3>Procent składany</h3>
   <p class="desc">Ile urośnie kapitał przy regularnych wpłatach. Stopa jest ilustracyjna, służy arytmetyce, nie prognozie.</p>
   <div class="grid">
-    <div><label>Kwota początkowa</label><input id="cp0" type="number" value="1000" min="0" step="100"></div>
-    <div><label>Wpłata roczna</label><input id="cpa" type="number" value="1000" min="0" step="100"></div>
-    <div><label>Stopa roczna (%)</label><input id="cpr" type="number" value="7" step="0.5"></div>
-    <div><label>Lata</label><input id="cpy" type="number" value="30" min="1" max="80" step="1"></div>
+    <div><label for="cp0">Kwota początkowa</label><input id="cp0" type="number" value="1000" min="0" step="100"></div>
+    <div><label for="cpa">Wpłata roczna</label><input id="cpa" type="number" value="1000" min="0" step="100"></div>
+    <div><label for="cpr">Stopa roczna (%)</label><input id="cpr" type="number" value="7" step="0.5"></div>
+    <div><label for="cpy">Lata</label><input id="cpy" type="number" value="30" min="1" max="80" step="1"></div>
   </div>
   <div class="out">
     <div class="kpi"><div class="v" id="cp-fv">0</div><div class="l">wartość końcowa</div></div>
@@ -93,8 +93,8 @@ permalink: /narzedzia/
   <h3>Kryterium Kelly</h3>
   <p class="desc">Jaka frakcja kapitału maksymalizuje długoterminowe tempo wzrostu. W praktyce stosuje się ułamek Kelly, bo pełny jest zwykle za agresywny.</p>
   <div class="grid">
-    <div><label>Szansa wygranej (%)</label><input id="kp" type="number" value="55" min="1" max="99" step="1"></div>
-    <div><label>Iloraz wygrana do przegranej</label><input id="kb" type="number" value="1" min="0.1" step="0.1"></div>
+    <div><label for="kp">Szansa wygranej (%)</label><input id="kp" type="number" value="55" min="1" max="99" step="1"></div>
+    <div><label for="kb">Iloraz wygrana do przegranej</label><input id="kb" type="number" value="1" min="0.1" step="0.1"></div>
   </div>
   <div class="out">
     <div class="kpi"><div class="v" id="k-f">0%</div><div class="l">pełny Kelly f*</div></div>
@@ -108,9 +108,9 @@ permalink: /narzedzia/
   <h3>Deflated Sharpe (uproszczony)</h3>
   <p class="desc">Ile z Twojego Sharpe to umiejętność, a ile szczęście z wielu prób. Im więcej wariantów testujesz, tym wyższy Sharpe daje sam przypadek.</p>
   <div class="grid">
-    <div><label>Sharpe zaobserwowany (roczny)</label><input id="ds-sr" type="number" value="1.5" step="0.1"></div>
-    <div><label>Lata danych</label><input id="ds-y" type="number" value="3" min="0.5" step="0.5"></div>
-    <div><label>Liczba wypróbowanych wariantów</label><input id="ds-n" type="number" value="100" min="1" step="1"></div>
+    <div><label for="ds-sr">Sharpe zaobserwowany (roczny)</label><input id="ds-sr" type="number" value="1.5" step="0.1"></div>
+    <div><label for="ds-y">Lata danych</label><input id="ds-y" type="number" value="3" min="0.5" step="0.5"></div>
+    <div><label for="ds-n">Liczba wypróbowanych wariantów</label><input id="ds-n" type="number" value="100" min="1" step="1"></div>
   </div>
   <div class="out">
     <div class="kpi"><div class="v" id="ds-thr">0</div><div class="l">próg szumu (Sharpe z N prób)</div></div>
@@ -124,9 +124,9 @@ permalink: /narzedzia/
   <h3>Wielkość pozycji (ryzyko na trade)</h3>
   <p class="desc">Metoda stałej frakcji ryzyka: ustalasz, ile procent kapitału ryzykujesz na jednej transakcji, a wielkość pozycji wynika z odległości stopa.</p>
   <div class="grid">
-    <div><label>Kapitał</label><input id="ps-cap" type="number" value="10000" min="0" step="100"></div>
-    <div><label>Ryzyko na trade (%)</label><input id="ps-risk" type="number" value="1" min="0.1" step="0.1"></div>
-    <div><label>Odległość stopa (%)</label><input id="ps-stop" type="number" value="2" min="0.1" step="0.1"></div>
+    <div><label for="ps-cap">Kapitał</label><input id="ps-cap" type="number" value="10000" min="0" step="100"></div>
+    <div><label for="ps-risk">Ryzyko na trade (%)</label><input id="ps-risk" type="number" value="1" min="0.1" step="0.1"></div>
+    <div><label for="ps-stop">Odległość stopa (%)</label><input id="ps-stop" type="number" value="2" min="0.1" step="0.1"></div>
   </div>
   <div class="out">
     <div class="kpi"><div class="v" id="ps-amt">0</div><div class="l">kwota ryzykowana</div></div>
@@ -140,7 +140,7 @@ permalink: /narzedzia/
   <h3>Odrabianie obsunięcia</h3>
   <p class="desc">Straty i zyski nie są symetryczne. Im głębsze obsunięcie, tym nieproporcjonalnie większy zysk potrzebny do powrotu do szczytu.</p>
   <div class="grid">
-    <div><label>Obsunięcie kapitału (%)</label><input id="dd-x" type="number" value="50" min="0" max="99" step="1"></div>
+    <div><label for="dd-x">Obsunięcie kapitału (%)</label><input id="dd-x" type="number" value="50" min="0" max="99" step="1"></div>
   </div>
   <div class="out">
     <div class="kpi"><div class="v" id="dd-rec">0%</div><div class="l">zysk potrzebny do odrobienia</div></div>

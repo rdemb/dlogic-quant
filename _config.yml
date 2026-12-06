@@ -31,6 +31,7 @@ defaults:
 exclude:
   - .github
   - .gitignore
+  - EDITORIAL_STYLE.md
   - README.md
   - Gemfile
   - Gemfile.lock
