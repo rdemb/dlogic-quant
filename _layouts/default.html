@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>(function(){try{var t=localStorage.getItem('theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();</script>
-<meta name="theme-color" content="#070a0f" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f6f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#05070c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f4f0" media="(prefers-color-scheme: light)">
 <meta property="og:locale" content="pl_PL">
 {% seo %}
 <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <link rel="stylesheet" href="{{ '/assets/css/lab.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if page.cinema_hero %}<script defer src="{{ '/assets/js/lab-cinema.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {% if content contains '\(' or content contains '\[' or content contains 'math/tex' or page.math %}
 <script>
 window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};
@@ -89,7 +90,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   </div>
 </div>
 
-<main>{{ content }}</main>
+<main{% if page.cinema_hero %} class="main-cinema"{% endif %}>{{ content }}</main>
 
 <script>
 (function(){
@@ -134,6 +135,11 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     doc.addEventListener('keydown',function(e){
       if(e.key==='Escape' && drawer.classList.contains('open')){setDrawer(false);navToggle.focus();}
     });
+    if(window.matchMedia){
+      var wide=window.matchMedia('(min-width: 941px)');
+      var onWide=function(){if(wide.matches) setDrawer(false);};
+      if(wide.addEventListener) wide.addEventListener('change',onWide);
+    }
   }
 
   var lastPtr=null;
@@ -142,7 +148,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   function applyTheme(next){
     root.setAttribute('data-theme',next);
     var mc=doc.querySelector('meta[name="theme-color"]');
-    if(mc) mc.setAttribute('content',next==='dark'?'#070a0f':'#f6f6f2');
+    if(mc) mc.setAttribute('content',next==='dark'?'#05070c':'#f3f4f0');
     try{localStorage.setItem('theme',next);}catch(e){}
   }
   if(themeBtn){

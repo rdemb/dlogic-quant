@@ -2,6 +2,7 @@
 layout: default
 title: "D-LOGIC Quant Research Lab"
 description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (kronika falsyfikacji, wiedza, narzędzia) oraz codzienne eseje Poza wykresem."
+cinema_hero: true
 ---
 {% assign edu = site.posts | where: "category", "edukacja" %}
 {% assign chron = site.posts | where: "category", "algo" %}
@@ -9,76 +10,109 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
 {% assign loose = site.posts | where: "category", "luzne" %}
 {% assign latest_chron = chron | first %}
 
-<section class="hero-split">
-  <div class="hero-copy">
-    <div class="hero-badges">
-      <a class="world-pill lab" href="{{ '/chronicle/' | relative_url }}"><i></i>LAB &amp; RYNKI</a>
-      <a class="world-pill outside" href="{{ '/luzne-tematy/' | relative_url }}"><i></i>POZA WYKRESEM</a>
+<section class="cinema" data-cinema data-mode="falsify" aria-labelledby="hero-title">
+  <canvas class="cinema-canvas" aria-hidden="true"></canvas>
+  <div class="cinema-scrim" aria-hidden="true"></div>
+  <div class="cinema-in">
+    <div class="cinema-copy">
+      <div class="hero-badges rise" style="--d:60ms">
+        <a class="world-pill lab" href="{{ '/chronicle/' | relative_url }}"><i></i>LAB &amp; RYNKI</a>
+        <a class="world-pill outside" href="{{ '/luzne-tematy/' | relative_url }}"><i></i>POZA WYKRESEM</a>
+      </div>
+      <h1 id="hero-title" class="kinetic"><span class="kw" style="--i:0"><span>Buduję</span></span> <span class="kw" style="--i:1"><span>system,</span></span> <span class="kw" style="--i:2"><span>który</span></span> <span class="kw" style="--i:3"><span>ma</span></span> <span class="kw" style="--i:4"><span>prawo</span></span> <span class="kw" style="--i:5"><span>powiedzieć:</span></span> <span class="kw kw-q" style="--i:6"><span>„nie wiem”.</span></span></h1>
+      <p class="lab-lead rise" style="--d:620ms">Niezależne laboratorium badawcze: kronika falsyfikacji quant, wiedza o rynkach i dział Poza wykresem o AI, nauce, historii i technologii.</p>
+      <div class="lab-actions rise" style="--d:760ms">
+        {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj Chronicle #10</a>{% endif %}
+        <a class="lab-button secondary" href="{{ '/luzne-tematy/' | relative_url }}">Poza wykresem</a>
+        <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Truth Map</a>
+      </div>
+      <p class="hero-stamp rise" style="--d:900ms"><i aria-hidden="true"></i>Public Truth Map zaktualizowana {{ site.data.truth.updated_label }}</p>
     </div>
-    <h1>Buduję system, który ma prawo powiedzieć: <em>„nie wiem”</em>.</h1>
-    <p class="lab-lead">Niezależne laboratorium badawcze łączące rygorystyczną kronikę falsyfikacji quant oraz wiedzę o rynkach z działem Poza wykresem o AI, nauce, historii i technologii.</p>
-    <div class="lab-actions">
-      {% if latest_chron %}<a class="lab-button" href="{{ latest_chron.url | relative_url }}">Czytaj Chronicle #10</a>{% endif %}
-      <a class="lab-button secondary" href="{{ '/luzne-tematy/' | relative_url }}">Poza wykresem</a>
-      <a class="lab-button secondary" href="{{ '/status/' | relative_url }}">Truth Map</a>
+
+    <div class="cinema-instrument">
+      <div class="mode-rail rise" style="--d:420ms" data-cinema-rail data-fluid role="group" aria-label="Tryb wizualizacji badania">
+        <button type="button" class="mode-pill on" data-cinema-mode="falsify" aria-pressed="true"><i aria-hidden="true"></i>OOS Falsification H1</button>
+        <button type="button" class="mode-pill" data-cinema-mode="placebo" aria-pressed="false"><i aria-hidden="true"></i>Matched 4D Placebo</button>
+        <button type="button" class="mode-pill" data-cinema-mode="ticks" aria-pressed="false"><i aria-hidden="true"></i>Bar-vs-Tick 90.18%</button>
+      </div>
+      <div class="cinema-plot" data-plot aria-hidden="true"></div>
+      <p class="cinema-caption">Wizualizacja poglądowa: kształt trajektorii jest syntetyczny, liczby pochodzą z Public Truth Map.</p>
+
+      <aside class="dossier rise" style="--d:560ms" aria-label="Raport falsyfikacji na zamrożonym OOS">
+        <div class="dossier-head">
+          <span class="dossier-id">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+            <span>OOS Dossier: {{ site.data.truth.epoch }}</span>
+          </span>
+          <span class="badge badge-lock">H1 REJECTED</span>
+        </div>
+
+        <div class="tele">
+          <div class="tele-panel" data-for="falsify">
+            <p class="tele-title">Kandydat H1 poniżej progu rentowności</p>
+            <dl class="tele-grid">
+              <div><dt>TP kandydata H1</dt><dd class="lock">23.26%</dd></div>
+              <div><dt>Próg BE</dt><dd>36.99%</dd></div>
+              <div><dt>Deficyt</dt><dd class="lock">-13.73 p.p.</dd></div>
+            </dl>
+          </div>
+          <div class="tele-panel" data-for="placebo">
+            <p class="tele-title">Kontrola przyczynowości i placebo</p>
+            <dl class="tele-grid">
+              <div><dt>Kauzalność toru</dt><dd class="ok">100%</dd></div>
+              <div><dt>Matched Placebo</dt><dd class="cy">4D</dd></div>
+              <div><dt>Kontrola sekwencyjna</dt><dd class="cy">e-process</dd></div>
+            </dl>
+          </div>
+          <div class="tele-panel" data-for="ticks">
+            <p class="tele-title">Egzekucja: zgodność bar-vs-tick</p>
+            <dl class="tele-grid">
+              <div><dt>Zgodność</dt><dd class="ok">90.18%</dd></div>
+              <div><dt>Rozbieżność</dt><dd>9.82%</dd></div>
+              <div><dt>Bramka 03</dt><dd class="ok">DONE</dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="dossier-inst">
+          <div class="inst inst-deficit mbar-row">
+            <div class="mbar-labels"><span>H1 TP vs próg BE</span><strong>-13.73 p.p.</strong></div>
+            <div class="mbar-track" role="img" aria-label="Wynik H1 23.26% TP wobec progu 36.99% BE, deficyt -13.73 p.p., skala od 0 do 50%">
+              <div class="mbar-fill" style="width:46.52%"></div>
+              <div class="mbar-gap" style="left:46.52%;width:27.46%"></div>
+              <div class="mbar-marker" style="left:73.98%"></div>
+            </div>
+            <div class="mbar-legend" aria-hidden="true">
+              <span><i class="k-fill"></i>TP 23.26%</span>
+              <span><i class="k-gap"></i>Deficyt</span>
+              <span><i class="k-mark"></i>BE 36.99%</span>
+            </div>
+          </div>
+          <div class="inst inst-gauge">
+            <svg class="gauge" viewBox="0 0 120 76" role="img" aria-label="Zgodność symulacji bar-vs-tick 90.18%">
+              <path class="g-track" d="M12 62 A48 48 0 0 1 108 62" pathLength="100"/>
+              <path class="g-miss" d="M12 62 A48 48 0 0 1 108 62" pathLength="100"/>
+              <path class="g-val" d="M12 62 A48 48 0 0 1 108 62" pathLength="100"/>
+              <text class="g-num" x="60" y="56" text-anchor="middle">90.18%</text>
+              <text class="g-lbl" x="60" y="74" text-anchor="middle">bar-vs-tick</text>
+            </svg>
+          </div>
+        </div>
+
+        {% if latest_chron %}<a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz raport falsyfikacji <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>{% endif %}
+      </aside>
     </div>
-    <p class="hero-stamp"><i aria-hidden="true"></i>Public Truth Map zaktualizowana {{ site.data.truth.updated_label }}</p>
   </div>
-
-  {% if latest_chron %}
-  <aside class="dossier-card spotlight" aria-label="Raport z zamrożonego OOS">
-    <div>
-      <div class="dossier-head">
-        <span class="dossier-id">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
-          <span>OOS Dossier · {{ site.data.truth.epoch }}</span>
-        </span>
-        <span class="badge badge-lock">H1 REJECTED</span>
-      </div>
-      <h2 class="dossier-title"><a href="{{ latest_chron.url | relative_url }}">{{ latest_chron.title }}</a></h2>
-      <p class="dossier-sub">Pierwszy prerejestrowany kandydat (H1) nie przekroczył progu rentowności na zamrożonym OOS.</p>
-
-      <div class="metric-bars">
-        <div class="mbar-row">
-          <div class="mbar-labels"><span>H1 TP vs próg BE</span><strong class="lock">-13.73 p.p.</strong></div>
-          <div class="mbar-track" role="img" aria-label="Wynik H1 23.26% TP wobec progu 36.99% BE, deficyt -13.73 p.p., skala od 0 do 50%">
-            <div class="mbar-fill dn" style="width:46.52%"></div>
-            <div class="mbar-gap" style="left:46.52%;width:27.46%"></div>
-            <div class="mbar-marker" style="left:73.98%"></div>
-          </div>
-          <div class="mbar-scale" aria-hidden="true"><span>0%</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50%</span></div>
-          <div class="mbar-legend" aria-hidden="true">
-            <span><i class="k-fill"></i>TP 23.26%</span>
-            <span><i class="k-gap"></i>Deficyt</span>
-            <span><i class="k-mark"></i>BE 36.99%</span>
-          </div>
-        </div>
-        <div class="mbar-row">
-          <div class="mbar-labels"><span>Zgodność symulacji bar-vs-tick</span><strong class="ok">90.18%</strong></div>
-          <div class="mbar-track q4" role="img" aria-label="Zgodność bar-vs-tick 90.18%, skala od 0 do 100%">
-            <div class="mbar-fill up" style="width:90.18%"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dossier-tags" aria-label="Kontrole metodologiczne zaliczone">
-        <span>100% CAUSAL</span>
-        <span>SHA-256 PREREG</span>
-        <span>MATCHED 4D PLACEBO</span>
-        <span>E-PROCESS</span>
-      </div>
-    </div>
-    <a class="dossier-link" href="{{ latest_chron.url | relative_url }}">Otwórz raport falsyfikacji <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-  </aside>
-  {% endif %}
 </section>
+
+<div class="stage">
 
 {% include truth-ladder-svg.html %}
 
 <div class="world-bar reveal">
   <div class="world-bar-copy">
     <h2>Dwa światy publikacji</h2>
-    <p>Przełącz widok lub czytaj równolegle: twarde badania i rynki po lewej, AI, nauka i historia po prawej.</p>
+    <p>Twarde badania i rynki po lewej, AI, nauka i historia po prawej. Przełącz widok albo czytaj równolegle.</p>
   </div>
   <div class="world-tabs" id="world-tabs" data-fluid data-active="both" role="tablist" aria-label="Filtr strumieni publikacji">
     <button type="button" class="world-tab on" data-mode="both" role="tab" aria-selected="true" aria-controls="dual-feed">Dwa światy</button>
@@ -104,11 +138,11 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
     {% for post in site.posts %}
       {% assign pcat = post.category | default: "analizy" %}
       {% if pcat != "luzne" and pcat != "analizy" and shown_lab < 5 %}
-      <li class="post-card spotlight">
+      <li class="post-card spotlight" style="--n:{{ shown_lab }}">
         <div class="post-card-meta">
           <span>{{ post.date | date: "%Y-%m-%d" }}</span>
           <span class="post-card-tag">{{ post.eyebrow | default: pcat | upcase }}</span>
-          <span>~{{ post.readingTime | default: 5 }} min</span>
+          <span class="post-card-rt">~{{ post.readingTime | default: 5 }} min</span>
         </div>
         <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         {% if post.description %}<p>{{ post.description }}</p>{% endif %}
@@ -132,11 +166,11 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
     </div>
     <ul class="post-cards">
     {% for post in loose limit:5 %}
-      <li class="post-card spotlight">
+      <li class="post-card spotlight" style="--n:{{ forloop.index0 }}">
         <div class="post-card-meta">
           <span>{{ post.date | date: "%Y-%m-%d" }}</span>
           <span class="post-card-tag">{{ post.eyebrow | default: "Poza wykresem" }}</span>
-          <span>~{{ post.readingTime | default: 7 }} min</span>
+          <span class="post-card-rt">~{{ post.readingTime | default: 7 }} min</span>
         </div>
         <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         {% if post.description %}<p>{{ post.description }}</p>{% endif %}
@@ -147,37 +181,95 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
 </div>
 
 <div class="section-head reveal">
-  <h2>Narzędzia i Fundamenty</h2>
+  <h2>Narzędzia i fundamenty</h2>
   <a href="{{ '/archiwum/' | relative_url }}">Pełne archiwum ({{ site.posts | size }})</a>
 </div>
-<div class="foundations-strip reveal">
-  <a class="found-card spotlight" href="{{ '/narzedzia/' | relative_url }}">
-    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8M8 12h1.5M12 12h1.5M16 12h0M8 16h1.5M12 16h1.5M16 16h0"/></svg></span>
-    <span class="num">KALKULATORY</span>
-    <h3>Narzędzia ryzyka</h3>
-    <p>Procent składany, Kelly, Deflated Sharpe, wielkość pozycji i odrabianie obsunięcia w przeglądarce.</p>
-    <span class="go">Otwórz kalkulatory</span>
+<div class="bento reveal">
+  <a class="bento-card b-wide spotlight" href="{{ '/narzedzia/' | relative_url }}">
+    <div class="bento-copy">
+      <h3>Narzędzia ryzyka</h3>
+      <p>Konta fundowane, procent składany, Kelly, Deflated Sharpe, wielkość pozycji i odrabianie obsunięcia. Wszystko liczy się w przeglądarce.</p>
+      <span class="go">Otwórz kalkulatory</span>
+    </div>
+    <svg class="bento-viz" viewBox="0 0 340 150" aria-hidden="true" focusable="false">
+      <path class="bv-grid" d="M0 34H340M0 80H340M0 126H340"/>
+      <path class="bv-dd" d="M118 34C138 50 156 88 176 100C206 112 236 70 268 34Z"/>
+      <path class="bv-dash" d="M118 34H330"/>
+      <path class="bv-dash bv-dn-s" d="M176 38V96"/>
+      <path class="bv-line draw" pathLength="1" d="M10 120C40 106 76 70 118 34C138 50 156 88 176 100C206 112 236 70 268 34L330 16"/>
+      <circle class="bv-dot pop" style="--k:0" cx="118" cy="34" r="3.5"/>
+      <circle class="bv-node bv-dn-s pop" style="--k:1" cx="176" cy="101" r="4"/>
+      <circle class="bv-dot pop" style="--k:2" cx="268" cy="34" r="3.5"/>
+      <text class="bv-txt-ink" x="184" y="70">-20%</text>
+      <text class="bv-txt" x="240" y="90">+25%</text>
+    </svg>
   </a>
-  <a class="found-card spotlight" href="{{ '/slownik/' | relative_url }}">
-    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 8h6M9 11.5h4"/></svg></span>
-    <span class="num">REFERENCJA</span>
-    <h3>Słownik quant</h3>
-    <p>Zwięzłe definicje pojęć bez żargonu: alfa, beta, kointegracja, look-ahead, VaR, TCA i reżimy.</p>
-    <span class="go">Przeglądaj hasła A-Z</span>
+
+  <a class="bento-card b-narrow spotlight" href="{{ '/slownik/' | relative_url }}">
+    <svg class="bento-viz" viewBox="0 0 220 120" aria-hidden="true" focusable="false">
+      <path class="bv-thin draw" pathLength="1" d="M16 60C42 60 44 24 70 24M16 60H70M16 60C42 60 44 96 70 96"/>
+      <path class="bv-thin draw" pathLength="1" d="M70 24C94 24 96 13 118 13M70 24C94 24 96 35 118 35M70 60C94 60 96 49 118 49M70 60C94 60 96 71 118 71M70 96C94 96 96 85 118 85M70 96C94 96 96 107 118 107"/>
+      <circle class="bv-dot pop" style="--k:0" cx="16" cy="60" r="4.5"/>
+      <circle class="bv-node pop" style="--k:1" cx="70" cy="24" r="3.5"/>
+      <circle class="bv-node pop" style="--k:2" cx="70" cy="60" r="3.5"/>
+      <circle class="bv-node pop" style="--k:3" cx="70" cy="96" r="3.5"/>
+      <text class="bv-txt-ink" x="124" y="16">alfa</text>
+      <text class="bv-txt-ink" x="124" y="38">beta</text>
+      <text class="bv-txt-ink" x="124" y="52">kointegracja</text>
+      <text class="bv-txt-ink" x="124" y="74">look-ahead</text>
+      <text class="bv-txt-ink" x="124" y="88">VaR</text>
+      <text class="bv-txt-ink" x="124" y="110">TCA</text>
+    </svg>
+    <div class="bento-copy">
+      <h3>Słownik quant</h3>
+      <p>Zwięzłe definicje bez żargonu, od alfy po reżimy rynkowe.</p>
+      <span class="go">Przeglądaj hasła A-Z</span>
+    </div>
   </a>
-  <a class="found-card spotlight" href="{{ '/edukacja/' | relative_url }}">
-    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8.2 6h7.6M7.1 7.9l3.8 8.2M16.9 7.9l-3.8 8.2"/></svg></span>
-    <span class="num">KOMPENDIUM</span>
-    <h3>Edukacja · {{ edu | size }} tekstów</h3>
-    <p>Trzynaście ścieżek od mechaniki księgi zleceń i statystyki po mikrostrukturę i kod.</p>
-    <span class="go">Wejdź do mapy wiedzy</span>
+
+  <a class="bento-card b-narrow spotlight" href="{{ '/edukacja/' | relative_url }}">
+    <svg class="bento-viz" viewBox="0 0 220 120" aria-hidden="true" focusable="false">
+      <path class="bv-thin" d="M18 62L46 28M18 62L52 92M46 28L84 52M52 92L84 52M46 28L96 14M84 52L126 70M52 92L100 100M100 100L126 70M84 52L140 34M96 14L140 34M126 70L176 58M100 100L160 98M160 98L176 58M140 34L176 58M140 34L190 18M176 58L204 84M176 58L212 44M190 18L212 44M204 84L212 44"/>
+      <path class="bv-line draw" pathLength="1" d="M18 62L46 28L84 52L140 34L176 58L212 44"/>
+      <circle class="bv-dot pop" style="--k:0" cx="18" cy="62" r="4"/>
+      <circle class="bv-node pop" style="--k:1" cx="46" cy="28" r="3"/>
+      <circle class="bv-node pop" style="--k:2" cx="52" cy="92" r="3"/>
+      <circle class="bv-node pop" style="--k:3" cx="84" cy="52" r="3"/>
+      <circle class="bv-node pop" style="--k:4" cx="96" cy="14" r="3"/>
+      <circle class="bv-node pop" style="--k:5" cx="100" cy="100" r="3"/>
+      <circle class="bv-node pop" style="--k:6" cx="126" cy="70" r="3"/>
+      <circle class="bv-node pop" style="--k:7" cx="140" cy="34" r="3"/>
+      <circle class="bv-node pop" style="--k:8" cx="160" cy="98" r="3"/>
+      <circle class="bv-node pop" style="--k:9" cx="176" cy="58" r="3"/>
+      <circle class="bv-node pop" style="--k:10" cx="190" cy="18" r="3"/>
+      <circle class="bv-node pop" style="--k:11" cx="204" cy="84" r="3"/>
+      <circle class="bv-dot pop" style="--k:12" cx="212" cy="44" r="4"/>
+    </svg>
+    <div class="bento-copy">
+      <h3>Edukacja: {{ edu | size }} tekstów</h3>
+      <p>Trzynaście ścieżek od księgi zleceń i statystyki po mikrostrukturę i kod.</p>
+      <span class="go">Wejdź do mapy wiedzy</span>
+    </div>
   </a>
-  <a class="found-card spotlight" href="{{ '/status/' | relative_url }}">
-    <span class="found-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="M9 12.2l2.1 2.1L15.2 10"/></svg></span>
-    <span class="num">DOWODY</span>
-    <h3>Public Truth Map</h3>
-    <p>Pełna lista flag stanu, potwierdzonych mechanizmów oraz zablokowanych bramek przed LIVE.</p>
-    <span class="go">Sprawdź status projektu</span>
+
+  <a class="bento-card b-wide spotlight" href="{{ '/status/' | relative_url }}">
+    <div class="bento-copy">
+      <h3>Public Truth Map</h3>
+      <p>Flagi stanu, potwierdzone mechanizmy i zablokowane bramki przed LIVE. Jedno źródło liczb dla całego serwisu.</p>
+      <span class="go">Sprawdź stan projektu</span>
+    </div>
+    <svg class="bento-viz" viewBox="0 0 340 150" aria-hidden="true" focusable="false">
+      <path class="bv-thin draw" pathLength="1" d="M52 22L86 36V70C86 98 70 116 52 126C34 116 18 98 18 70V36Z"/>
+      <path class="bv-line draw" pathLength="1" d="M38 72L48 82L67 61"/>
+      <rect class="bv-row pop" style="--k:0" x="104" y="20" width="230" height="22" rx="5"/>
+      <rect class="bv-row pop" style="--k:1" x="104" y="48" width="230" height="22" rx="5"/>
+      <rect class="bv-row pop" style="--k:2" x="104" y="76" width="230" height="22" rx="5"/>
+      <rect class="bv-row pop" style="--k:3" x="104" y="104" width="230" height="22" rx="5"/>
+      <text class="bv-txt-ink" x="114" y="34.5">CAUSALITY_AUDIT</text><text class="bv-up bv-txt-v" x="324" y="34.5" text-anchor="end">100%</text>
+      <text class="bv-txt-ink" x="114" y="62.5">BAR_VS_TICK</text><text class="bv-up bv-txt-v" x="324" y="62.5" text-anchor="end">90.18%</text>
+      <text class="bv-txt-ink" x="114" y="90.5">CANDIDATE_H1_OOS</text><text class="bv-dn bv-txt-v" x="324" y="90.5" text-anchor="end">REJECTED</text>
+      <text class="bv-txt-ink" x="114" y="118.5">LIVE_TRADING</text><text class="bv-dn bv-txt-v" x="324" y="118.5" text-anchor="end">false</text>
+    </svg>
   </a>
 </div>
 
@@ -204,6 +296,8 @@ description: "Dwa światy pod jednym dachem: rygorystyczne laboratorium quant (k
       <li>kodu produkcyjnego ani reguł egzekucji.</li>
     </ul>
   </section>
+</div>
+
 </div>
 
 <script>
