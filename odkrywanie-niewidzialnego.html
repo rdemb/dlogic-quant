@@ -47,15 +47,19 @@ permalink: /odkrywanie-niewidzialnego/
 </div>
 
 <div class="section-head"><h2>Artykuły w serii</h2><a href="{{ '/luzne-tematy/' | relative_url }}">Wszystkie luźne tematy</a></div>
-<ul class="posts">
+<ul class="post-cards">
 {% assign count = 0 %}
 {% for post in loose %}
   {% if post.tags contains 'odkrywanie-niewidzialnego' %}
-    <li><span class="d">{{ post.date | date: "%Y-%m-%d" }}</span><a href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.description %}<span class="ds">{{ post.description }}</span>{% endif %}</li>
+    <li class="post-card">
+      <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+      <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+    </li>
     {% assign count = count | plus: 1 %}
   {% endif %}
 {% endfor %}
-{% if count == 0 %}<li><span class="ds">Pierwsze artykuły są przygotowywane.</span></li>{% endif %}
+{% if count == 0 %}<li class="post-card"><p>Pierwsze artykuły są przygotowywane.</p></li>{% endif %}
 </ul>
 
 <section class="ip-boundary">

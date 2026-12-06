@@ -1,0 +1,125 @@
+---
+layout: default
+title: "Archiwum publikacji"
+description: "Pełny katalog wszystkich publikacji D-LOGIC Quant Research Lab: Chronicle, Research Notes, baza wiedzy quant, eseje oraz archiwalne analizy."
+permalink: /archiwum/
+---
+{% assign chron = site.posts | where: "category", "algo" %}
+{% assign res = site.posts | where: "category", "research" %}
+{% assign edu = site.posts | where: "category", "edukacja" %}
+{% assign loose = site.posts | where: "category", "luzne" %}
+{% assign roz = site.posts | where: "category", "rozkminy" %}
+{% assign ana = site.posts | where: "category", "analizy" %}
+
+<p class="lab-kicker">Complete Index · {{ site.posts | size }} publikacji</p>
+<h1>Archiwum całego laboratorium</h1>
+<p class="dek">Wszystkie wpisy w jednym miejscu, bez osieroconych tekstów: bieżące raporty OOS, kronika budowy systemu, notatki badawcze, kompendium edukacyjne, eseje pozarynkowe i historyczne analizy z czerwca 2026.</p>
+
+<div class="archive-controls">
+  <div class="archive-filters" role="group" aria-label="Filtruj według kategorii">
+    <button type="button" class="filter-pill active" data-cat="all">Wszystkie <span class="pill-count">{{ site.posts | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="algo">Chronicle <span class="pill-count">{{ chron | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="research">Research <span class="pill-count">{{ res | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="edukacja">Edukacja <span class="pill-count">{{ edu | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="luzne">Luźne <span class="pill-count">{{ loose | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="rozkminy">Rozkminy <span class="pill-count">{{ roz | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="analizy">Analizy <span class="pill-count">{{ ana | size }}</span></button>
+  </div>
+  <div class="archive-toolbar">
+    <input id="arch-q" class="q-input" type="search" placeholder="Filtruj po tytule, serii, tagu lub opisie" autocomplete="off" spellcheck="false" aria-label="Filtruj archiwum">
+    <select id="arch-sort" class="arch-select" aria-label="Sortowanie publikacji">
+      <option value="newest">Najnowsze</option>
+      <option value="oldest">Najstarsze</option>
+      <option value="shortest">Najkrótsze</option>
+      <option value="longest">Najdłuższe</option>
+    </select>
+  </div>
+  <p id="arch-count" class="q-count">Wyświetlono {{ site.posts | size }} z {{ site.posts | size }} publikacji</p>
+</div>
+
+<ul class="archive-list" id="arch-list">
+{% for p in site.posts %}
+  {% assign pcat = p.category | default: "analizy" %}
+  {% assign prt = p.readingTime | default: 5 %}
+  {% assign cat_label = pcat | upcase %}
+  {% case pcat %}
+    {% when "algo" %}{% assign cat_label = "CHRONICLE" %}
+    {% when "research" %}{% assign cat_label = "RESEARCH" %}
+    {% when "edukacja" %}{% assign cat_label = "EDUKACJA" %}
+    {% when "luzne" %}{% assign cat_label = "LUŹNE" %}
+    {% when "rozkminy" %}{% assign cat_label = "ROZKMINY" %}
+    {% when "analizy" %}{% assign cat_label = "ANALIZY (HIST.)" %}
+  {% endcase %}
+  <li class="archive-row" data-cat="{{ pcat }}" data-date="{{ p.date | date: '%Y-%m-%d-%H-%M' }}" data-rt="{{ prt }}" data-hay="{{ p.title | downcase | escape }} {{ p.eyebrow | downcase | escape }} {{ p.description | downcase | escape }} {{ p.tags | join: ' ' | downcase | escape }}">
+    <span class="archive-date">{{ p.date | date: "%Y-%m-%d" }}</span>
+    <span class="archive-cat badge {% if pcat == 'algo' or pcat == 'research' %}badge-acc{% elsif pcat == 'edukacja' %}badge-ok{% elsif pcat == 'analizy' %}badge-warn{% else %}badge-mut{% endif %}">{{ cat_label }}</span>
+    <div class="archive-main">
+      <a class="archive-title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      {% if p.description %}<span class="archive-desc">{{ p.description }}</span>{% endif %}
+    </div>
+    <span class="archive-rt">~{{ prt }} min</span>
+  </li>
+{% endfor %}
+</ul>
+
+<script>
+(function(){
+  var list=document.getElementById('arch-list');
+  if(!list) return;
+  var rows=Array.prototype.slice.call(list.querySelectorAll('.archive-row'));
+  var pills=document.querySelectorAll('.filter-pill');
+  var q=document.getElementById('arch-q');
+  var sort=document.getElementById('arch-sort');
+  var cnt=document.getElementById('arch-count');
+  var activeCat='all';
+
+  function apply(){
+    var term=(q.value||'').trim().toLowerCase();
+    var terms=term?term.split(/\s+/):[];
+    var mode=sort.value;
+    var visible=[];
+    rows.forEach(function(r){
+      var matchCat=(activeCat==='all'||r.getAttribute('data-cat')===activeCat);
+      var hay=r.getAttribute('data-hay')||'';
+      var matchText=terms.every(function(t){return hay.indexOf(t)>=0;});
+      var show=matchCat&&matchText;
+      r.hidden=!show;
+      if(show) visible.push(r);
+    });
+    visible.sort(function(a,b){
+      if(mode==='oldest') return a.getAttribute('data-date').localeCompare(b.getAttribute('data-date'));
+      if(mode==='shortest') return (+a.getAttribute('data-rt'))-(+b.getAttribute('data-rt'));
+      if(mode==='longest') return (+b.getAttribute('data-rt'))-(+a.getAttribute('data-rt'));
+      return b.getAttribute('data-date').localeCompare(a.getAttribute('data-date'));
+    });
+    visible.forEach(function(r){list.appendChild(r);});
+    cnt.textContent='Wyświetlono '+visible.length+' z '+rows.length+' publikacji';
+  }
+
+  for(var i=0;i<pills.length;i++){
+    pills[i].addEventListener('click',function(){
+      for(var j=0;j<pills.length;j++) pills[j].classList.remove('active');
+      this.classList.add('active');
+      activeCat=this.getAttribute('data-cat');
+      apply();
+    });
+  }
+  q.addEventListener('input',apply);
+  sort.addEventListener('change',apply);
+
+  var params=new URLSearchParams(location.search);
+  var pc=params.get('cat');
+  if(pc){
+    for(var k=0;k<pills.length;k++){
+      if(pills[k].getAttribute('data-cat')===pc){
+        for(var m=0;m<pills.length;m++) pills[m].classList.remove('active');
+        pills[k].classList.add('active');
+        activeCat=pc;
+      }
+    }
+  }
+  var pq=params.get('q');
+  if(pq) q.value=pq;
+  apply();
+})();
+</script>

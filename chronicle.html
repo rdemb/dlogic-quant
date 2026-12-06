@@ -6,9 +6,9 @@ permalink: /chronicle/
 ---
 {% assign chron = site.posts | where: "category", "algo" %}
 
-<p class="lab-kicker">D-LOGIC Chronicle</p>
+<p class="lab-kicker">D-LOGIC Chronicle · {{ chron | size }} wpisów</p>
 <h1>Budowa systemu bez przepisywania historii po fakcie</h1>
-<p class="dek">Kronika dokumentuje to, co rzeczywiście powstało, jakie hipotezy zostały odrzucone na zamrożonym OOS, gdzie audyt zatrzymał projekt oraz czego nadal nie wolno nazywać przewagą.</p>
+<p class="dek">Kronika dokumentuje pełną ścieżkę od pierwszych bezpieczników i audytów infrastrukturalnych po falsyfikację kandydata H1 na zamrożonym OOS. Każdy wpis pozostaje w chronologicznym zapisie bez retuszowania porażek.</p>
 
 <div class="lab-note"><strong>Zasada serii:</strong> architektura nie jest alfą, test offline nie jest runtime'em, OOS nie jest forwardem, a piękny backtest nie jest dowodem, dopóki nie przetrwa kosztów, leakage, multiple testing i niezależnej walidacji.</div>
 
@@ -19,19 +19,76 @@ permalink: /chronicle/
   <span>IP BOUNDARY</span>
 </div>
 
+<div class="section-head">
+  <h2>Era II · Grudzień 2026: Reaktywacja i zamrożony OOS</h2>
+  <a href="{{ '/status/' | relative_url }}">Public Truth Map</a>
+</div>
 <ul class="post-cards">
 {% for post in chron %}
+  {% if post.eyebrow == "D-LOGIC Chronicle #10" %}
   <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-lock">REJECTED (H1)</span><span class="post-card-tag">{{ post.eyebrow }}</span><span>~{{ post.readingTime | default: 7 }} min</span></div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.description %}<p>{{ post.description }}</p>{% endif %}
   </li>
+  {% endif %}
+{% endfor %}
+</ul>
+
+<div class="section-head">
+  <h2>Monografie systemowe (Architektura i Strategia)</h2>
+  <span></span>
+</div>
+<div class="lab-grid">
+{% for post in chron %}
+  {% if post.eyebrow == "D-LOGIC Architecture #01" or post.eyebrow == "D-LOGIC Strategy #01" %}
+  <a class="lab-card" href="{{ post.url | relative_url }}">
+    <span class="num">{{ post.eyebrow | upcase }} · {{ post.date | date: "%Y-%m-%d" }}</span>
+    <h2>{{ post.title }}</h2>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+    <span class="go">Czytaj monografię (~{{ post.readingTime | default: 15 }} min)</span>
+  </a>
+  {% endif %}
+{% endfor %}
+</div>
+
+<div class="section-head">
+  <h2>Era I · Sierpień 2026: Governance, Audyty i Substrat</h2>
+  <span>Chronicle #09 do #01</span>
+</div>
+<div class="chronicle-timeline">
+{% for post in chron %}
+  {% if post.eyebrow contains "Chronicle #0" %}
+  <article class="timeline-item">
+    <div class="post-card">
+      <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="post-card-tag">{{ post.eyebrow }}</span>{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+      <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+    </div>
+  </article>
+  {% endif %}
+{% endfor %}
+</div>
+
+<div class="section-head">
+  <h2>Era 0 · Lipiec 2026: Archiwum początkowe</h2>
+  <span class="badge badge-mut">HISTORICAL</span>
+</div>
+<ul class="post-cards">
+{% for post in chron %}
+  {% if post.eyebrow == "Moje Algo · dziennik" %}
+  <li class="post-card">
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-mut">ERA 0 / HISTORICAL</span><span class="post-card-tag">{{ post.eyebrow }}</span><span>~{{ post.readingTime | default: 5 }} min</span></div>
+    <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    {% if post.description %}<p>{{ post.description }}</p>{% endif %}
+  </li>
+  {% endif %}
 {% endfor %}
 </ul>
 
 <section class="ip-boundary">
   <h2>Granica ujawnienia</h2>
-  <p>Publikuję problemy, metodologię, kryteria dowodowe, wyniki i ograniczenia. Nie publikuję pełnych feature sets, targetów, parametrów, wag, progów, danych rachunku, prywatnej topologii infrastruktury ani reguł egzekucji pozwalających bezpośrednio odtworzyć system.</p>
+  <p>Publikuję problemy, metodologię, kryteria dowodowe, zanonimizowane wyniki i ograniczenia. Nie publikuję pełnych feature sets, targetów, parametrów, wag, progów, danych rachunku, prywatnej topologii infrastruktury ani reguł egzekucji pozwalających bezpośrednio odtworzyć system.</p>
 </section>
 
 <p class="start">Starszy adres <a href="{{ '/moje-algo/' | relative_url }}">Moje Algo</a> pozostaje dostępny dla kompatybilności i prowadzi do tego samego publicznego dziennika.</p>

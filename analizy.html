@@ -1,18 +1,25 @@
 ---
 layout: default
 title: "Archiwum analiz rynkowych"
-description: "Datowane analizy rynku, reżimów makro i zmienności. Każdy wpis jest historyczną migawką, a nie bieżącym sygnałem."
+description: "Zamknięte archiwum historycznych analiz rynku, reżimów makro i zmienności z czerwca 2026 roku."
 permalink: /analizy/
 ---
 {% assign ana = site.posts | where: "category", "analizy" %}
-<p class="lab-kicker">Historical market notes</p>
+<p class="lab-kicker">Historical Market Notes · 06.2026</p>
 <h1>Archiwum analiz rynkowych</h1>
-<p class="dek">Każdy tekst opisuje stan danych i wnioski dostępne w dacie publikacji. Materiały nie są aktualizowane wstecz, nie stanowią bieżącego dashboardu ani sygnału transakcyjnego.</p>
+<p class="dek">Zamknięty zbiór {{ ana | size }} datowanych analiz z czerwca 2026 roku. Każdy wpis stanowi historyczną migawkę danych dostępnych w dniu publikacji.</p>
+
+<div class="archive-snapshot-note">
+  <div>
+    <strong>ZAMKNIĘTE ARCHIWUM HISTORYCZNE</strong>
+    Te materiały nie są aktualizowane wstecz, nie opisują bieżących rynków i nie stanowią sygnału transakcyjnego. Zobacz też aktualny <a href="{{ '/status/' | relative_url }}">Public Truth Map</a> lub <a href="{{ '/archiwum/' | relative_url }}">pełne archiwum laboratorium</a>.
+  </div>
+</div>
 
 <ul class="post-cards">
 {% for post in ana %}
   <li class="post-card">
-    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
+    <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-warn">HISTORICAL SNAPSHOT</span>{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.description %}<p>{{ post.description }}</p>{% endif %}
   </li>
