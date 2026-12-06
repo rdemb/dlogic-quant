@@ -52,62 +52,62 @@ Kontrakty terminowe na indeks technologiczny Nasdaq rzadko poruszają się w pr�
 Sam obraz z tych sześciu warstw daje wyłącznie mapę pogody. Pod spodem działa jednak zupełnie oddzielny układ: w 100% przyczynowy silnik twardych bezpieczników ryzyka, którego zadaniem nie jest szukanie okazji, tylko zatrzymanie gracza przed głupim błędem.
 
 <figure>
-<svg viewBox="0 0 1040 360" role="img" aria-labelledby="nasdaq-arch-title nasdaq-arch-desc" xmlns="http://www.w3.org/2000/svg">
+<svg viewBox="0 0 1140 360" role="img" aria-labelledby="nasdaq-arch-title nasdaq-arch-desc" xmlns="http://www.w3.org/2000/svg">
   <title id="nasdaq-arch-title">Schemat przepływu decyzji w asystencie tylko do odczytu dla Nasdaq</title>
   <desc id="nasdaq-arch-desc">Od danych przyczynowych (100% bez podglądania przyszłości), przez sześć warstw kontekstu rynkowego i osobny silnik twardych bezpieczników ryzyka, aż po werdykt: dozwolona obserwacja albo blokada kliknięcia, zawsze bez wysyłania zleceń.</desc>
-  <rect x="8" y="8" width="1024" height="344" rx="16" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+  <rect x="8" y="8" width="1124" height="344" rx="16" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
 
   <g font-family="Inter,-apple-system,Segoe UI,sans-serif">
-    <rect x="28" y="42" width="175" height="276" rx="12" fill="var(--recessed)" stroke="var(--acc)" stroke-width="1.5"/>
+    <rect x="28" y="42" width="192" height="276" rx="12" fill="var(--recessed)" stroke="var(--acc)" stroke-width="1.5"/>
     <text x="44" y="72" font-size="11" font-weight="700" fill="var(--acc)" letter-spacing="0.8">1. DANE WEJŚCIOWE</text>
     <text x="44" y="102" font-size="14" font-weight="700" fill="var(--ink)">100% przyczynowe</text>
-    <text x="44" y="124" font-size="12" fill="var(--mut)">Zero informacji z przyszłości</text>
-    <text x="44" y="142" font-size="12" fill="var(--mut)">(look-ahead = 0%)</text>
-    <line x1="44" y1="164" x2="187" y2="164" stroke="var(--line)" stroke-width="1"/>
+    <text x="44" y="124" font-size="11.5" fill="var(--mut)">Brak podglądu przyszłości</text>
+    <text x="44" y="142" font-size="11.5" fill="var(--mut)">(look-ahead = 0%)</text>
+    <line x1="44" y1="164" x2="204" y2="164" stroke="var(--line)" stroke-width="1"/>
     <text x="44" y="190" font-size="12" fill="var(--ink2)">Zgodność świec z tickiem</text>
     <text x="44" y="212" font-size="15" font-weight="700" fill="var(--up)">90.18%</text>
     <text x="44" y="232" font-size="11" fill="var(--mut)">(9.82% jawnego ryzyka)</text>
     <text x="44" y="286" font-size="11" font-weight="700" fill="var(--mut)">TRYB: READ-ONLY</text>
 
-    <path d="M206 180 H236 M228 173 L236 180 L228 187" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M224 180 H252 M244 173 L252 180 L244 187" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="240" y="42" width="278" height="276" rx="12" fill="var(--recessed)" stroke="var(--line-strong)" stroke-width="1.2"/>
-    <text x="256" y="72" font-size="11" font-weight="700" fill="var(--acc)" letter-spacing="0.8">2. SZEŚĆ WARSTW KONTEKSTU</text>
-    <text x="256" y="104" font-size="12.5" font-weight="600" fill="var(--ink)">1. Makro i kalendarz USA (CPI, FOMC)</text>
-    <text x="256" y="136" font-size="12.5" font-weight="600" fill="var(--ink)">2. Stopy procentowe, dolar i zmienność</text>
-    <text x="256" y="168" font-size="12.5" font-weight="600" fill="var(--ink)">3. Silnik indeksu (giganci tech i chipy)</text>
-    <text x="256" y="200" font-size="12.5" font-weight="600" fill="var(--ink)">4. Kontekst międzyrynkowy (S&amp;P, ropa)</text>
-    <text x="256" y="232" font-size="12.5" font-weight="600" fill="var(--ink)">5. Geopolityka i nastrój (risk-on/off)</text>
-    <text x="256" y="264" font-size="12.5" font-weight="600" fill="var(--ink)">6. Przepływ zleceń, VWAP i opcje</text>
-    <text x="256" y="298" font-size="11" fill="var(--mut)">Wyłącznie mapa sytuacji, zero rozkazów kliknięcia</text>
+    <rect x="256" y="42" width="302" height="276" rx="12" fill="var(--recessed)" stroke="var(--line-strong)" stroke-width="1.2"/>
+    <text x="272" y="72" font-size="11" font-weight="700" fill="var(--acc)" letter-spacing="0.8">2. SZEŚĆ WARSTW KONTEKSTU</text>
+    <text x="272" y="104" font-size="12.5" font-weight="600" fill="var(--ink)">1. Makro i kalendarz USA (CPI, FOMC)</text>
+    <text x="272" y="136" font-size="12.5" font-weight="600" fill="var(--ink)">2. Stopy procentowe, dolar i zmienność</text>
+    <text x="272" y="168" font-size="12.5" font-weight="600" fill="var(--ink)">3. Silnik indeksu (giganci tech i chipy)</text>
+    <text x="272" y="200" font-size="12.5" font-weight="600" fill="var(--ink)">4. Kontekst międzyrynkowy (S&amp;P, ropa)</text>
+    <text x="272" y="232" font-size="12.5" font-weight="600" fill="var(--ink)">5. Geopolityka i nastrój (risk-on/off)</text>
+    <text x="272" y="264" font-size="12.5" font-weight="600" fill="var(--ink)">6. Przepływ zleceń, VWAP i opcje</text>
+    <text x="272" y="298" font-size="11" fill="var(--mut)">Mapa sytuacji, zero rozkazów kliknięcia</text>
 
-    <path d="M522 180 H552 M544 173 L552 180 L544 187" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M562 180 H590 M582 173 L590 180 L582 187" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="556" y="42" width="232" height="276" rx="12" fill="var(--recessed)" stroke="var(--warn)" stroke-width="1.5"/>
-    <text x="572" y="72" font-size="11" font-weight="700" fill="var(--warn)" letter-spacing="0.8">3. TWARDE BEZPIECZNIKI</text>
-    <text x="572" y="102" font-size="14" font-weight="700" fill="var(--ink)">Niezależny strażnik ryzyka</text>
-    <text x="572" y="136" font-size="12.5" fill="var(--ink2)">Okno czasowe sesji</text>
-    <text x="572" y="164" font-size="12.5" fill="var(--ink2)">Wyciszenie przed danymi makro</text>
-    <text x="572" y="192" font-size="12.5" fill="var(--ink2)">Skokowa zmienność i rozjazd spreadu</text>
-    <text x="572" y="220" font-size="12.5" fill="var(--ink2)">Dzienny limit strat i liczba prób</text>
-    <line x1="572" y1="244" x2="772" y2="244" stroke="var(--line)" stroke-width="1"/>
-    <text x="572" y="270" font-size="12" font-weight="600" fill="var(--warn)">Zasada: jeden naruszony warunek</text>
-    <text x="572" y="288" font-size="12" font-weight="600" fill="var(--warn)">wystarcza, by podnieść blokadę.</text>
+    <rect x="594" y="42" width="268" height="276" rx="12" fill="var(--recessed)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="610" y="72" font-size="11" font-weight="700" fill="var(--warn)" letter-spacing="0.8">3. TWARDE BEZPIECZNIKI</text>
+    <text x="610" y="102" font-size="14" font-weight="700" fill="var(--ink)">Niezależny strażnik ryzyka</text>
+    <text x="610" y="136" font-size="12.5" fill="var(--ink2)">Okno czasowe sesji</text>
+    <text x="610" y="164" font-size="12.5" fill="var(--ink2)">Wyciszenie przed danymi makro</text>
+    <text x="610" y="192" font-size="12.5" fill="var(--ink2)">Nagły skok zmienności i spreadu</text>
+    <text x="610" y="220" font-size="12.5" fill="var(--ink2)">Dzienny limit strat i liczba prób</text>
+    <line x1="610" y1="244" x2="846" y2="244" stroke="var(--line)" stroke-width="1"/>
+    <text x="610" y="270" font-size="12" font-weight="600" fill="var(--warn)">Zasada: jeden naruszony warunek</text>
+    <text x="610" y="288" font-size="12" font-weight="600" fill="var(--warn)">wystarcza, by podnieść blokadę.</text>
 
-    <path d="M792 124 H822 M814 117 L822 124 L814 131" fill="none" stroke="var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M792 246 H822 M814 239 L822 246 L814 253" fill="none" stroke="var(--dn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M866 124 H894 M886 117 L894 124 L886 131" fill="none" stroke="var(--up)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M866 246 H894 M886 239 L894 246 L886 253" fill="none" stroke="var(--dn)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
-    <rect x="826" y="42" width="186" height="128" rx="12" fill="var(--surface)" stroke="var(--up)" stroke-width="1.6"/>
-    <text x="840" y="68" font-size="10.5" font-weight="700" fill="var(--up)" letter-spacing="0.7">WSZYSTKIE BRAMKI CZYSTE</text>
-    <text x="840" y="96" font-size="14" font-weight="700" fill="var(--ink)">Dozwolona obserwacja</text>
-    <text x="840" y="120" font-size="11.5" fill="var(--mut)">Decyzję podejmuje człowiek.</text>
-    <text x="840" y="138" font-size="11.5" fill="var(--mut)">Asystent nic nie wysyła.</text>
+    <rect x="898" y="42" width="214" height="128" rx="12" fill="var(--surface)" stroke="var(--up)" stroke-width="1.6"/>
+    <text x="914" y="68" font-size="10.5" font-weight="700" fill="var(--up)" letter-spacing="0.7">WSZYSTKIE BRAMKI CZYSTE</text>
+    <text x="914" y="96" font-size="14" font-weight="700" fill="var(--ink)">Dozwolona obserwacja</text>
+    <text x="914" y="120" font-size="11.5" fill="var(--mut)">Decyzję podejmuje człowiek.</text>
+    <text x="914" y="138" font-size="11.5" fill="var(--mut)">Asystent nic nie wysyła.</text>
 
-    <rect x="826" y="190" width="186" height="128" rx="12" fill="var(--surface)" stroke="var(--dn)" stroke-width="1.8"/>
-    <text x="840" y="216" font-size="10.5" font-weight="700" fill="var(--dn)" letter-spacing="0.7">NARUSZONY BEZPIECZNIK</text>
-    <text x="840" y="244" font-size="14" font-weight="700" fill="var(--dn)">Blokada kliknięcia</text>
-    <text x="840" y="268" font-size="11.5" fill="var(--mut)">Czerwone światło chroni bufor</text>
-    <text x="840" y="286" font-size="11.5" fill="var(--mut)">przed stratą w złych warunkach.</text>
+    <rect x="898" y="190" width="214" height="128" rx="12" fill="var(--surface)" stroke="var(--dn)" stroke-width="1.8"/>
+    <text x="914" y="216" font-size="10.5" font-weight="700" fill="var(--dn)" letter-spacing="0.7">NARUSZONY BEZPIECZNIK</text>
+    <text x="914" y="244" font-size="14" font-weight="700" fill="var(--dn)">Blokada kliknięcia</text>
+    <text x="914" y="268" font-size="11.5" fill="var(--mut)">Czerwone światło chroni bufor</text>
+    <text x="914" y="286" font-size="11.5" fill="var(--mut)">przed stratą w złych warunkach.</text>
   </g>
 </svg>
 <figcaption>Architektura przepływu decyzji: sześć warstw kontekstu opisuje rynek, a osobny silnik twardych bezpieczników zatrzymuje grę przed naruszeniem limitów czasu, kosztów lub strat.</figcaption>

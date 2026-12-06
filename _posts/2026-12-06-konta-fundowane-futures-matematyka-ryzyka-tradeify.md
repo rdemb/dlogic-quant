@@ -12,9 +12,9 @@ tags: [prop-trading, futures, ryzyko, drawdown, tradeify, tca]
 <div class="tldr-box">
   <strong class="tldr-title">W 30 sekund</strong>
   <ul>
-    <li>„Konto na 100 000 USD” nie daje stu tysięcy dolarów przestrzeni na błąd: w planie Tradeify Select (stan na 6 grudnia 2026) prawdziwy bufor maksymalnej straty (`EOD Trailing Drawdown`) wynosi <strong>3 000 USD</strong> przy celu <strong>6 000 USD</strong>.</li>
-    <li>Próg straty przeliczany na koniec dnia (`EOD Trailing Drawdown`) jest dużo łagodniejszy niż próg goniący za niezrealizowanym zyskiem w trakcie sesji (`Intraday Trailing Drawdown`).</li>
-    <li>Reguła konsystencji `40%`, ukryte koszty prowizji oraz poślizgu (`slippage`), a także koszt kolejnych resetów potrafią odwrócić opłacalność nawet niezłej strategii. Policz wszystko przed startem w naszym <a href="{{ '/narzedzia/#c-prop' | relative_url }}">kalkulatorze kont fundowanych (`#c-prop`)</a>.</li>
+    <li>„Konto na 100 000 USD” nie daje stu tysięcy dolarów przestrzeni na błąd: w planie Tradeify Select (stan na 6 grudnia 2026) prawdziwy bufor maksymalnej straty (<code>EOD Trailing Drawdown</code>) wynosi <strong>3 000 USD</strong> przy celu <strong>6 000 USD</strong>.</li>
+    <li>Próg straty przeliczany na koniec dnia (<code>EOD Trailing Drawdown</code>) jest dużo łagodniejszy niż próg goniący za niezrealizowanym zyskiem w trakcie sesji (<code>Intraday Trailing Drawdown</code>).</li>
+    <li>Reguła konsystencji 40%, ukryte koszty prowizji oraz poślizgu (<code>slippage</code>), a także koszt kolejnych resetów potrafią odwrócić opłacalność nawet niezłej strategii. Policz wszystko przed startem w naszym <a href="{{ '/narzedzia/#c-prop' | relative_url }}">kalkulatorze kont fundowanych (<code>#c-prop</code>)</a>.</li>
   </ul>
 </div>
 
@@ -79,8 +79,9 @@ Wiele osób przegrywa pierwszą ewaluację jeszcze zanim zrozumie, w którym mom
     <path d="M572 250 L672 246 L782 152 L982 152" fill="none" stroke="var(--dn)" stroke-width="2.2" stroke-dasharray="6 4"/>
     <circle cx="782" cy="96" r="4.5" fill="var(--acc)"/>
     <circle cx="782" cy="152" r="4.5" fill="var(--dn)"/>
-    <text x="794" y="138" font-size="11.5" font-weight="600" fill="var(--dn)">Próg podbity natychmiast!</text>
-    <text x="794" y="155" font-size="11" fill="var(--mut)">Straciłeś 1 000 USD bufora w górę</text>
+    <line x1="782" y1="158" x2="782" y2="206" stroke="var(--dn)" stroke-width="1.2" stroke-dasharray="3 3"/>
+    <text x="772" y="222" font-size="11.5" font-weight="600" fill="var(--dn)">Próg podbity natychmiast!</text>
+    <text x="772" y="238" font-size="11" fill="var(--mut)">Straciłeś 1 000 USD bufora w górę</text>
     <text x="576" y="286" font-size="11.5" fill="var(--ink2)">Zamknięcie +200 USD zostawia Cię zaledwie 2 000 USD zapasu na kolejny dzień.</text>
   </g>
 </svg>
