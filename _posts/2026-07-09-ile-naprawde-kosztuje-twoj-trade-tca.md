@@ -1,62 +1,62 @@
 ---
 title: "Ile naprawdę kosztuje twój trade. Implementation shortfall po ludzku"
-description: "Twój realny koszt to nie spread z reklamy, tylko implementation shortfall: różnica między ceną w chwili decyzji a ceną realnego fillu. Jak rozłożyć koszt na spread, poślizg i timing, jak policzyć TCA względem ceny odniesienia i czemu mediana jest odporniejsza od średniej. Wszystko po ludzku."
+description: "Prawdziwy koszt transakcji wykracza poza reklamowany spread: tworzy go luka realizacji (implementation shortfall), czyli różnica między ceną w chwili decyzji a faktyczną ceną wykonania zlecenia (fill). Jak rozłożyć koszt na spread, prowizję, wpływ na rynek i poślizg, jak przeprowadzić analizę kosztów transakcji (TCA) i dlaczego mediana opisuje typowy koszt lepiej niż średnia."
 date: 2026-07-09 14:30:00 +0200
 eyebrow: "Edukacja · koszty egzekucji"
 category: edukacja
-dek: "Broker pokazuje ci spread i mówi, że to twój koszt. To połowa prawdy. Prawdziwy koszt to implementation shortfall, różnica między ceną, którą widziałeś klikając, a ceną, po której naprawdę wszedłeś. Jak się go liczy i jak zmierzyć własny, krok po kroku."
+dek: "Broker pokazuje w cenniku różnicę między ceną kupna a sprzedaży (spread) jako główny koszt wejścia. W praktyce płacisz całą lukę realizacji (implementation shortfall): różnicę między kursem widocznym w chwili kliknięcia a faktyczną ceną zawarcia transakcji. Jak ją policzyć na własnym rachunku krok po kroku."
 readingTime: 7
 tags: [TCA, "koszty transakcyjne", "implementation shortfall", spread, egzekucja, slippage, Forex, quant]
 ---
 
 > **W skrócie**
 >
-> - **Spread to nie cały koszt, tylko jego kawałek.** Realny koszt to implementation shortfall, czyli różnica między ceną w chwili decyzji a ceną realnego fillu.
-> - **Koszt ma warstwy.** Pół spreadu na każdą nogę, poślizg między kliknięciem a fillem oraz timing. Płacisz wszystkie trzy, a spread pokazuje tylko pierwszą.
-> - **TCA mierzy to porównaniem.** Transaction cost analysis stawia obok siebie cenę realizacji i cenę odniesienia z chwili decyzji, a nie liczbę z cennika brokera.
-> - **Patrz na medianę, nie na średnią.** Rozkład kosztów ma gruby ogon, więc mediana lepiej opisuje typowy fill. Precyzyjny pomiar wymaga danych tickowych bid/ask.
+> - Różnica między ceną kupna a sprzedaży (spread) stanowi tylko pierwszą część wydatku. Cały realny rachunek wyznacza luka realizacji (implementation shortfall), czyli dystans między kursem z chwili podjęcia decyzji a faktyczną ceną zawarcia transakcji (fill).
+> - Pełny koszt składa się z kilku warstw: połowy spreadu na wejściu i wyjściu, prowizji, wpływu własnego zlecenia na rynek (market impact), poślizgu cenowego (slippage) oraz opóźnienia czasowego (timing).
+> - Analiza kosztów transakcji (Transaction Cost Analysis, TCA) porównuje faktyczną cenę wykonania z rynkową ceną odniesienia z momentu kliknięcia, a nie z tabelą opłat brokera.
+> - Do oceny typowego kosztu służy mediana, a nie średnia arytmetyczna, ponieważ pojedyncze drogie zlecenia zawyżają średnią. Dokładny pomiar wymaga historii pojedynczych zmian cen kupna i sprzedaży (danych tickowych bid/ask).
 
-**Teza w jednym zdaniu:** twój realny koszt to nie spread z reklamy, tylko implementation shortfall, różnica między ceną w chwili decyzji a ceną realnego fillu, a żeby go poznać, trzeba zmierzyć go na własnych transakcjach względem ceny odniesienia, zamiast wierzyć w jedną liczbę z platformy.
+**Teza w jednym zdaniu:** faktyczny koszt transakcji tworzy luka realizacji (implementation shortfall), czyli różnica między kursem z chwili decyzji a realną ceną wykonania zlecenia; aby ją poznać, musisz zmierzyć ją na własnych transakcjach względem ceny odniesienia, zamiast polegać na samym cenniku z platformy.
 
 ## Mit: „spread to twój koszt"
 
-Otwierasz platformę, widzisz EURUSD ze spreadem, powiedzmy dziesiątych części pipsa, i myślisz, że to jest cała cena wstępu. To wygodne, bo broker sam to pokazuje, i błędne, bo pomija resztę.
+Otwierasz platformę, widzisz na parze walutowej EURUSD różnicę między ceną kupna a sprzedaży (spread) równą ułamkowi pipsa (najmniejszego standardowego kroku notowania kursu) i zakładasz, że tyle kosztuje wejście na rynek. Działa tu ten sam mechanizm co w reklamie linii lotniczych: bilet za 99 złotych wygląda świetnie na banerze, ale przy kasie dochodzi opłata za bagaż, wybór miejsca oraz płatność kartą i końcowy rachunek okazuje się wyraźnie wyższy.
 
-Spread to tylko jedna warstwa. Do niej dochodzi poślizg (cena rusza się między kliknięciem a fillem), opóźnienie zlecenia i to, że kwotowanie, które widziałeś, oraz cena, po której naprawdę wszedłeś, to dwa różne momenty. Suma tych rzeczy to prawdziwy koszt egzekucji i prawie zawsze jest większa niż sam spread. Pytanie brzmi: o ile większa. Bez pomiaru to zgadywanka.
+Spread z tabeli opłat jest tylko pierwszą warstwą kosztu. Dochodzą do niego prowizja brokera, poślizg cenowy (slippage, gdy kurs ucieka między kliknięciem a zawarciem transakcji), opóźnienie przesyłu zlecenia (timing) oraz wpływ samego zlecenia na arkusz ofert (market impact). Dopiero suma tych składników daje prawdziwy koszt wykonania (egzekucji) i bez zmierzenia go na własnym koncie pozostaje zgadywanką.
 
-## Implementation shortfall, po ludzku
+## Luka realizacji (implementation shortfall) w praktyce
 
-Nazwa brzmi korporacyjnie, idea jest prosta. Implementation shortfall to różnica między ceną, którą „powinieneś" był dostać w chwili podjęcia decyzji, a ceną, po której transakcja naprawdę się wykonała. Nie spread. Nie prowizja. Cała luka między planem a rzeczywistością, wyrażona w pipsach.
+Termin luka realizacji (implementation shortfall) brzmi jak żargon z banku inwestycyjnego, ale opisuje bardzo prostą rzecz. Jest to różnica między ceną, jaką widziałeś na ekranie w sekundzie podejmowania decyzji, a ceną, po której broker faktycznie zawarł Twoją transakcję (czyli ceną wykonania, fill). Liczy się tu cały rozjazd między planem a rzeczywistością na rachunku, wyrażony w pipsach.
 
 ```
-Cena decyzji  = mid rynku w chwili, gdy klikasz (ile teoretycznie powinieneś dostać)
-Cena fillu    = po ile broker naprawdę cię wpuścił
-Implementation shortfall = |cena fillu - cena decyzji|, liczone w pipsach
+Cena decyzji  = środek rynku (mid) w chwili kliknięcia (kurs odniesienia)
+Cena wykonania (fill) = kurs, po którym broker faktycznie zrealizował zlecenie
+Luka realizacji (implementation shortfall) = |cena wykonania - cena decyzji|  [w pipsach]
 
-round-trip (RT) = shortfall na wejściu + shortfall na wyjściu
+Pełny obrót (round-trip, RT) = luka na wejściu + luka na wyjściu
 ```
 
-Dlaczego to lepsza miara niż spread? Bo łapie wszystko naraz: pół spreadu na każdą nogę, poślizg, timing. Jeśli wchodzisz w spokojny rynek limitem, shortfall bywa mniejszy niż nominalny spread. Jeśli walisz marketem w gorącą świecę na newsie, potrafi być wielokrotnością spreadu. Spread ci tego nie powie, bo jest liczbą z cennika, a shortfall jest liczbą z twojego rachunku.
+Ta miara jest dokładniejsza niż sam spread, bo chwyta wszystkie warstwy naraz. Gdy wchodzisz w spokojny rynek zleceniem z limitem ceny (limit), faktyczny koszt bywa nawet niższy od standardowego spreadu. Gdy natomiast wysyłasz zlecenie natychmiastowe po cenie rynkowej (market) w trakcie gwałtownego skoku kursu po publikacji danych makroekonomicznych (news), luka realizacji potrafi wzrosnąć wielokrotnie powyżej cennikowej różnicy kupna i sprzedaży. Spread z reklamy opisuje cennik, a luka realizacji opisuje pieniądze, które realnie znikają z Twojego salda.
 
 ## Z czego składa się koszt
 
-Rozbijmy koszt egzekucji na warstwy, bo każda ma inne źródło i inną dźwignię kontroli.
+Koszt wykonania zlecenia warto rozbić na pojedyncze warstwy, ponieważ każda ma inną przyczynę i na każdą inaczej się wpływa:
 
 ```
-Warstwa 1: pół spreadu na każdą nogę
-  Kupujesz po ask, sprzedajesz po bid. Round-trip płacisz cały spread,
-  po połowie na wejściu i na wyjściu.
+Warstwa 1: połowa spreadu na każdą stronę transakcji
+  Kupujesz po cenie sprzedających (ask), sprzedajesz po cenie kupujących (bid).
+  W pełnym obrocie (round-trip) płacisz cały spread, po połowie przy wejściu i wyjściu.
 
-Warstwa 2: poślizg (slippage)
-  Cena rusza się między momentem kliknięcia a momentem fillu.
-  Rośnie na newsach, w niskiej płynności, przy zleceniach rynkowych.
+Warstwa 2: prowizja i wpływ na rynek (market impact)
+  Stała opłata brokera oraz przesunięcie ceny przez samo Twoje zlecenie,
+  jeśli jego rozmiar wyczerpuje najbliższe oferty w arkuszu.
 
-Warstwa 3: timing
-  Kwotowanie, które widziałeś, i cena realizacji to dwa różne momenty.
-  Opóźnienie zlecenia i tempo rynku decydują, ile tu tracisz.
+Warstwa 3: poślizg cenowy (slippage) i czas realizacji (timing)
+  Kurs zdąża uciec między momentem decyzji a faktycznym wykonaniem (fillem).
+  Ten koszt rośnie przy niskiej płynności, podczas danych makro oraz przy zleceniach rynkowych.
 ```
 
-Implementation shortfall to suma tych trzech warstw wyrażona jedną liczbą. Dlatego jest lepszą miarą niż sam spread: spread pokazuje tylko warstwę pierwszą, a płacisz wszystkie trzy.
+Luka realizacji sumuje wszystkie te składniki do jednej liczby. Z wykresu poniżej łatwo odczytać, dlaczego patrzenie na sam spread myli: pierwsza warstwa to często tylko ułamek całego słupka końcowego.
 
 <figure>
 <svg viewBox="0 0 640 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wykres schodkowy: koszt egzekucji narasta od połowy spreadu, przez prowizję i wpływ na rynek, po poślizg, a ostatni słupek to koszt całkowity">
@@ -117,55 +117,55 @@ Implementation shortfall to suma tych trzech warstw wyrażona jedną liczbą. Dl
     </g>
   </g>
 </svg>
-<figcaption>Koszt egzekucji narasta warstwami, od połowy spreadu, przez prowizję i wpływ na rynek, aż po poślizg. Ostatni słupek to suma wszystkich warstw, czyli pełny implementation shortfall dla wejścia i wyjścia.</figcaption>
+<figcaption>Koszt wykonania transakcji narasta warstwami: od połowy spreadu (0,4 pip), przez prowizję (0,3 pip) i wpływ zlecenia na rynek (0,3 pip), aż po poślizg cenowy (0,6 pip). Ostatni słupek pokazuje sumę wszystkich warstw (1,6 pip), czyli pełną lukę realizacji (implementation shortfall).</figcaption>
 </figure>
 
-## Jak liczy się TCA
+## Jak liczy się analizę kosztów transakcji (TCA)
 
-TCA, czyli transaction cost analysis, to standardowa metoda pomiaru realnego kosztu. Sedno jest jedno: porównujesz cenę realizacji z ceną odniesienia z chwili decyzji i patrzysz, ile ci uciekło.
+Analiza kosztów transakcji (Transaction Cost Analysis, TCA) to przyjęty na rynku finansowym sposób sprawdzania realnej ceny wykonania zleceń. Jej zasada jest prosta: stawiasz obok siebie faktyczną cenę zawarcia transakcji oraz cenę odniesienia z chwili podjęcia decyzji i mierzysz, ile pipsów uciekło po drodze.
 
-Jako cenę odniesienia zwykle przyjmuje się mid rynku, czyli środek między bid a ask w momencie podjęcia decyzji. W wersji przybliżonej, gdy nie masz ticku, można użyć środka bara na niskim interwale, na przykład (High + Low) / 2 bara M1 w chwili wejścia. Potem to samo dla wyjścia, a suma daje round-trip w pipsach.
+Jako punkt odniesienia przyjmuje się zwykle środek rynku (mid), czyli średnią między najwyższą ofertą kupna (bid) a najniższą ofertą sprzedaży (ask) w sekundzie zlecenia. Gdy nie dysponujesz tak dokładnymi danymi, w pierwszym przybliżeniu możesz użyć środka jednominutowej świecy (baru M1), czyli wartości `(High + Low) / 2` z minuty wejścia. Następnie powtarzasz to samo dla zamknięcia pozycji, a suma obu różnic daje koszt całego obrotu (round-trip) w pipsach.
 
-To jest dokładnie ten pomiar, który zaleca literatura wykonawcza: porównaj cenę realizacji z ceną odniesienia z chwili decyzji, nie z liczbą z cennika. Reszta to już tylko arytmetyka na fillach.
+Właśnie takie zestawienie zalecają standardy instytucjonalne: porównuj swoje realne wykonania z ceną rynku w sekundzie decyzji, zamiast kierować się tabelką opłat z reklamy. Reszta rachunku to proste odejmowanie na historii własnych zleceń.
 
 ## Czemu mediana jest odporniejsza od średniej
 
-Kiedy zbierzesz koszty z wielu transakcji, kusi, żeby policzyć średnią. To błąd, i to systematyczny.
+Kiedy zbierzesz koszty z kilkudziesięciu transakcji, pierwszym odruchem jest wyliczenie średniej arytmetycznej. W danych o egzekucji zleceń taki nawyk systematycznie zafałszowuje wynik.
 
-Rozkład kosztów egzekucji ma gruby prawy ogon. Większość filli kosztuje tyle, ile powinna, ale pojedyncze wejścia w gorący, zmienny bar potrafią kosztować wielokrotność normy. Średnia jest wrażliwa na te pojedyncze rozdmuchane odczyty: kilka ekstremów wciąga ją w górę i przestaje opisywać typową transakcję.
+Działa tu dokładnie ta sama pułapka co przy średnim czasie dojazdu do pracy. Jeśli dziewięć razy jedziesz 20 minut, a dziesiątego dnia stoisz dwie godziny przez wypadek na autostradzie, średnia skacze w górę i przestaje opisywać Twój zwykły poranek. Rozkład kosztów wykonania ma długi prawy ogon: większość zleceń wchodzi po spokojnej cenie, ale pojedyncze transakcje w gwałtownej minucie potrafią kosztować wielokrotność normy. Kilka takich ekstremów ciągnie średnią w górę i psuje obraz typowego zlecenia.
 
-Mediana bierze wartość środkową, więc jeden odczyt dziesięć razy większy od reszty przesuwa ją minimalnie. Dlatego typowy koszt lepiej opisać medianą: mówi, ile kosztuje przeciętny fill, a nie ile kosztuje book po doliczeniu kilku katastrof. Ogon też jest ważny, ale mierzy się go osobno (na przykład percentylem), a nie chowa w średniej.
+Mediana wybiera wartość środkową z uporządkowanej listy, więc nawet jeden koszt dziesięć razy większy od reszty niemal jej nie przesuwa. Dlatego typowy wydatek na wejście i wyjście najlepiej opisywać medianą: mówi ona uczciwie, ile płacisz w normalnych warunkach, a nie ile wychodzi na całym rachunku po doliczeniu kilku skrajnych wstrząsów. Same skrajne wpadki mierzy się osobno, na przykład za pomocą górnego progu rozkładu (95. percentyla, czyli poziomu, poniżej którego mieści się 95% transakcji), zamiast chować je w jednej średniej.
 
-## Dlaczego precyzyjny TCA wymaga danych tickowych
+## Dlaczego dokładny pomiar TCA wymaga danych tickowych
 
-Przybliżenie mid jako (High + Low) / 2 bara M1 to proxy, nie prawda. To środek zakresu z jednej minuty, a nie realny mid z ticku bid/ask w milisekundzie decyzji. Na spokojnych barach ten proxy jest bliski prawdy. Na barach zmiennych, gdzie minuta ma duży zakres, potrafi być zawyżony i sam wciąga prawy ogon pomiaru w górę.
+Użycie środka minutowej świecy `(High + Low) / 2` jako ceny odniesienia stanowi jedynie przybliżenie (proxy), a nie dokładny zapis stanu arkusza. Pokazuje środek wahań z całych sześćdziesięciu sekund, zamiast prawdziwego środka między ofertą kupna i sprzedaży (bid/ask) z milisekundy kliknięcia. W spokojnych minutach takie przybliżenie bywa blisko prawdy, natomiast podczas gwałtownych ruchów rozpiętość jednej minuty potrafi być ogromna i sztucznie zawyża prawy ogon pomiaru.
 
-Precyzyjny TCA wymaga danych tickowych bid/ask (na przykład z komercyjnych dostawców historii ticków) i liczenia shortfallu względem realnego mid w momencie zlecenia. Tak robi się to w pracach o mikrostrukturze rynku FX. Do nauki metody proxy z bara M1 wystarczy, ale trzeba pamiętać o jego ograniczeniu i właśnie dlatego patrzeć na medianę, nie na średnią.
+Precyzyjna analiza kosztów transakcji (TCA) wymaga historii pojedynczych zmian kwotowań kupna i sprzedaży (danych tickowych bid/ask, dostępnych na przykład u wyspecjalizowanych dostawców historii rynku) oraz liczenia luki realizacji względem prawdziwego środka rynku (mid) w ułamku sekundy zlecenia. W ten sposób prowadzą badania prace naukowe o szczegółowej mechanice rynku walutowego (mikrostrukturze FX). Do opanowania samej metody w zupełności wystarczy przybliżenie ze świecy minutowej, o ile pamiętasz o jego ograniczeniach i patrzysz na medianę zamiast na średnią.
 
-Ważne też: mała próba nie jest dowodem. Kilka obserwacji na parze to ciekawostka, nie wniosek. Solidne liczby wymagają dziesiątek, a najlepiej setek filli na danym instrumencie.
+Równie istotna jest wielkość próby. Kilka pojedynczych obserwacji na jednej parze walutowej daje jedynie anegdotę, z której nie wolno wyciągać twardych wniosków o jakości brokera. Wiarygodne statystyki wymagają co najmniej kilkudziesięciu, a najlepiej kilkuset zrealizowanych transakcji na tym samym instrumencie.
 
 ## Jak policzyć to u siebie
 
-Metoda jest standardowa i powtarzalna. Krok po kroku:
+Całą procedurę można przeprowadzić w arkuszu kalkulacyjnym na własnej historii konta. Wystarczy pięć kroków:
 
 ```
-1. Wyeksportuj własne fille z platformy (historia zleceń: cena i czas).
-2. Do każdego fillu dołóż cenę odniesienia z chwili decyzji
-   (mid rynku, albo proxy (High + Low) / 2 bara M1 z tej minuty).
-3. Policz różnicę w pipsach: |cena fillu - cena odniesienia|.
-4. Zsumuj wejście i wyjście, żeby dostać round-trip.
-5. Patrz na medianę zestawu, nie na średnią. Ogon oglądaj osobno.
+1. Wyeksportuj historię swoich zrealizowanych zleceń (filli) z platformy: dokładną cenę i czas.
+2. Do każdego zlecenia dopisz cenę odniesienia z chwili decyzji
+   (dokładny środek bid/ask z ticku albo przybliżenie (High + Low) / 2 ze świecy M1).
+3. Policz bezwzględną różnicę w pipsach: |cena wykonania - cena odniesienia|.
+4. Zsumuj wynik wejścia i wyjścia, żeby otrzymać koszt pełnego obrotu (round-trip).
+5. Jako typowy koszt przyjmij medianę z zestawu, a skrajne odczyty (np. 95. percentyl) badaj osobno.
 ```
 
-Twoje liczby będą zależeć od brokera, par i godzin, w których grasz, więc nie ma sensu porównywać ich z cudzymi. O to właśnie chodzi: żeby to były twoje liczby, a nie reklama z cennika. Kiedy je masz, wiesz, ile naprawdę kosztuje wejście, i możesz oddzielić koszt egzekucji od tego, co tracisz gdzie indziej.
+Otrzymane wyniki będą zależeć od Twojego brokera, wybranych par walutowych oraz godzin handlu, dlatego nie warto porównywać ich bezpośrednio z reklamami ani z wynikami innych osób. Własny pomiar pozwala oddzielić koszt samego wykonania zleceń od jakości strategii i zobaczyć dokładnie, ile pieniędzy znika w trakcie samego przejścia przez rynek.
 
 ## Co przeczytać
 
-Metoda nie jest niczyją prywatną sztuczką, tylko standardem rynku. Dwa źródła wystarczą na start:
+Opisana metoda należy do powszechnego standardu instytucjonalnego na rynku walutowym. Dwa publiczne źródła dobrze porządkują ten temat:
 
-- **FX Global Code**, kodeks dobrych praktyk rynku walutowego. Tłumaczy, czym jest uczciwa cena odniesienia i jak myśleć o kosztach wykonania, zamiast wierzyć w jedną liczbę z platformy.
-- **LMAX FX TCA**, materiały o transaction cost analysis na FX. Pokazują, jak rozbić koszt na spread, poślizg i timing i dlaczego cena odniesienia z chwili decyzji jest właściwym punktem porównania.
+- FX Global Code, czyli międzynarodowy kodeks dobrych praktyk rynku walutowego. Wyjaśnia, jak wyznaczać uczciwą cenę odniesienia oraz jak oceniać jakość wykonania zleceń niezależnie od marketingowych tabel opłat.
+- Materiały LMAX FX TCA o analizie kosztów transakcji na rynku walutowym (FX). Pokazują krok po kroku podział kosztu na spread, poślizg cenowy (slippage) oraz czas realizacji (timing) względem ceny z momentu decyzji.
 
-Nie jest to porada inwestycyjna. Tekst pokazuje metodę pomiaru realnego kosztu egzekucji, żebyś umiał policzyć własny implementation shortfall zamiast ufać spreadowi z cennika. Nie ma tu obietnicy zysku, jest tylko narzędzie do tego, żeby przestać mylić się co do tego, gdzie naprawdę uciekają pieniądze.
+Ten materiał ma charakter wyłącznie edukacyjny i przedstawia metodę pomiaru realnych kosztów wykonania zleceń (implementation shortfall); nie stanowi porady inwestycyjnej ani obietnicy zysku. Służy wyłącznie do samodzielnego sprawdzenia, gdzie faktycznie uciekają koszty przy zawieraniu transakcji.
 
 OBSERVE_ONLY · MANUAL_DECISION_ONLY · NO_AUTO_TRADING

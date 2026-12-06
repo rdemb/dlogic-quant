@@ -1,26 +1,26 @@
 ---
 title: "Ile naprawdę powinieneś grać. Kelly, ogon i wielkość pozycji"
-description: "Kryterium Kelly'ego liczy optymalną frakcję kapitału na pozycję, ale pełny Kelly prowadzi do głębokich obsunięć. Ile teoria każe stawiać, dlaczego racjonalnie gra się ułamkiem, jak działa Kelly z limitem ryzyka obsunięcia i czemu lewy ogon rozkładu jest ważniejszy niż średni zysk."
+description: "Kryterium Kelly'ego wylicza stawkę maksymalizującą długoterminowy wzrost kapitału, ale pełna stawka naraża rachunek na głębokie spadki. Jak bezpiecznie grać ułamkiem Kelly'ego, jak działa limit obsunięcia i dlaczego ucięcie najgorszych strat (lewy ogon rozkładu) znaczy więcej niż średni zysk."
 date: 2026-07-09 14:00:00 +0200
 eyebrow: "Edukacja · zarządzanie ryzykiem"
 category: edukacja
-dek: "Edge nie jest licencją na większy lot. Kompendium: ile mówi kryterium Kelly'ego, ile pozwala ograniczenie ryzyka obsunięcia i dlaczego prawdziwa dźwignia siedzi w ucinaniu ogona rozkładu, a nie w wielkości pozycji."
+dek: "Przewaga statystyczna (edge) nie daje prawa do otwierania wielkiej pozycji. Kiedy kryterium Kelly'ego każe zmniejszyć stawkę, jak twardy limit obsunięcia tnie ryzyko i dlaczego ucinanie pojedynczych najgorszych strat działa skuteczniej niż podbijanie wielkości pozycji."
 readingTime: 7
 tags: ["Kelly", "sizing", "zarządzanie ryzykiem", "drawdown", "dźwignia", "money management", "quant"]
 ---
 
 > **W skrócie**
 >
-> - **Kelly maksymalizuje długoterminowy log-wzrost**, wzór to f* = μ/σ². Pełny Kelly ma jednak około 50% szans, że po drodze obsunie kapitał o połowę. Dlatego racjonalnie gra się ułamkiem: połową frakcji albo mniej.
-> - **Risk-constrained Kelly (Busseti, Boyd)** dokłada twardy warunek: bierzemy największą frakcję, przy której P(obsunięcie > próg) ≤ α. Im grubszy lewy ogon rozkładu, tym mocniej ten warunek ścina bezpieczną frakcję poniżej surowego Kelly'ego.
-> - **Kelly zakłada, że znasz rozkład.** W praktyce estymujesz μ i σ² z próbki, więc prawdziwy Kelly jest niższy niż policzony. Niepewność edge'u to niezależny, dodatkowy powód, żeby grać ułamkiem, a nie z ostrożności.
-> - **Prawdziwa dźwignia to nie większy lot, tylko krótszy ogon.** Twardy stop loss ucinający rzadką brzydką stratę podnosi jakość edge'u i dopiero on legalnie odblokowuje większą frakcję. Martingale, czyli dokładanie po stracie, to anty-Kelly.
+> - Kryterium Kelly'ego wylicza część kapitału (f* = μ/σ²), która maksymalizuje tempo wzrostu składanego (log-wzrostu) w długim terminie. Pełna stawka niesie jednak około **50%** szans na spadek konta o połowę po drodze, więc w praktyce gra się ułamkiem: połową tej wartości albo mniej.
+> - Wersja z limitem obsunięcia (risk-constrained Kelly według Bussetiego i Boyda) dokłada twarde ograniczenie: wybierasz największą stawkę, przy której ryzyko przekroczenia zadanego spadku nie przekracza progu α. Im większe pojedyncze wpadki w historii (grubszy lewy ogon rozkładu), tym mocniej wzór ścina dopuszczalną pozycję.
+> - Wzór Kelly'ego zakłada, że znasz prawdziwą średnią (μ) i wariancję (σ²) przyszłych wyników. W rzeczywistości szacujesz je tylko z krótkiej historii, dlatego granie ułamkiem stawki wynika wprost z rachunku niepewności.
+> - Skuteczną dźwignię daje ucięcie najgorszych strat zleceniem obronnym (stop loss), a nie zwiększanie samej pozycji. Podwajanie stawki po przegranej (system martyngałowy, martingale) działa dokładnie odwrotnie do matematyki Kelly'ego.
 
-**Teza w jednym zdaniu:** edge nie jest licencją na większy lot, bo o dopuszczalnej wielkości pozycji decyduje lewy ogon rozkładu, a nie sam średni zysk, więc racjonalny gracz zawsze schodzi do ułamka Kelly'ego.
+**Teza w jednym zdaniu:** przewaga statystyczna (edge) pozwala zarabiać w długim terminie, ale o bezpiecznej wielkości pozycji decyduje głębokość najgorszych pojedynczych strat (lewy ogon rozkładu), dlatego racjonalny gracz schodzi do ułamka stawki Kelly'ego.
 
 ## Kelly: co ten wzór właściwie maksymalizuje
 
-Kryterium sformułował John Kelly w 1956 roku, a dla rynków i gier spopularyzował je Edward Thorp. Wzór nie liczy zysku na jednej transakcji, tylko frakcję kapitału, która maksymalizuje tempo wzrostu w długim biegu, gdy zyski reinwestujesz.
+Kryterium sformułował John Kelly w 1956 roku, a na rynki finansowe i do gier losowych przeniósł je Edward Thorp. Wzór nie szuka maksymalnego zarobku w jednym podejściu, tylko takiej części kapitału, która najszybciej pomnaża majątek w długiej serii powtórzeń przy reinwestowaniu zysków.
 
 ```
 f* = μ / σ²                              (przybliżenie Gaussowskie)
@@ -32,7 +32,7 @@ r   = zwrot pojedynczej pozycji (zmienna losowa)
 f   = frakcja kapitału wystawiona na jeden trade
 ```
 
-Konkret na klasycznym przykładzie Thorpa. Weź monetę z przewagą, wypłata jeden do jednego: wygrywasz z prawdopodobieństwem 0,60, przegrywasz z 0,40. Ile stawiać?
+Konkret na klasycznym przykładzie Thorpa. Masz monetę z przewagą i wypłatą jeden do jednego: wygrywasz z prawdopodobieństwem **0,60**, przegrywasz z prawdopodobieństwem **0,40**. Jaką część portfela położyć na stół?
 
 ```
 p = 0,60   (szansa wygranej),   q = 0,40   (szansa przegranej),   kurs 1:1
@@ -40,19 +40,19 @@ f* = p − q = 0,60 − 0,40 = 0,20        -> pełny Kelly stawia 20% kapitału
 pół Kelly                              -> 10% kapitału
 ```
 
-Kluczowe jest to, co siedzi pod logarytmem. Kelly maksymalizuje wartość oczekiwaną z log(kapitału), czyli średnie tempo geometryczne, a nie średni zysk arytmetyczny. Logarytm karze straty niesymetrycznie. Gdy wystawiona frakcja razy zwrot dąży do minus jeden, czyli tracisz cały postawiony kapitał, log leci do minus nieskończoności.
+O wyniku całego wzoru decyduje funkcja logarytmu. Kelly maksymalizuje średnią wartość z logarytmu kapitału, czyli geometryczne tempo wzrostu przy składaniu procentu, a nie zwykłą średnią arytmetyczną zysku. W logarytmie zysk i strata działają niesymetrycznie: jeśli w jednym ruchu zarobisz 50%, a potem stracisz 50%, nie wracasz do zera, tylko kończysz na poziomie 75% kapitału początkowego. Gdy zaś stracisz całą postawioną kwotę, wartość pod logarytmem spada do zera, a sam logarytm leci do minus nieskończoności, bo od pustego konta nie ma już czego mnożyć.
 
 ```
 gdy  f · r -> −1   (tracisz cały wystawiony kapitał),   log(1 + f · r) -> −∞
 ```
 
-To jeden akapit, ale zawiera całą intuicję sizingu. Pojedynczy gruby lewy ogon, jedna wyjątkowo brzydka strata, ściąga optymalne f w dół dużo mocniej, niż taki sam co do wielkości zysk je podnosi. Dlatego w przybliżeniu Gaussowskim f* to po prostu stosunek średniej do wariancji: im grubszy rozkład, tym mniejsza frakcja. Ten wzór nie nagradza za odwagę, on wycenia zmienność.
+W tym jednym równaniu kryje się cała logika doboru wielkości pozycji (sizingu). Pojedyncza dotkliwa wpadka po lewej stronie rozkładu (gruby lewy ogon) ciągnie optymalną stawkę w dół znacznie mocniej, niż tej samej wielkości wygrana ją podnosi. Dlatego w przybliżeniu opartym na krzywej dzwonowej (Gaussowskim) optymalna frakcja f* to iloraz średniego zwrotu i wariancji: im bardziej szarpane wyniki, tym mniejszą część kapitału wolno wystawić na ryzyko.
 
 ## Dlaczego pełny Kelly to za dużo
 
-Pełny Kelly optymalizuje wzrost, ale nie mówi ani słowa o komforcie drogi. A ta droga jest brutalna: pełny Kelly ma około 50% szans, że w którymś momencie ścieżka kapitału obsunie się o połowę od swojego szczytu. Nie jest to odległy ogon, to rzut monetą o głęboki zjazd.
+Pełna stawka Kelly'ego wyciska najwyższe teoretyczne tempo wzrostu, ale zupełnie ignoruje wyboje na drodze. W praktyce pełny Kelly daje około **50%** szans na to, że po drodze kapitał spadnie o połowę od osiągniętego wcześniej szczytu. Prawdopodobieństwo tak głębokiego zjazdu wynosi tyle, co wyrzucenie orła monetą.
 
-Ten wynik da się zapisać wzorem. W idealizacji ciągłej, gdy grasz ułamkiem λ pełnego Kelly'ego, prawdopodobieństwo, że kapitał kiedykolwiek spadnie do frakcji α swojej wartości, wynosi:
+Zależność między stawką a ryzykiem zjazdu można policzyć wprost. W uproszczonym modelu ciągłym, gdy stawiasz ułamek λ pełnej stawki Kelly'ego, szansa na to, że rachunek kiedykolwiek spadnie do ułamka α swojej szczytowej wartości, wynosi:
 
 ```
 P(kapitał kiedykolwiek spadnie do frakcji α)  =  α^(2/λ − 1)      (idealizacja ciągła)
@@ -65,9 +65,9 @@ pół Kelly    (λ = 0,5):   P(spadek do połowy) = 0,5^3 = 12,5%
 ćwierć Kelly (λ = 0,25):  P(spadek do połowy) = 0,5^7 ≈ 0,8%
 ```
 
-Zwróć uwagę, jak ostro spada ryzyko przy schodzeniu z frakcji. Zejście z pełnego do połowy Kelly'ego tnie szansę głębokiego obsunięcia z 50% do około 12%, a do ćwierci Kelly'ego już poniżej jednego procenta. Człowiek, który gra pełnym Kelly, statystycznie prędzej złamie się psychicznie i zejdzie z pozycji na dnie, niż doczeka obiecanego tempa wzrostu.
+Widać tu, jak gwałtownie maleje zagrożenie po zmniejszeniu stawki. Zejście z pełnego do połowy Kelly'ego redukuje szansę utraty połowy konta z **50%** do **12,5%**, a przy ćwierci Kelly'ego to prawdopodobieństwo spada poniżej **1%** (**0,8%**). Osoba stawiająca pełnego Kelly'ego ma statystycznie większą szansę załamać się w połowie czarnej serii i zamknąć strategię na dołku, niż doczekać obiecanego przez teorię tempa wzrostu.
 
-Kontrargument narzuca się sam: skoro pełny Kelly ma najwyższe tempo wzrostu, to czy ułamek nie zostawia pieniędzy na stole? Zostawia, ale niewiele, a kupuje bardzo dużo spokoju. Krzywa tempa wzrostu wokół optimum jest płaska, więc zejście do połowy frakcji kosztuje niewielki ułamek wzrostu, a wyraźnie ścina ryzyko głębokiego obsunięcia. To jedna z najlepszych wymian w całym zarządzaniu ryzykiem, dlatego żelazna praktyka mówi: gra się połową Kelly'ego albo mniej.
+Naturalnie pojawia się pytanie: skoro pełny Kelly rośnie najszybciej, czy zmniejszenie stawki o połowę nie odbiera połowy zysków? Działa to podobnie jak prędkość na autostradzie: jazda 120 km/h zamiast 160 km/h wydłuża podróż tylko trochę, ale zużycie paliwa i droga hamowania spadają kilkukrotnie. Krzywa wzrostu na samym szczycie jest szeroka i płaska. Połowa stawki oddaje zaledwie około **25%** tempa wzrostu (zostawia więc około **75%** tempa), a ścina szansę bolesnego obsunięcia czterokrotnie. Dlatego praktycy zarządzania ryzykiem trzymają się połowy Kelly'ego albo schodzą jeszcze niżej.
 
 <figure>
 <svg viewBox="0 0 720 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Wykres tempa wzrostu kapitału w funkcji frakcji stawki, z zaznaczonym pełnym Kelly, połową Kelly i strefą nadmiernej dźwigni po prawej">
@@ -106,12 +106,12 @@ Kontrargument narzuca się sam: skoro pełny Kelly ma najwyższe tempo wzrostu, 
 <text x="22" y="220" text-anchor="middle" fill="currentColor" opacity="0.7" font-size="12.5" transform="rotate(-90 22 220)">tempo wzrostu kapitału -></text>
 </g>
 </svg>
-<figcaption>Tempo długoterminowego wzrostu kapitału w funkcji frakcji stawki. Krzywa rośnie do maksimum przy pełnym Kelly (f*), a połowa f* oddaje około trzech czwartych tempa przy znacznie niższym ryzyku obsunięcia; po prawej stronie, za progiem podwójnego Kelly, tempo schodzi poniżej zera i kapitał eroduje mimo dodatniej przewagi.</figcaption>
+<figcaption>Tempo długoterminowego wzrostu kapitału w zależności od postawionej części rachunku. Krzywa osiąga szczyt przy pełnym Kelly (f*), a połowa tej stawki zachowuje około trzech czwartych tempa wzrostu przy znacznie mniejszym ryzyku obsunięcia. Za progiem podwójnego Kelly (2×f*) tempo spada poniżej zera i kapitał topnieje mimo dodatniej przewagi.</figcaption>
 </figure>
 
 ## Kelly z limitem obsunięcia: Busseti i Boyd
 
-Sam Kelly nie zna słowa „obsunięcie". Lukę tę domykają Busseti i Boyd w pracy o risk-constrained Kelly (2016). Pomysł jest prosty i praktyczny: nie maksymalizuj samego wzrostu, tylko znajdź największą frakcję, która nie przekracza zadanego ryzyka głębokiego zjazdu.
+Klasyczny wzór Kelly'ego nie ma wbudowanego pojęcia obsunięcia kapitału. Ten brak uzupełnili Enzo Busseti i Stephen Boyd w pracy o kryterium Kelly'ego z limitem ryzyka (risk-constrained Kelly, 2016). Zamiast ścigać najwyższy możliwy wzrost, model szuka największej bezpiecznej stawki, która spełnia twardy warunek na prawdopodobieństwo głębokiego zjazdu.
 
 ```
 maksymalizuj   E[ log(1 + f · r) ]
@@ -120,9 +120,9 @@ przy warunku   P( obsunięcie > próg )  ≤  α
 przykład:  próg = 30% kapitału,   α = 10%
 ```
 
-Zamiast pytać „ile da się wycisnąć", pytasz „ile wolno, żeby prawdopodobieństwo obsunięcia ponad 30% nie przekroczyło 10%". Odpowiedzią jest bezpieczna frakcja f, zwykle dużo mniejsza od surowego Kelly'ego, a im grubszy lewy ogon, tym większa ta przepaść.
+Zamiast pytać, ile da się wycisnąć z rachunku, pytasz, na jaką stawkę możesz sobie pozwolić, żeby szansa spadku o ponad **30%** nie przekroczyła **10%**. Wynikowa bezpieczna frakcja f wychodzi zazwyczaj znacznie niżej niż surowy Kelly, a im większe pojedyncze wpadki w historii wyników, tym większa różnica między tymi dwiema liczbami.
 
-Warto zobaczyć to na kierunku, bo tu jest cała lekcja. Tę samą strategię można policzyć na trzy sposoby, coraz uczciwsze wobec ogona:
+Tę samą strategię można policzyć trzema metodami, które w różnym stopniu biorą pod uwagę realne ryzyko dużych strat:
 
 ```
 Kelly Gaussowski     największa frakcja   (udaje rozkład symetryczny)
@@ -130,19 +130,19 @@ Kelly empiryczny     mniejsza frakcja     (skośny, realny rozkład już go ści
 Kelly z limitem DD   najmniejsza frakcja  (dokłada twardy warunek na obsunięcie)
 ```
 
-Gaussowski wzór udaje, że rozkład jest ładny i symetryczny, więc mówi najwięcej. Ten sam wzór policzony na prawdziwym, skośnym rozkładzie spada, bo ogon już go trochę ściął. A gdy dołożysz twardy warunek na obsunięcie, bezpieczna frakcja leci najniżej ze wszystkich. Trzy odpowiedzi na to samo pytanie, a jedyne, co się zmienia, to ile uczciwości wobec lewego ogona wpuszczasz do rachunku. Dobrze policzona bezpieczna frakcja potrafi wyjść poniżej tego, czym gracz już intuicyjnie gra.
+Wersja oparta na krzywej dzwonowej (Gaussowskiej) udaje, że zyski i straty układają się symetrycznie, więc podpowiada najwyższą stawkę. Ten sam wzór policzony na rzeczywistej, krzywej historii transakcji (rozkładzie empirycznym) od razu obniża wynik, bo widzi rzadkie większe straty. Gdy dołożysz jeszcze twardy limit obsunięcia kapitału, dopuszczalna stawka spada najniżej ze wszystkich. Wszystkie trzy wyliczenia dotyczą tej samej strategii; różni je tylko to, jak uczciwie uwzględniają ryzyko najgorszych transakcji.
 
-## Niepewny edge: dlaczego ułamek jest obowiązkowy
+## Niepewna przewaga (edge): dlaczego ułamek stawki jest obowiązkowy
 
-Jest jeszcze jeden haczyk, o którym Kelly milczy, a który dla realnego gracza jest najważniejszy. Wzór zakłada, że ZNASZ rozkład. Że μ i σ² są dane, prawdziwe, pewne. W praktyce nikt ich nie zna, tylko estymuje z garści historii, a estymacja bywa optymistyczna.
+W praktyce dochodzi jeszcze problem niepewnych danych. Wzór Kelly'ego zakłada, że znasz prawdziwy rozkład przyszłych zysków i strat, czyli dokładną średnią (μ) i dokładną wariancję (σ²). Na prawdziwym rynku nikt nie ma tych liczb na tacy; szacuje się je z krótkiej historii transakcji, a taka próbka potrafi wyglądać lepiej niż przyszłość.
 
-Przydatną miarą jest tu PSR (Probabilistic Sharpe Ratio): prawdopodobieństwo, że prawdziwy Sharpe jest dodatni, przy danej długości próby, skośności i grubości ogonów. Dopóki PSR nie przekroczy typowego progu 0,95, edge nie jest jeszcze dowiedziony statystycznie. A jeśli prawdziwe μ jest niższe, niż wygląda z próbki, to prawdziwy Kelly jest niższy niż policzony. Skoro nie wiesz dokładnie, ile masz edge'u, musisz grać frakcją, i to nie z ostrożności, tylko z rachunku: niepewność co do rozkładu to kolejny, niezależny powód, żeby zejść poniżej pełnego Kelly'ego. Gra ułamkiem przy niedowiedzionym edge nie jest opcją, jest obowiązkiem.
+Do oceny, czy wynik nie jest zwykłym zbiegiem okoliczności, służy probabilistyczny wskaźnik Sharpe'a (Probabilistic Sharpe Ratio, PSR). Mówi on, jakie jest prawdopodobieństwo, że prawdziwa przewaga strategii po uwzględnieniu ryzyka jest większa od zera, biorąc pod uwagę długość historii oraz asymetrię i skrajne wartości wyników. Dopóki PSR nie przekroczy progu **0,95**, przewagi statystycznej (edge) nie można uznać za udowodnioną. A jeśli prawdziwy średni zwrot μ leży niżej niż ten zmierzony w krótkiej próbce, to bezpieczna stawka Kelly'ego również jest niższa. Skoro nie masz pewności co do dokładnej wielkości przewagi, zmniejszenie stawki poniżej pełnego Kelly'ego wynika wprost z rachunku niepewności.
 
-Uczciwie trzeba też dodać, że symulacje ryzyka obsunięcia bywają optymistyczne z innego powodu. Typowy bootstrap losuje trady z powtórzeniami i miesza ich kolejność, zakładając, że są niezależne. W realnym torze bywają skorelowane w czasie: seria strat pod jeden reżim rynku potrafi ustawić się jedna za drugą, a wtedy prawdziwe obsunięcie jest gorsze niż w wymieszanej symulacji. Innymi słowy, rachunek bezpiecznej frakcji jest raczej optymistyczny niż pesymistyczny. Kolejny argument, żeby nie zaokrąglać w górę.
+Również komputerowe symulacje obsunięcia potrafią upiększać obraz. Popularna metoda losowania transakcji z historii (bootstrap) miesza kolejność zagrań, tak jakby każde było niezależnym rzutem monetą. Na prawdziwym rynku straty często układają się jednak seriami, gdy strategia przez kilka tygodni trafia w niesprzyjające warunki rynkowe (reżim rynku). Wtedy faktyczne obsunięcie wypada gorzej niż w przemieszanej symulacji, co daje kolejny powód, aby nie zaokrąglać wielkości pozycji w górę.
 
 ## Prawdziwa dźwignia to ucięty ogon
 
-Skoro to lewy ogon rządzi bezpieczną frakcją, to najsilniejszą dźwignią nie jest większy lot, tylko krótszy ogon. Weź strategię, której najgorszy pojedynczy trade to minus 20 jednostek na tle rozkładu skupionego wokół małych wartości. Dołóż twardy stop loss, który ucina tę stratę do minus 8:
+Skoro najgorsze pojedyncze straty (lewy ogon rozkładu) ograniczają dopuszczalną wielkość pozycji, najwięcej miejsca na bezpieczne zwiększenie stawki daje skrócenie tych właśnie strat, a nie podkręcanie wielkości pozycji (lota). Weźmy strategię, której pojedyncza najgorsza transakcja (trade) kończy się stratą minus **20** jednostek, podczas gdy większość pozostałych wyników mieści się blisko zera. Po dodaniu twardego zlecenia obronnego (stop loss, SL), które ucina tę stratę przy minus **8** jednostkach, zmienia się cały profil ryzyka:
 
 ```
 najgorszy trade:   −20   ->   −8      (twardy SL)
@@ -151,20 +151,20 @@ PSR:                rośnie
 efekt:              wyższa bezpieczna frakcja Kelly'ego
 ```
 
-To jest kontrintuicyjne i dlatego warte podkreślenia. Ucięcie jednej brzydkiej straty nie tylko ratuje kapitał na tym konkretnym tradzie. Ono podnosi jakość całego edge'u: rozkład robi się mniej skośny, PSR rośnie, a to z kolei pozwala bezpiecznie grać większą frakcją niż wcześniej. Kolejność jest sztywna: najpierw utnij ogon, dopiero potem masz prawo myśleć o większym locie. Odwrotnie to hazard.
+Ucięcie jednej głębokiej wpadki robi tu podwójną robotę: chroni kapitał na tym konkretnym zagraniu oraz poprawia statystykę całego systemu. Rozkład wyników staje się mniej przechylony na stronę strat (spada skośność), wskaźnik PSR rośnie i dopiero wtedy matematyka zezwala na bezpieczne podniesienie stawki. Kolejność jest sztywna: najpierw ograniczasz najgorszą możliwą stratę, dopiero potem masz podstawę zwiększać pozycję.
 
-Innymi słowy, stop loss to nie koszt, to mnożnik. Nie dlatego, że ładnie wygląda w statystykach, tylko dlatego, że matematycznie odblokowuje frakcję, której bez niego nie wolno Ci tknąć.
+Zlecenie obronne ucinające stratę (stop loss) działa więc w rachunku Kelly'ego jak mnożnik dopuszczalnej stawki. Zamiast płacić za nie jako za przykry koszt, zyskujesz stabilniejszy rozkład, w którym wolno bezpiecznie zaangażować większą część portfela.
 
-## Czego Kelly nie jest: martingale to anty-Kelly
+## System martyngałowy (martingale), czyli odwrócenie logiki Kelly'ego
 
-Warto dopowiedzieć, czym ten sposób myślenia NIE jest. Martingale, czyli dokładanie lota po stracie, żeby się odkuć, to dokładne przeciwieństwo Kelly'ego. Kelly skaluje pozycję według edge'u i zmienności, a nie według tego, jak bardzo chcesz odzyskać stratę. Zwiększanie ryzyka po serii strat to anty-Kelly i najkrótsza znana droga do zera, bo dokłada wielkość pozycji dokładnie tam, gdzie lewy ogon właśnie się realizuje.
+Podwajanie stawki po przegranej w nadziei na szybkie odrobienie strat (system martyngałowy, martingale) stoi w całkowitej sprzeczności z kryterium Kelly'ego. Wzór Kelly'ego zmniejsza pozycję, gdy rośnie zmienność lub maleje przewaga, i proporcjonalnie dopasowuje ją do bieżącego stanu konta. Dokładanie coraz większej wielkości pozycji (lota) w trakcie serii porażek robi coś dokładnie odwrotnego: maksymalizuje stawkę dokładnie wtedy, gdy rynek realizuje czarny scenariusz z lewego ogona rozkładu, co prowadzi prosto do wyzerowania rachunku.
 
 ## Jak myśleć o wielkości pozycji
 
-Z całej tej matematyki wychodzi jedna prosta zasada operacyjna: wielkość pozycji liczysz z bezpiecznej frakcji, a nie z tego, jak bardzo w danym momencie wierzysz w setup. Frakcja, nie pełny Kelly. Ustawiony sufit lota jako twardy górny limit, niższy tryb ochrony po serii strat albo w nieczytelnym reżimie, i czerwona linia na wysokości pełnego Kelly'ego, której nie przekraczasz nigdy.
+Praktyczny wniosek ze wzorów jest jednoznaczny: wielkość pozycji wyliczasz z bezpiecznej frakcji kapitału, a nie z poziomu przekonania o konkretnym układzie na wykresie (setupie). W codziennym działaniu oznacza to trzymanie się ułamka Kelly'ego, ustawienie twardego sufitu wielkości pozycji (lota), obniżenie stawki po serii strat lub w nieczytelnych warunkach rynkowych oraz traktowanie poziomu pełnego Kelly'ego jak granicy, której nie przekraczasz nigdy.
 
-Bo tak trzeba to ustawić w głowie. Edge nie jest licencją na większy lot. Wysoka skuteczność nie jest licencją na większy lot, bo o obsunięciu decyduje wielkość rzadkiej straty, a nie częstość wygranych. Jedyne, co ustala dopuszczalną wielkość pozycji, to jak głęboko potrafi Cię ściąć rzadka strata, a na to najlepszą odpowiedzią jest krótszy ogon i frakcja Kelly'ego, nie cały Kelly. Ogon jest ważniejszy niż wielkość. Kto to odwróci, ten prędzej czy później odda konto normalnej zmienności, nie żadnemu spektakularnemu błędowi.
+Ani dodatnia przewaga statystyczna (edge), ani wysoka skuteczność trafień nie dają jeszcze pozwolenia na duży rozmiar pozycji. Nawet system wygrywający dziewięć razy na dziesięć rozbije konto, jeśli dziesiąta, rzadka strata zabierze połowę kapitału. O bezpiecznej stawce decyduje głębokość najgorszej możliwej straty: dlatego kontrolę ryzyka zaczyna się od ucięcia ogona strat i zejścia do ułamka Kelly'ego, dzięki czemu normalna zmienność rynku nigdy nie wyrzuci Cię z gry.
 
-Nie jest to porada inwestycyjna. To wykład matematyki sizingu i tego, dlaczego racjonalna wielkość pozycji jest niższa, niż podpowiada apetyt, zanim ustawisz swój lot. Źródła: Kelly (1956), Thorp (kryterium Kelly'ego w blackjacku i na rynkach), Busseti i Boyd (risk-constrained Kelly, 2016).
+Ten materiał ma charakter wyłącznie edukacyjny i omawia matematykę doboru wielkości pozycji (sizingu); nie stanowi porady inwestycyjnej. Źródła: John Kelly (1956), Edward Thorp (zastosowanie kryterium Kelly'ego w grach i na rynkach finansowych) oraz Enzo Busseti i Stephen Boyd (risk-constrained Kelly, 2016).
 
 OBSERVE_ONLY · MANUAL_DECISION_ONLY · NO_AUTO_TRADING

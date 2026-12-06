@@ -1,9 +1,9 @@
 ---
 title: "Dlaczego twój Sharpe kłamie. Deflated Sharpe Ratio i test na overfitting"
-description: "Sam Sharpe ratio przemilcza dwie rzeczy: ile konfiguracji wypróbowano, zanim wypadł tak wysoko, i jak gruby jest lewy ogon rozkładu. Deflated Sharpe (Bailey i López de Prado, 2014) koryguje oba naraz. Wzory po ludzku, przykład z oryginalnej pracy: roczny Sharpe 1.59 z dwóch lat miesięcznych spada do DSR 0.9505 po uwzględnieniu 88 wypróbowanych prób."
+description: "Sam wskaźnik Sharpe'a (Sharpe ratio) milczy o dwóch sprawach: ile ustawień sprawdzono przed jego uzyskaniem i jak dotkliwe są rzadkie duże straty. Skorygowany wskaźnik Deflated Sharpe (DSR; Bailey i López de Prado, 2014) poprawia obie luki naraz. Przystępne wzory oraz przykład z oryginalnej pracy: roczny Sharpe 1.59 z dwóch lat danych miesięcznych spada do DSR 0.9505 po uwzględnieniu 88 przetestowanych prób."
 date: 2026-07-09 13:30:00 +0200
 eyebrow: "Edukacja · walidacja"
-dek: "Każdy chwali się Sharpe'em, prawie nikt nie pyta, ile strategii przetestowano, zanim ten Sharpe wyszedł. Rozkładam metodę, która to karze: Deflated Sharpe i PBO. Trochę statystyki, ale po ludzku, z wzorami i przykładem z oryginalnej pracy. Po polsku pisze o tym prawie nikt."
+dek: "Każdy chwali się wysokim wskaźnikiem Sharpe'a, mało kto pyta, ile wariantów poszło do kosza, zanim ten jeden wyszedł na ekranie. Rozkładamy na czynniki pierwsze dwa narzędzia wykrywające dopasowanie do szumu: Deflated Sharpe Ratio (DSR) oraz prawdopodobieństwo przeuczenia (PBO), ze wzorami i przykładem z literatury."
 readingTime: 8
 tags: ["Deflated Sharpe", PBO, PSR, walidacja, overfitting, Sharpe, "Sharpe ratio", backtest, "López de Prado", "Harvey & Liu", "istotność statystyczna", statystyka, quant, Forex]
 category: edukacja
@@ -11,28 +11,28 @@ category: edukacja
 
 > **W skrócie**
 >
-> - Sharpe kłamie z dwóch niezależnych powodów. Pierwszy to selection bias: im więcej konfiguracji wypróbujesz, tym wyższy będzie „najlepszy" Sharpe czysto z przypadku. Drugi to nienormalność zwrotów, bo ujemny skos i grube ogony rozdmuchują niepewność samego Sharpe'a. Deflated Sharpe (Bailey i López de Prado, 2014) koryguje oba naraz.
-> - Przykład wprost z pracy: roczny Sharpe 1.59, policzony z dwóch lat miesięcznych zwrotów, po uwzględnieniu 88 wypróbowanych konfiguracji spada do DSR równego 0.9505, czyli ledwo ociera się o próg 0.95. Sam fakt, że szukano wśród 88 wariantów, prawie zjada cały wynik.
-> - Probabilistyczny Sharpe (PSR) zamienia punktową liczbę na prawdopodobieństwo, że prawdziwy Sharpe jest powyżej progu, i uwzględnia długość próby, skos oraz kurtozę. Przy ujemnym skosie ten sam Sharpe daje niższe PSR, bo lewy ogon powiększa niepewność estymatora.
-> - Lekarstwo ma dwie części: Deflated Sharpe karze za liczbę prób i kształt ogona, a PBO (metoda CSCV, Bailey i López de Prado, 2013) szacuje, jaki odsetek zwycięzców in-sample wypada poniżej mediany out-of-sample. Po polsku o obu narzędziach pisze prawie nikt.
+> - Wskaźnik Sharpe'a (Sharpe ratio) wprowadza w błąd z dwóch niezależnych powodów. Pierwszym jest błąd selekcji (selection bias): im więcej ustawień przetestujesz, tym wyższy wypadnie „najlepszy” wynik z czystego przypadku. Drugim jest nieregularny rozkład zwrotów, bo częste drobne zyski przeplatane rzadkimi dużymi stratami (ujemny skos i grube ogony) mocno podbijają niepewność samej miary. Metoda Deflated Sharpe (Bailey i López de Prado, 2014) koryguje oba błędy naraz.
+> - Przykład prosto z publikacji autorów: roczny Sharpe 1.59, wyliczony z dwóch lat miesięcznych zwrotów, po doliczeniu faktu przetestowania 88 wariantów spada do wartości DSR równej 0.9505, czyli ledwo dotyka progu istotności 0.95. Samo przeszukanie 88 kombinacji zjada niemal cały efekt.
+> - Probabilistyczny wskaźnik Sharpe'a (PSR, Probabilistic Sharpe Ratio) zamienia suchą liczbę w prawdopodobieństwo, że prawdziwy Sharpe przekracza wskazany próg, biorąc pod uwagę długość historii, skos oraz kurtozę. Gdy w wynikach kryje się ujemny skos, ten sam Sharpe daje niższe PSR, ponieważ groźba dużego obsunięcia podkopuje wiarygodność średniej.
+> - Pełne zabezpieczenie składa się z dwóch części: DSR karze za liczbę prób i kształt ogona strat, a miara PBO (Probability of Backtest Overfitting, liczona metodą CSCV z pracy Baileya i Lópeza de Prado z 2013 roku) sprawdza, jak często najlepszy wynik z okresu dobierania ustawień (in-sample) ląduje poniżej środka stawki na nowych danych (out-of-sample).
 
-**Teza w jednym zdaniu:** Sharpe ratio nie jest dowodem edge'u, dopóki nie zdeflatujesz go o liczbę wypróbowanych prób i nie skorygujesz o kształt ogona, a kiedy zrobisz to uczciwie, większość „istotnych" wyników przestaje być istotna.
+Zanim uznasz wysoki wskaźnik Sharpe'a za dowód przewagi rynkowej (edge), musisz go skorygować o liczbę wcześniej wypróbowanych wariantów oraz o ryzyko rzadkich, głębokich strat. Po uczciwym przejściu tej procedury większość pozornie „przełomowych” wyników z historii okazuje się zwykłym szumem statystycznym.
 
-## Sharpe to nie dowód, tylko punkt startu
+## Wskaźnik Sharpe'a jako punkt startu, a nie wyrok
 
-Sharpe ratio to najpopularniejsza miara jakości strategii: średni zwrot podzielony przez jego odchylenie standardowe, zwykle przeskalowany na rok. Im wyższy, tym rzekomo lepiej. Problem w tym, że sama liczba nie mówi, ile kosztowało jej wyprodukowanie ani z jakiego rozkładu pochodzi.
+Wskaźnik Sharpe'a (Sharpe ratio) uchodzi za najpopularniejszą miarę jakości strategii: bierze średni zwrot i dzieli go przez jego zmienność (odchylenie standardowe), zazwyczaj w skali roku. Wyższa liczba sugeruje lepszą relację zysku do wahań kapitału. Kłopot polega na tym, że pojedyncza liczba nic nie mówi ani o liczbie nieudanych prób schowanych w szufladzie, ani o tym, jak bolesne potrafią być najgorsze dni.
 
 ```
 Sharpe = średnia(zwroty) / odchylenie_std(zwroty)
 ```
 
-Są dwie dziury, które ta formuła przemilcza. Pierwsza: jeśli przetestowałeś sto wariantów strategii i pokazujesz najlepszy, to jego Sharpe jest zawyżony przez samo przeszukiwanie, bo maksimum ze stu losowych prób prawie zawsze wygląda nieźle. Druga: Sharpe zakłada po cichu, że zwroty są w miarę normalne, a jeśli masz ujemny skos i grube ogony (typowe dla strategii, które zbierają po trochu i czasem obrywają dużym ciosem), to niepewność samego Sharpe'a jest większa, niż sądzisz. Bailey i López de Prado zaproponowali w 2013 i 2014 roku dwa narzędzia, które łatają dokładnie te dwie dziury: Deflated Sharpe Ratio oraz Probability of Backtest Overfitting. W polskim internecie praktycznie nikt o tym nie pisze, choć to jeden z najważniejszych filtrów anty-overfitting ostatniej dekady.
+Ten prosty ułamek ma dwie groźne luki. Po pierwsze, jeśli sprawdzisz sto wersji strategii i pochwalisz się wyłącznie zwycięzcą, wynik zawyża samo przeszukiwanie, ponieważ rekordzista wybrany ze stu rzutów losowych prawie zawsze wygląda imponująco. Po drugie, klasyczny wzór zakłada po cichu symetryczne wahania zysków i strat. Tymczasem wiele strategii przez miesiące zbiera drobne zyski, a potem w jednym dniu oddaje zysk z całego kwartału (tak wygląda ujemny skos i grube ogony rozkładu). Wtedy realna niepewność wyniku rośnie dużo mocniej, niż sugeruje sam wskaźnik. W latach 2013 i 2014 David Bailey i Marcos López de Prado opisali dwa filtry zamykające obie te szczeliny: skorygowany wskaźnik Deflated Sharpe Ratio (DSR) oraz prawdopodobieństwo przeuczenia symulacji historycznej, czyli PBO (Probability of Backtest Overfitting). To jedne z najpraktyczniejszych narzędzi ochrony przed dopasowaniem modelu do szumu (overfitting) opracowanych w ostatnich latach.
 
 ## Pierwszy powód: im więcej prób, tym wyższy Sharpe z przypadku
 
-Intuicja jest prosta i nieprzyjemna. Rzuć monetą wystarczająco wiele razy, a znajdziesz serię, która wygląda jak system. Jeśli przepuścisz przez grid 88 konfiguracji wskaźnika, to nawet gdyby żadna nie miała realnego edge'u, najlepsza z nich wyjdzie z dodatnim Sharpe'em tylko dlatego, że wybierasz maksimum z 88 losowych wyników. Nie jest to edge, to jest statystyka porządkowa.
+Mechanizm łatwo wyczuć na prostym rzucie monetą. Jeśli rzucisz nią dziesięć tysięcy razy i wytniesz najdłuższą serię samych orłów, wykres wycinka będzie wyglądał jak niezawodna maszyna do przewidywania. Dokładnie to samo dzieje się, gdy przepuścisz przez komputer siatkę (grid) 88 konfiguracji jednego wskaźnika. Nawet jeśli żadna kombinacja nie ma najmniejszej przewagi statystycznej (edge), najlepsza z całej grupy wyjdzie na solidnym plusie wyłącznie dlatego, że wybierasz maksimum z 88 losowań. Powstaje iluzja stworzona przez selekcję zwycięzcy, a nie realna przewaga na rynku.
 
-López de Prado formalizuje tę poprzeczkę wzorem na oczekiwaną wartość maksymalnego Sharpe'a pod hipotezą zerową, czyli przy założeniu, że żadna próba nie ma prawdziwego edge'u.
+López de Prado zapisał tę rosnącą poprzeczkę w postaci wzoru na oczekiwaną wartość maksymalnego wskaźnika Sharpe'a w świecie czystego przypadku (pod hipotezą zerową braku przewagi):
 
 ```
 E[max SR] = √(V[SRₙ]) · [ (1−γ) · Z⁻¹(1 − 1/N) + γ · Z⁻¹(1 − 1/(N·e)) ]
@@ -44,16 +44,16 @@ Z⁻¹    = kwantyl rozkładu normalnego (odwrotna dystrybuanta)
 e      = liczba Eulera ≈ 2.718
 ```
 
-Czyta się to tak: im więcej prób N, tym wyżej wędruje poprzeczka, a im bardziej rozstrzelone są Sharpe'y w gridzie (większe V[SRₙ]), tym mocniej rośnie oczekiwane maksimum. Ta poprzeczka, oznaczana dalej jako SR0, to poziom, który musisz przebić, żeby w ogóle mówić o czymkolwiek ponad szum. Ćwiczenie z monetą, tylko z liczbami.
+Sens tego zapisu jest przejrzysty: im więcej konfiguracji `N` przetestujesz, tym wyżej wędruje poprzeczka, a im większy rozrzut wyników widać w siatce ustawień (większa wariancja `V[SRₙ]`), tym mocniej rośnie oczekiwany wynik rekordzisty. Dopiero przekroczenie tego pułapu, oznaczanego dalej jako `SR0`, pozwala podejrzewać w danych coś więcej niż szczęście w losowaniu.
 
 <figure>
 <svg viewBox="0 0 640 300" font-family="-apple-system,Segoe UI,Roboto,sans-serif" xmlns="http://www.w3.org/2000/svg"><text x="34" y="30" font-size="13" fill="currentColor">Poprzeczka rośnie z liczbą wypróbowanych prób</text><line x1="92" y1="60" x2="92" y2="232" stroke="currentColor" stroke-width="1" opacity="0.6"/><line x1="92" y1="232" x2="604" y2="232" stroke="currentColor" stroke-width="1" opacity="0.6"/><path d="M88 69 L92 60 L96 69" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/><path d="M596 228 L604 232 L596 236" fill="none" stroke="currentColor" stroke-width="1" opacity="0.6"/><text transform="rotate(-90 30 146)" x="30" y="146" font-size="11" fill="currentColor" opacity="0.6" text-anchor="middle">wymagany Sharpe, by przebić szum</text><text x="348" y="286" font-size="11" fill="currentColor" opacity="0.6" text-anchor="middle">liczba wypróbowanych prób N</text><text x="98" y="250" font-size="10" fill="currentColor" opacity="0.6">mało prób</text><text x="598" y="250" font-size="10" fill="currentColor" opacity="0.6" text-anchor="end">dużo prób</text><text x="104" y="224" font-size="10" fill="currentColor" opacity="0.6">niższa poprzeczka</text><path d="M92 210 C165 132 320 96 600 84" fill="none" stroke="#0b66c3" stroke-width="2"/><circle cx="92" cy="210" r="3.4" fill="#0b66c3"/><circle cx="146" cy="168" r="3.4" fill="#0b66c3"/><circle cx="222" cy="135" r="3.4" fill="#0b66c3"/><circle cx="321" cy="111" r="3.4" fill="#0b66c3"/><circle cx="447" cy="94" r="3.4" fill="#0b66c3"/><circle cx="600" cy="84" r="4.4" fill="#0b66c3"/><text x="596" y="74" font-size="10.5" fill="#0b66c3" text-anchor="end">wyższa poprzeczka</text></svg>
-<figcaption>Im więcej wypróbowanych konfiguracji N, tym wyżej wędruje poprzeczka SR0, czyli oczekiwany maksymalny Sharpe z samego przeszukiwania. Krzywa jest wklęsła, więc rośnie coraz wolniej: każda kolejna próba podnosi wymóg mniej niż poprzednia. Im więcej prób, tym wyższą poprzeczkę musi przebić strategia, żeby jej Sharpe znaczył coś ponad szum.</figcaption>
+<figcaption>Im więcej wypróbowanych konfiguracji N, tym wyżej wędruje poprzeczka SR0, czyli oczekiwany maksymalny Sharpe wynikający z samego przeszukiwania. Krzywa spłaszcza się przy dużych wartościach N, ale stale podnosi próg, który strategia musi przebić ponad losowy szum.</figcaption>
 </figure>
 
-## Drugi powód: skos i grube ogony zawyżają pewność
+## Drugi powód: skos i grube ogony zaniżają wiarygodność wyniku
 
-Druga poprawka dotyczy kształtu rozkładu. Probabilistyczny Sharpe, czyli PSR, nie zwraca punktowej wartości, tylko prawdopodobieństwo, że prawdziwy Sharpe jest powyżej wybranego progu, biorąc pod uwagę długość próby oraz skos i kurtozę.
+Druga poprawka patrzy na kształt rozkładu zysków i strat. Probabilistyczny wskaźnik Sharpe'a (PSR, Probabilistic Sharpe Ratio) zamiast jednej suchej oceny podaje prawdopodobieństwo, że prawdziwy wynik strategii leży powyżej wybranego progu odniesienia. Uwzględnia przy tym długość próby, asymetrię zwrotów (skos) oraz skłonność do skrajnych wyskoków (kurtozę).
 
 ```
 PSR(SR*) = Z[ (SR − SR*) · √(T−1) / √(1 − γ₃·SR + (γ₄−1)/4 · SR²) ]
@@ -64,24 +64,24 @@ T    = liczba obserwacji (liczba tradów lub okresów)
 γ₃   = skos,  γ₄ = kurtoza surowa (dla rozkładu normalnego = 3)
 ```
 
-Kluczowy jest mianownik. Przy zwrotach normalnych (γ₃ = 0, γ₄ = 3) redukuje się on prawie do jedynki i PSR zależy głównie od tego, jak SR odstaje od progu oraz ile masz obserwacji. Ale gdy skos jest ujemny, składnik −γ₃·SR robi się dodatni i powiększa mianownik, czyli powiększa wariancję estymatora Sharpe'a. Po ludzku: strategia, która regularnie zgarnia drobne, a od czasu do czasu dostaje dużą stratą, ma Sharpe'a obarczonego większą niepewnością niż taka sama liczba przy zwrotach symetrycznych. PSR to widzi, zwykły Sharpe nie.
+Wszystko rozstrzyga się w mianowniku tego wzoru. Przy spokojnych, symetrycznych zwrotach (`γ₃ = 0`, `γ₄ = 3`) mianownik skraca się niemal do jedynki, więc wynik PSR zależy głównie od liczby obserwacji i przewagi nad progiem. Kiedy jednak strategia miewa rzadkie, bolesne tąpnięcia, skos robi się ujemny. Wtedy iloczyn `−γ₃·SR` staje się dodatni i powiększa cały mianownik, a przez to obniża końcową pewność wyniku. Mówiąc najprościej: strategia zgarniająca drobne zyski co tydzień, która raz na rok wpada w głęboką dziurę, ma wynik znacznie bardziej niepewny niż system o identycznym Sharpe'ie i symetrycznych zwrotach. Zwykły Sharpe zupełnie tego nie wyłapuje, za to PSR od razu zapala lampkę ostrzegawczą.
 
 ## Deflated Sharpe: obie poprawki w jednej liczbie
 
-Deflated Sharpe składa oba mechanizmy w jedną liczbę. To po prostu PSR policzony nie względem zera, tylko względem poprzeczki SR0 wyznaczonej z liczby prób.
+Deflated Sharpe Ratio (DSR) skleja opisane korekty w jedno narzędzie. Liczy po prostu prawdopodobieństwo PSR nie wobec zera, ale wobec podniesionej poprzeczki `SR0`, wyznaczonej na podstawie liczby wcześniejszych prób.
 
 ```
 SR0 = E[max SR]     poprzeczka z samego przeszukiwania N prób
 DSR = PSR(SR0)      PSR liczony względem tej poprzeczki, nie względem zera
 ```
 
-Zobaczmy to na przykładzie wprost z pracy Baileya i López de Prado. Roczny Sharpe 1.59, policzony z dwóch lat miesięcznych zwrotów, przy założeniu normalności rozkładu, wygląda na solidny wynik. Ale kiedy uwzględnisz, że powstał w wyniku przeszukania 88 konfiguracji, poprzeczka E[max SR] podnosi się do 0.0973 w jednostkach per okres, a deflowany Sharpe spada do 0.9505. To ledwo powyżej umownego progu 0.95, przy którym dopiero mówimy o istotności. Sam fakt, że szukano wśród 88 wariantów, zjadł prawie całą przewagę pozornie mocnego Sharpe'a. To jest cała lekcja tego przykładu: dwa lata ładnych miesięcznych zwrotów po zderzeniu z liczbą prób zostają na granicy szumu.
+Zobaczmy, jak to działa na konkretnym przykładzie przytoczonym przez Baileya i Lópeza de Prado. Roczny wskaźnik Sharpe'a wynoszący 1.59, policzony z dwóch lat danych miesięcznych przy założeniu rozkładu normalnego, wygląda jak bardzo przyzwoity wynik. Kiedy jednak włączysz do rachunku informację, że strategię wybrano spośród 88 sprawdzonych konfiguracji, wymagana poprzeczka `E[max SR]` podnosi się do 0.0973 w ujęciu miesięcznym, a skorygowany wskaźnik DSR spada do 0.9505. Ledwo muska umowną granicę 0.95, od której w ogóle uznaje się wynik za statystycznie istotny. Samo przeklikanie 88 wariantów pochłonęło niemal całą pozorną przewagę dwóch lat ładnych miesięcznych stóp zwrotu i zostawiło badacza tuż nad krawędzią losowego szumu.
 
-## PSR na własnym torze: ile obserwacji naprawdę potrzeba
+## PSR na własnym dzienniku: ile transakcji naprawdę potrzeba
 
-Metoda najłatwiej sprzedaje się na cudzych danych, a najwięcej uczy, kiedy przyłożysz ją do własnego dziennika. Schemat jest prosty: policz PSR wobec progu zerowego (SR* = 0), żeby sprawdzić, czy masz istotnie dodatni edge, a nie tylko dodatnią średnią z małej próby.
+Tę metodę najlepiej przetestować na własnej historii transakcji, ponieważ szybko obnaża zbyt małe próby. Wystarczy policzyć PSR wobec progu zerowego (`SR* = 0`), żeby ocenić, czy obserwowany wynik różni się wyraźnie od zera, czy wynika z krótkiej szczęśliwej serii.
 
-Często wychodzi, że Sharpe jest dodatni, a PSR i tak nie dobija do 0.95. Luka bierze się z ogona, nie z kierunku. Bailey i López de Prado podają na to gotowy wzór na minimalną długość toru, czyli liczbę obserwacji, przy której PSR przekroczy żądaną pewność.
+Bardzo często dodatni Sharpe i tak daje PSR poniżej 0.95. Winowajcą okazuje się wtedy kształt ogona strat, a nie sam kierunek strategii. Bailey i López de Prado podali prosty wzór na minimalną długość historii (`MinTRL`, Minimum Track Record Length), który mówi wprost, ile okresów lub transakcji musisz zebrać, by PSR osiągnął zadaną pewność.
 
 ```
 MinTRL = 1 + [ 1 − γ₃·SR + (γ₄−1)/4 · SR² ] · ( Z_α / (SR − SR*) )²
@@ -91,22 +91,22 @@ SR  = obserwowany Sharpe na obserwację,  SR* = próg (zwykle 0)
 γ₃  = skos,  γ₄ = kurtoza surowa (dla rozkładu normalnego = 3)
 ```
 
-Wzór czyta się jak rachunek sumienia. Im mniejsza przewaga SR nad progiem, tym gwałtowniej rośnie wymóg, bo (SR − SR*) siedzi w mianowniku podniesionym do kwadratu. Im bardziej ujemny skos, tym większy nawias w liczniku, bo składnik −γ₃·SR robi się dodatni. Im grubszy ogon (wyższa kurtoza), tym znowu więcej obserwacji. Strategia, która zbiera po trochu i raz na jakiś czas obrywa dużym ciosem, potrafi wymagać kilkuset tradów, żeby jej Sharpe stał się statystycznie wiarygodny, nawet jeśli goła krzywa kapitału wygląda ładnie.
+Ten wzór czyta się jak rachunek sumienia. Im mniejsza nadwyżka ponad próg (`SR − SR*`), tym gwałtowniej rośnie wymagana liczba prób, ponieważ różnica siedzi w mianowniku podniesionym do kwadratu. Im bardziej ujemny skos oraz wyższa kurtoza (grubsze ogony), tym wyżej pnie się licznik. W efekcie strategia zbierająca małe zyski z rzadkim dużym ciosem potrafi wymagać kilkuset transakcji, zanim jej wykres stanie się wiarygodny statystycznie, nawet jeśli na pierwszy rzut oka krzywa kapitału pnie się gładko w górę.
 
-Najlepiej widać to na jednym eksperymencie, który każdy może zrobić na swoich danych: policz PSR, potem usuń pojedynczy najgorszy trade i policz PSR jeszcze raz. Przy ujemnym skosie ta jedna obserwacja potrafi podnieść PSR o kilka punktów procentowych. To dowód wprost, że wrogiem nie jest trafność, tylko lewy ogon. Stąd dwie drogi do domknięcia dowodu: albo uzbierasz tyle obserwacji, ile każe MinTRL, albo założysz twardy stop loss, który przytnie ogon, zmniejszy skos i kurtozę, a przez to obniży sam wymóg.
+Możesz przeprowadzić prosty eksperyment na swoich zapisach: policz PSR dla całej historii, potem usuń z tabeli jedną jedyną najgorszą transakcję i policz PSR ponownie. Przy ujemnym skosie ta jedna wpadka potrafi zaniżać wynik o kilka punktów procentowych. Od razu widać, jak mocno pojedyncza niekontrolowana strata niszczy wiarygodność całego systemu. Z tego wypływają dwie drogi do domknięcia dowodu: albo zbierasz tyle transakcji, ile nakazuje `MinTRL`, albo zakładasz sztywne zlecenie ucinające stratę (stop loss), które ścina lewy ogon, poprawia skos oraz kurtozę i tym samym zmniejsza wymaganą długość próby.
 
-## PBO: prawdopodobieństwo, że najlepszy backtest to overfit
+## PBO: szansa, że najlepsza symulacja jest przeuczona
 
-DSR ma jedno założenie: że próby są niezależne. Gdy konfiguracje w gridzie są silnie skorelowane, efektywne N jest mniejsze niż nominalne i trzeba je szacować. Dlatego drugim, komplementarnym narzędziem jest PBO, czyli prawdopodobieństwo overfittingu, liczone metodą CSCV (Combinatorially Symmetric Cross-Validation). Pomysł: tniesz macierz zwrotów na wiele kombinacji części in-sample i out-of-sample, w każdej wybierasz konfigurację najlepszą in-sample i sprawdzasz, gdzie ląduje ona out-of-sample. PBO to odsetek podziałów, w których twój in-sample zwycięzca wypada poniżej mediany na danych, których nie widział. Wysokie PBO oznacza, że twój „najlepszy" wynik to w dużej mierze dopasowanie do szumu.
+Wskaźnik DSR zakłada jedną rzecz: że wszystkie `N` testowanych wariantów działało niezależnie od siebie. Gdy ustawienia w siatce różnią się tylko drobną zmianą parametru i dają mocno podobne wyniki, realna liczba niezależnych prób okazuje się mniejsza niż na papierze. Dlatego drugim, uzupełniającym testem jest prawdopodobieństwo przeuczenia symulacji historycznej, czyli PBO (Probability of Backtest Overfitting), wyliczane metodą symetrycznej walidacji krzyżowej CSCV (Combinatorially Symmetric Cross-Validation). Działa to jak wielokrotne tasowanie egzaminów: dzielisz macierz zwrotów na wiele par fragmentów służących do wyboru ustawień (in-sample) oraz fragmentów kontrolnych (out-of-sample). W każdym podziale bierzesz konfigurację wygrywającą w okresie treningowym i sprawdzasz, które miejsce zajmuje ona na danych niewidzianych podczas strojenia. Wskaźnik PBO oznacza odsetek podziałów, w których dotychczasowy lider spada poniżej mediany (środka stawki) na świeżych danych. Wysoka wartość PBO zdradza, że najlepszy wynik symulacji (backtest) powstał przez dopasowanie do historycznego szumu.
 
-Narzędzie łatwo sprawdzić na dwóch skrajnościach. Na czystym szumie PBO siada blisko 0.5, czyli in-sample zwycięzca wypada out-of-sample nie lepiej niż rzut monetą, dokładnie tak, jak powinno być przy braku jakiegokolwiek edge'u. Na danych ze sztucznie wszczepioną prawdziwą przewagą PBO spada w okolice zera. Ta separacja pokazuje, że metoda faktycznie odróżnia strukturę od przypadku, a nie tylko produkuje ładnie wyglądającą liczbę. Dlatego DSR i PBO warto trzymać jako stały wiersz protokołu walidacji, uruchamiany po każdym przeszukiwaniu gridu.
+Skuteczność tej miary łatwo zobaczyć w dwóch skrajnych sytuacjach. Na czysto losowych danych PBO zatrzymuje się w okolicach 0.5, co oznacza, że faworyt z doboru ustawień radzi sobie na nowych danych dokładnie tak jak rzut monetą. Natomiast na danych ze wstrzykniętym prawdziwym sygnałem przewagi PBO spada blisko zera. Tak wyraźne rozdzielenie struktury od przypadku sprawia, że DSR i PBO tworzą bardzo solidną parę kontrolną po każdym większym przeszukiwaniu parametrów.
 
-## Co z tego wynika przy stole
+## Co z tego wynika w praktyce
 
-Praktyczny wniosek jest niewygodny, ale prosty. Jeśli chwalisz się Sharpe'em bez podania, ile strategii przetestowałeś, żeby go znaleźć, to podajesz liczbę bez jednostki. Ta sama wartość 1.59 znaczy co innego po jednej próbie, a co innego po 88. Kolejny stopień tej samej dyscypliny to haircut Harveya i Liu (2015), którzy dla nowych „odkryć" podnoszą wymaganą istotność do statystyki t większej niż 3, właśnie dlatego, że literatura testuje tysiące strategii i mnożą się fałszywe odkrycia.
+Wniosek dla codziennej pracy z danymi bywa niewygodny, za to bardzo konkretny. Podawanie samego wskaźnika Sharpe'a bez ujawnienia liczby sprawdzonych po drodze wariantów przypomina chwalenie się wynikiem biegu bez podania dystansu. Ta sama wartość 1.59 znaczy zupełnie coś innego po pojedynczej próbie, a zupełnie coś innego po przebraniu 88 wariantów. Kolejny krok tej samej dyscypliny zaproponowali Campbell Harvey i Yan Liu (2015), postulując podniesienie progu akceptacji dla nowych odkryć rynkowych powyżej statystyki `t` równej 3 właśnie przez masowe przeszukiwanie danych przez całą branżę.
 
-Zamienia to też sposób mówienia o wynikach. Zamiast „mam działającą strategię" uczciwsza forma brzmi „PSR wynosi tyle a tyle, przy tylu próbach i takim skosie". To nie musi być werdykt sukcesu albo porażki. Najczęściej jest to po prostu uczciwy stan wiedzy: poszlaka mocna, dowodu brak, a warunek, który go domknie, da się podać liczbą (tyle a tyle obserwacji albo ucięty ogon). Taki komunikat da się później rozliczyć, podkolorowanej krzywej kapitału rozliczyć się nie da.
+Takie podejście zmienia też język rozmowy o wynikach. Zamiast hasła „mam zyskowną strategię” dostajemy konkretny opis stanu wiedzy: „PSR wynosi tyle i tyle, przy określonej liczbie prób i takim kształcie ogona strat”. Zamiast pustej etykiety sukcesu lub porażki pojawia się jasny warunek do spełnienia, wyrażony liczbą brakujących transakcji albo ograniczeniem pojedynczej straty. Taki raport da się później uczciwie rozliczyć, w przeciwieństwie do starannie przyciętego wykresu kapitału.
 
-Nie jest to porada inwestycyjna. To metoda walidacji, pokazana z wzorami i przykładem z literatury, żebyś umiał odróżnić realny edge od artefaktu przeszukiwania, zanim postawisz na nim pieniądze.
+Tekst ma charakter wyłącznie edukacyjny i przedstawia metody walidacji statystycznej ze wzorami oraz przykładami z literatury naukowej, aby ułatwić odróżnienie realnej przewagi od złudzenia wywołanego przeszukiwaniem danych przed zaangażowaniem własnych środków.
 
 OBSERVE_ONLY · MANUAL_DECISION_ONLY · NO_AUTO_TRADING
