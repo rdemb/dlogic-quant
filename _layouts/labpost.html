@@ -68,6 +68,8 @@ layout: default
   </nav>
   {% endif %}
 
+  {% include partner-card.html context="post" %}
+
   <div class="share">
     <span>Udostępnij:</span>
     <a class="sx" href="https://twitter.com/intent/tweet?text={{ page.title | uri_escape }}&url={{ page.url | absolute_url | uri_escape }}&via=takitamrafal" target="_blank" rel="noopener">X / Twitter</a>

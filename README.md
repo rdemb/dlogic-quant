@@ -67,6 +67,69 @@ python3 .github/scripts/validate_editorial.py
 
 Pełny build Jekylla, kontrola wyrenderowanego artefaktu (`validate_rendered_site.py`) oraz publikacja na GitHub Pages (`actions/deploy-pages`) są wykonywane w GitHub Actions: pull requesty przechodzą pełny build i walidację, a merge do `main` publikuje witrynę dopiero po zaliczeniu obu kontroli.
 
+## Workflow codziennego publikowania (3 szablony)
+
+Nowe wpisy dodajemy w `_posts/YYYY-MM-DD-tytul.md` (z godziną w `date:` ustawioną w przeszłości względem czasu UTC ze względu na `future: false` w `_config.yml`). Kanał `/feed.xml` udostępnia 25 najnowszych publikacji w pełnej treści, a strona główna automatycznie rozdziela wpisy na świat **Lab & Rynki** oraz **Poza wykresem**.
+
+### 1. Krótka notatka rynkowa / psychologia tradingu (`3-5 min`)
+
+```yaml
+---
+layout: post
+title: "Tytuł notatki rynkowej lub psychologicznej"
+description: "Jednozdaniowe podsumowanie do kart i meta SEO (ok. 140-160 znaków)."
+dek: "Krótki lead wyjaśniający tezę i ograniczenie wpisu."
+date: 2026-12-07 09:00:00 +0100
+category: edukacja
+eyebrow: "Rynki · Psychologia"
+readingTime: 4
+tags: [ryzyko, psychologia, dyscyplina]
+---
+```
+
+### 2. Wpis badawczy / Kronika Labu (z kartą metryk i statusem)
+
+```yaml
+---
+layout: labpost
+title: "D-LOGIC Chronicle #XX: krótki, konkretny tytuł"
+description: "Zanonimizowany opis hipotezy, kryterium falsyfikacji i wyniku."
+dek: "Lead redakcyjny oddzielający fakt od ambicji."
+date: 2026-12-07 10:00:00 +0100
+category: algo
+eyebrow: "D-LOGIC Chronicle #XX"
+readingTime: 7
+section_url: /chronicle/
+section_label: Chronicle
+---
+```
+
+W treści wpisu badawczego warto użyć gotowych bloków `.article-status`, `.kpi-strip`, `.tldr-box`, `.callout-fact` / `.callout-verdict` oraz zamykającej sekcji `.ip-boundary`.
+
+### 3. Wpis „Poza wykresem” (`category: luzne`)
+
+```yaml
+---
+layout: labpost
+title: "Tytuł eseju o AI, nauce, historii lub książce"
+description: "Krótki opis pytania badawczego lub tropu poza wykresem."
+dek: "Lead otwierający esej bez żargonu."
+date: 2026-12-07 18:00:00 +0100
+category: luzne
+eyebrow: "Poza wykresem · AI i technologia"
+readingTime: 6
+section_url: /luzne-tematy/
+section_label: Luźne tematy
+---
+```
+
+### Checklista przed pushem i włączaniem partnerstw
+
+1. Zero niedozwolonych znaków typograficznych (pauzy, półpauzy, wielokropka Unicode, dekoracyjnych strzałek i haczyków) oraz brak `--` i `...` w treści Markdown (Kramdown zamienia je na pauzy i wielokropki).
+2. Zero prywatnych ścieżek, numerów kont, nazw instrumentów lub wycieków prywatnego systemu handlowego.
+3. Uruchomienie `python3 .github/scripts/validate_editorial.py` przed utworzeniem PR.
+4. Przełącznik ujawnień partnerskich znajduje się w `_data/partners.yml` (`enabled: false` domyślnie; polityka dostępna na `/partnerstwa/`).
+
 ## Zastrzeżenie
 
 Materiały mają charakter badawczy i edukacyjny. Nie są poradą inwestycyjną, sygnałem transakcyjnym ani obietnicą wyniku. Każda zmiana statusu wykonawczego wymaga odrębnej, audytowalnej ścieżki dowodowej i jest publikowana w Public Truth Map.

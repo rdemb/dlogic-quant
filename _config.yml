@@ -20,9 +20,14 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
   - jekyll-feed
+feed:
+  posts_limit: 25
+  excerpt_only: false
 defaults:
   - scope: { path: "", type: posts }
     values: { layout: post, author: D-LOGIC Quant, image: /assets/og.png, category: analizy }
+  - scope: { path: "", type: pages }
+    values: { image: /assets/og.png }
 exclude:
   - .github
   - .gitignore

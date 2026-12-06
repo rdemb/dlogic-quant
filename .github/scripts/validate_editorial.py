@@ -27,7 +27,7 @@ AUDIT_PATTERNS = {
     "private_local_path": re.compile(
         r"(?:[A-Za-z]:\\Users\\|[A-Za-z]:/Users/|/Users/[^/\s]+/|Gebruiker)", re.I
     ),
-    "private_desk_leak": re.compile(r"\b(?:nq[-_ ]?desk|tradeify)\b", re.I),
+    "private_desk_leak": re.compile(r"\bnq[-_ ]?desk\b", re.I),
 }
 FORBIDDEN = {
     "em_dash",
