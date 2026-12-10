@@ -13,8 +13,14 @@ permalink: /research/
   <h2>AKTYWNY PROGRAM (od grudnia 2026): kontrakty futures na Nasdaq</h2>
   <a href="{{ '/prop-trading/' | relative_url }}">Hub Prop Trading i Nasdaq</a>
 </div>
-<div class="lab-note"><strong>Kierunek bieżących prac:</strong> kontrakty terminowe futures na Nasdaq, model półautomatyczny tylko do odczytu (semi-algo), kontrola ryzyka oraz matematyka kont fundowanych (prop trading). Pierwszy kandydat H1 został odrzucony na zamrożonych danych (23.26% TP vs 36.99% BE); sprawdzamy teraz obronną wartość filtrów ochronnych przed kolejną preregistracją SHA-256.</div>
+<div class="lab-note"><strong>Kierunek bieżących prac:</strong> kontrakty terminowe futures na Nasdaq, model półautomatyczny tylko do odczytu (semi-algo), kontrola ryzyka, badanie reżimów (Matrix Markov Chain v2) oraz matematyka kont fundowanych (prop trading). Pierwszy kandydat H1 został odrzucony na zamrożonych danych (23.26% TP vs 36.99% BE); w reżimie i zmienności M3 IO-Tensor osiągnął +7.18% ponad zegar pory dnia (OOS 2024), przy 0/32 dla samego kierunku.</div>
 <div class="lab-grid">
+  <a class="lab-card" href="{{ '/2026/12/10/matrix-markov-chain-v2-futures-nasdaq-cme/' | relative_url }}">
+    <span class="num">D-LOGIC RESEARCH NOTE #03 · 2026-12-10</span>
+    <h2>Matrix Markov Chain v2 na 168 370 blokach CME i GPU Tesla T4</h2>
+    <p>Dlaczego naiwne P^n zawodzi na futures, jak działa pamięć czasu trwania (27.3% do 69.1%), przewaga +7.18% ponad zegar sesji dla reżimu (AUC 0.603) oraz uczciwe 0/32 dla samego kierunku.</p>
+    <span class="go">Czytaj badanie i zobacz 4 wykresy</span>
+  </a>
   <a class="lab-card" href="{{ '/2026/12/06/asystent-nasdaq-ktory-nie-sklada-zlecen/' | relative_url }}">
     <span class="num">D-LOGIC ARCHITECTURE #02 · 2026-12-06</span>
     <h2>Asystent do Nasdaq, który nie składa zleceń (6 warstw i bezpieczniki)</h2>
@@ -35,11 +41,14 @@ permalink: /research/
 </div>
 <ul class="post-cards">
 {% for post in res %}
+  {% assign post_ym = post.date | date: "%Y-%m" %}
+  {% if post_ym < "2026-12" %}
   <li class="post-card">
     <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span><span class="badge badge-mut">LATO 2026</span>{% if post.eyebrow %}<span class="post-card-tag">{{ post.eyebrow }}</span>{% endif %}{% if post.readingTime %}<span>~{{ post.readingTime }} min</span>{% endif %}</div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
     {% if post.description %}<p>{{ post.description }}</p>{% endif %}
   </li>
+  {% endif %}
 {% endfor %}
 </ul>
 

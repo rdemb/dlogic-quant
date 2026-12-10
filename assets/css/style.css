@@ -330,6 +330,7 @@ p,li{text-wrap:pretty}
 
 figure:not(.cover){margin:28px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:18px 20px;color:var(--ink);box-shadow:var(--shadow-sm),var(--inset-hi)}
 figure svg{width:100%;height:auto;display:block}
+figure img{width:100%;height:auto;display:block;border-radius:var(--radius-sm)}
 figcaption{color:var(--mut);font-size:12.5px;text-align:center;margin-top:12px;font-family:var(--font-sans);text-wrap:balance}
 
 table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--font-sans);font-size:14px;margin:22px 0;font-variant-numeric:tabular-nums;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;background:var(--surface)}
