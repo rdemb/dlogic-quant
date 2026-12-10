@@ -112,6 +112,7 @@ branches:
       - cot-kto-jest-po-drugiej-stronie
       - feature-engineering-i-etykietowanie
       - walidacja-modeli-ml-purged-cv
+      - matrix-markov-chain-v2-futures-nasdaq-cme
   - id: branch-11
     name: "Inwestowanie długoterminowe"
     desc: "Jak czytać spółkę, po co kupować cały indeks i dlaczego cierpliwość bywa największą przewagą zwykłego inwestora."
@@ -190,6 +191,18 @@ provenance:
     epoch: current
     note: "Architecture #02 (Nasdaq): wyjaśnia praktyczną lekcję po odrzuceniu H1, dlaczego bezpieczniki i filtry ochronne dały więcej niż sam sygnał wejścia."
     flags: [PROTECTIVE_FILTERS, CANDIDATE_H1_OOS, LIVE_TRADING_APPROVED]
+  - slug: matrix-markov-chain-v2-futures-nasdaq-cme
+    gate: gate-2
+    rel: proves
+    epoch: current
+    note: "Research Note #03 (Matrix Markov Chain v2): 168 370 rozłącznych bloków 5m CME (2020-2023 TRAIN -> zamrożony VAL OOS 2024, 2025 zablokowany), bez algorytmu Viterbiego i bez nakładania okien."
+    flags: [CAUSALITY_AUDIT]
+  - slug: matrix-markov-chain-v2-futures-nasdaq-cme
+    gate: gate-4
+    rel: falsifies
+    epoch: current
+    note: "Research Note #03 (Matrix Markov Chain v2): GPU IO-Tensor M3 osiąga +7.18% ponad zegar pory dnia dla reżimu w Nowym Jorku (AUC 0.603), przy czym 0 z 32 modeli kierunkowych przeszło próg OOS (Reżim != Kierunek)."
+    flags: [MODEL_EDGE_PROVEN, LIVE_TRADING_APPROVED]
   - slug: pierwszy-model-zaczyna-sie-przed-modelem
     gate: gate-1
     rel: context
