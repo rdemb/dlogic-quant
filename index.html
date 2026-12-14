@@ -107,6 +107,22 @@ cinema_hero: true
 
 <div class="stage">
 
+{% assign workshop = site.posts | where: "series", "warsztat-mnq-2026" | sort: "part" %}
+{% if workshop.size > 0 %}
+<section aria-labelledby="mnq-title">
+  <div class="section-head"><h2 id="mnq-title">Warsztat intraday</h2></div>
+  <ul class="post-cards">
+  {% for item in workshop %}
+    <li class="post-card">
+      <div class="post-card-meta"><span>{{ item.part }} / {{ workshop.size }}</span><span class="post-card-tag">{{ item.eyebrow | escape }}</span><span>~{{ item.readingTime }} min</span></div>
+      <a class="post-card-title" href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
+      <p>{{ item.description | escape }}</p>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 {% include truth-ladder-svg.html %}
 
 <div class="world-bar reveal">
@@ -137,7 +153,7 @@ cinema_hero: true
     {% assign shown_lab = 0 %}
     {% for post in site.posts %}
       {% assign pcat = post.category | default: "analizy" %}
-      {% if pcat != "luzne" and pcat != "analizy" and shown_lab < 5 %}
+      {% if pcat != "luzne" and pcat != "analizy" and post.series != "warsztat-mnq-2026" and shown_lab < 5 %}
       <li class="post-card spotlight" style="--n:{{ shown_lab }}">
         <div class="post-card-meta">
           <span>{{ post.date | date: "%Y-%m-%d" }}</span>

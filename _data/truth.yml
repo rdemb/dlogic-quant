@@ -102,3 +102,61 @@ flags:
     value: "false"
     tone: "lock"
     note: "Brak zgody na handel i na użycie kapitału"
+
+warsztat_intraday:
+  updated: "2026-12-14"
+  live_approved: false
+  markov_research_note_03:
+    blocks: 168370
+    brier_skill_relative_to_time_of_day_pct: {NY: 7.18, LDN: 4.13}
+    direction_passed: 0
+    direction_tested: 32
+  mnq_scale:
+    scope: "2026-09-14 / 2026-12-04"
+    calendar: 58
+    lag: 1
+    train: 24
+    evaluation: 33
+    NY: {n: 885, mse_increase_base_pct: 0.49, mse_increase_lag_pct: 0.96, better_days: 13}
+    LDN: {n: 957, mse_increase_base_pct: 0.76, mse_increase_lag_pct: 0.45, better_days: 15}
+  nq_recovery:
+    dates: 13
+    source_rows: 129123066
+    potential_windows_per_session: 390
+    NY: {windows: 35, pairs: 34, with_recovery: 16, comparison: 12, better: 9, worse: 5, equal: 20}
+    LDN: {windows: 33, pairs: 10, with_recovery: 3, comparison: 3, better: 3, worse: 3, equal: 4}
+  mnq_reaction:
+    seconds: 15
+    calendar: 58
+    NY: {included: 55, confirmed: 23, within: 12, held: 11, recovered: 0, lost: 1}
+    LDN: {included: 57, confirmed: 16, within: 14, held: 10, recovered: 4, lost: 0}
+  separate_ui_check: {bars: 2, volume: 4815, unknown: 4582}
+  mnq_scanner_audit:
+    setup: "MNQ 12-26"
+    date: "2026-10-29"
+    observed_minute: 75
+    first_inconsistency_minute: 120
+    delay_minutes: 45
+    cases: 39
+    inside_risk_limit: 26
+    simulated_receipt: true
+    deployed: false
+    NY: {after_session: 23, as_of_minute: 24, repeated_states: 563, within_limit: 12}
+    LDN: {after_session: 16, as_of_minute: 16, repeated_states: 393, within_limit: 14}
+  mnq_bar_review:
+    bar_volumes: [3099, 1716]
+    reconstructed_total: 4815
+    displayed_total: 4815
+    unknown_side: 4582
+  scanner_timing_check:
+    NY: {seconds: 30, held: 9, recovered: 2, lost: 1}
+    study_year: 2026
+    dates_per_region: 58
+    excluded_seed: 1
+    other_exclusions_NY: 2
+  methods:
+    forecast_minutes: 30
+    historical_classification_years: [2020, 2024]
+    recovery_seconds: 1
+    reproduced_forecasts: 1842
+    source_NQ_year: 2024
