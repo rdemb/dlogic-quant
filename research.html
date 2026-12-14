@@ -15,6 +15,16 @@ permalink: /research/
 </div>
 <div class="lab-note"><strong>Kierunek bieżących prac:</strong> kontrakty terminowe futures na Nasdaq, model półautomatyczny tylko do odczytu (semi-algo), kontrola ryzyka, badanie reżimów (Matrix Markov Chain v2) oraz matematyka kont fundowanych (prop trading). Pierwszy kandydat H1 został odrzucony na zamrożonych danych (23.26% TP vs 36.99% BE); w reżimie i zmienności M3 IO-Tensor osiągnął +7.18% ponad zegar pory dnia (OOS 2024), przy 0/32 dla samego kierunku.</div>
 <div class="lab-grid">
+  {% for item in res %}
+  {% if item.series == "warsztat-mnq-2026" %}
+  <a class="lab-card" href="{{ item.url | relative_url }}">
+    <span class="num">{{ item.eyebrow | escape }} · {{ item.date | date: "%Y-%m-%d" }}</span>
+    <h2>{{ item.title | escape }}</h2>
+    <p>{{ item.description | escape }}</p>
+    <span class="go">Czytaj badanie</span>
+  </a>
+  {% endif %}
+  {% endfor %}
   <a class="lab-card" href="{{ '/2026/12/10/matrix-markov-chain-v2-futures-nasdaq-cme/' | relative_url }}">
     <span class="num">D-LOGIC RESEARCH NOTE #03 · 2026-12-10</span>
     <h2>Matrix Markov Chain v2 na 168 370 blokach CME i GPU Tesla T4</h2>

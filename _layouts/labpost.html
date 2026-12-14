@@ -20,6 +20,18 @@ layout: default
 
   {{ content }}
 
+  {% if page.series == "warsztat-mnq-2026" %}
+  {% assign parts_mnq = site.posts | where: "series", page.series | sort: "part" %}
+  <nav class="related" aria-label="Warsztat intraday">
+    <h3>Warsztat intraday</h3>
+    <ol>
+    {% for item in parts_mnq %}
+      <li>{% if item.url == page.url %}<strong aria-current="page">{{ item.title | escape }}</strong>{% else %}<a href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>{% endif %}</li>
+    {% endfor %}
+    </ol>
+  </nav>
+  {% endif %}
+
   {% include brain-context.html %}
 
   {% assign rel = site.posts | where: "category", page.category %}

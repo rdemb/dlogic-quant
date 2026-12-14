@@ -26,7 +26,7 @@ permalink: /chronicle/
 <div class="lab-note"><strong>Bieżąca ścieżka badań:</strong> półautomatyczny asystent tylko do odczytu dla kontraktów futures na Nasdaq, twarde bezpieczniki kapitału, falsyfikacja na zamrożonych danych (OOS) oraz matematyka kont fundowanych (prop trading).</div>
 <ul class="post-cards">
 {% for post in chron %}
-  {% if post.eyebrow == "D-LOGIC Architecture #02" or post.eyebrow == "D-LOGIC Chronicle #10" %}
+  {% if post.eyebrow == "D-LOGIC Architecture #02" or post.eyebrow == "D-LOGIC Chronicle #10" or post.series == "warsztat-mnq-2026" %}
   <li class="post-card">
     <div class="post-card-meta"><span>{{ post.date | date: "%Y-%m-%d" }}</span>{% if post.eyebrow == "D-LOGIC Chronicle #10" %}<span class="badge badge-lock">REJECTED (H1)</span>{% else %}<span class="badge badge-acc">SEMI-ALGO / READ-ONLY</span>{% endif %}<span class="post-card-tag">{{ post.eyebrow }}</span><span>~{{ post.readingTime | default: 7 }} min</span></div>
     <a class="post-card-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
