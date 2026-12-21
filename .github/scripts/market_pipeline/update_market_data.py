@@ -281,6 +281,7 @@ def atomic(path, content):
     with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
         tmp.write(content)
     try:
+        os.chmod(tmp.name, 0o644)
         os.replace(tmp.name, path)
     finally:
         Path(tmp.name).unlink(missing_ok=True)
