@@ -67,7 +67,8 @@ class DocumentParser(HTMLParser):
 
         if tag == "meta" and values.get("property") == "og:image":
             self.document.references.append((line, tag, "content", values.get("content") or ""))
-        for attribute in ("href", "src", "data-src", "data-cross", "data-calendar"):
+        for attribute in ("href", "src", "data-src", "data-cross", "data-calendar", "data-equities", "data-vol",
+                          "data-macro", "data-news", "data-health"):
             value = values.get(attribute)
             if value:
                 self.document.references.append(

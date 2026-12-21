@@ -7,18 +7,30 @@
 <meta name="theme-color" content="#05070c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f4f0" media="(prefers-color-scheme: light)">
 <meta property="og:locale" content="pl_PL">
-{% seo %}
+{% if page.live and page.version %}
+  {% assign dlqb_og = page.image | absolute_url %}
+  {% assign dlqb_versioned = dlqb_og | append: '?v=' | append: page.version %}
+  {% capture dlqb_social %}property="og:url" content="{{ page.url | absolute_url }}"{% endcapture %}
+  {% capture dlqb_social_version %}property="og:url" content="{{ page.url | absolute_url }}?v={{ page.version }}"{% endcapture %}
+  {% capture dlqb_seo %}{% seo %}{% endcapture %}
+  {{ dlqb_seo | replace: dlqb_og, dlqb_versioned | replace: dlqb_social, dlqb_social_version }}
+{% else %}
+  {% seo %}
+{% endif %}
 <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <link rel="stylesheet" href="{{ '/assets/css/lab.css' | relative_url }}?v={{ site.time | date: '%s' }}">
-{% if page.terminal_app or page.layout == 'brief' or page.url == '/odprawy/' %}
-<link rel="stylesheet" href="{{ '/assets/css/terminal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if page.layout == 'brief' or page.url == '/odprawy/' %}
+<link rel="stylesheet" href="{{ '/assets/css/brief.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<script defer src="{{ '/assets/js/brief.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endif %}
 {% if page.terminal_app %}
+<link rel="stylesheet" href="{{ '/assets/css/terminal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script defer src="{{ '/assets/js/quant-core.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/quant-visuals.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script defer src="{{ '/assets/js/terminal.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endif %}
 {% if page.cinema_hero %}<script defer src="{{ '/assets/js/lab-cinema.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
@@ -322,26 +334,26 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     {title:'llms.txt: indeks dla modeli AI',sub:'Aktualna mapa prawdy, zasady uczciwości i spis publikacji',meta:'/llms.txt',url:'{{ "/llms.txt" | relative_url }}'}
   ];
 
-  function escHtml(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-
   function normSearch(s){return String(s).toLowerCase().replace(/[ąćęłńóśźż]/g,function(ch){return {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z'}[ch]||ch;});}
 
   function renderResults(){
     var q=normSearch(cmdIn.value||'').trim();
-    var html='';
+    cmdRes.replaceChildren();
     if(!q){
-      html+='<div class="cmd-group-label">Szybka nawigacja</div>';
+      part(cmdRes,'div','cmd-group-label','Szybka nawigacja');
       quickLinks.forEach(function(it,idx){
-        html+='<a class="cmd-item'+(idx===0?' selected':'')+'" href="'+escHtml(it.url)+'">'
-          +'<span class="cmd-item-main"><span class="cmd-item-title">'+escHtml(it.title)+'</span><span class="cmd-item-sub">'+escHtml(it.sub)+'</span></span>'
-          +'<span class="cmd-item-meta">'+escHtml(it.meta)+'</span></a>';
+        var a=part(cmdRes,'a','cmd-item'+(idx===0?' selected':''));
+        a.href=it.url;
+        var body=part(a,'span','cmd-item-main');
+        part(body,'span','cmd-item-title',it.title);
+        part(body,'span','cmd-item-sub',it.sub);
+        part(a,'span','cmd-item-meta',it.meta);
       });
-      cmdRes.innerHTML=html;
       selIdx=0;
       return;
     }
     if(!postsIdx){
-      cmdRes.innerHTML='<div class="cmd-group-label">Ładowanie indeksu publikacji</div>';
+      part(cmdRes,'div','cmd-group-label','Ładowanie indeksu publikacji');
       return;
     }
     var terms=q.split(/\s+/).map(function(t){return t.length>5?t.slice(0,-1):t;});

@@ -1,48 +1,71 @@
 ---
 layout: default
 ---
-<article class="dlq-brief">
-  <a href="{{ '/odprawy/' | relative_url }}">Wszystkie odprawy</a>
-  <header class="dlq-brief-header">
-    <p>{{ page.mode | upcase }} · {{ page.date | date: '%d.%m.%Y' }} · OBSERVE_ONLY</p>
+<article class="dlqb-doc">
+  <header class="dlqb-hero">
+    <a href="{{ '/odprawy/' | relative_url }}">Archiwum odpraw</a>
+    <p>{{ page.mode | upcase }}{% if page.live %} {{ page.hour }}{% endif %} · {{ page.date | date: '%d.%m.%Y' }} · {{ page.quality | escape }}</p>
     <h1>{{ page.title | escape }}</h1>
-    <p>{{ page.description | escape }}</p>
+    {% if page.snapshot %}<small>Dane z {{ page.snapshot | replace: 'T', ' ' | replace: 'Z', ' UTC' | escape }}{% if page.live %} · Wydanie aktualizowane w ciągu dnia{% endif %}</small>{% endif %}
   </header>
-  <h2>3 liczby przed sesją</h2>
-  <div class="dlq-kpis">
+  <section class="dlqb-verdict">
+    <h2>Reżim VIX <b>{{ page.regime | escape }} {{ page.score }}/100</b></h2>
+    <p>{{ page.verdict | escape }}</p>
+    <h3>Ryzyko dla stopa na MNQ</h3>
+    <p>{{ page.hook | escape }}</p>
+  </section>
+  <div class="dlqb-kpis">
     {% for k in page.kpis %}
-    <div>{{ k.label | escape }}<strong>{{ k.value | escape }}</strong><small>{{ k.stamp | escape }}</small></div>
+    <div>{{ k.label | escape }}<strong>{{ k.value | escape }}</strong>{{ k.detail | escape }}<small>{{ k.stamp | escape }}</small></div>
     {% endfor %}
   </div>
+  <details>
+    <summary>Daty i pochodzenie danych</summary>
+    {% if page.simulated.size > 0 %}<p>Dane przykładowe · {{ page.simulated | join: ', ' | escape }}</p>{% endif %}
+    {% if page.carried.size > 0 %}<p>Ostatni dostępny odczyt · {{ page.carried | join: ', ' | escape }}</p>{% endif %}
+    {% if page.stale.size > 0 %}<p>Po terminie odświeżenia · {{ page.stale | join: ', ' | escape }}</p>{% endif %}
+    <small>{{ page.attribution | escape }}</small>
+  </details>
   {{ content }}
-  <aside>
-    <h2>Odprawa i Twój stop</h2>
-    <p>{{ page.model_note | escape }}</p>
-    <a id="dlq-brief-stop" href="{{ '/terminal/' | relative_url }}?view=physics&amp;sl={{ page.sl }}&amp;sigma={{ page.sigma }}&amp;duration=60">Sprawdź przeżywalność stopa</a>
-  </aside>
-  <section>
-    <h2>Udostępnij odprawę</h2>
-    <img src="{{ page.image | relative_url }}" alt="Karta odprawy z trzema liczbami i krzywą zmienności" width="1200" height="630">
-    <textarea readonly rows="6" id="dlq-copy" aria-label="Treść wpisu">{{ page.fb_copy | escape }}
-{{ page.url | absolute_url }}</textarea>
-    <div class="dlq-row">
-      <button id="dlq-copy-btn">Kopiuj wpis na Facebooka</button>
-      <a href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url | url_encode }}" rel="noopener noreferrer">FB Sharer</a>
-      <a href="https://developers.facebook.com/tools/debug/?q={{ page.url | absolute_url | url_encode }}" rel="noopener noreferrer">FB Debugger</a>
+  <div class="dlqb-table-wrap">
+    <table>
+      <thead><tr><th>Wydarzenie</th><th>UTC</th><th>Polska</th></tr></thead>
+      <tbody>{% for e in page.calendar %}
+        <tr><td><a href="{{ e.url | escape }}" rel="noopener noreferrer">{{ e.title | escape }}</a></td><td>{{ e.utc | escape }}</td><td>{{ e.local | escape }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <h2>Rynki globalne</h2>
+  <div class="dlqb-table-wrap">
+    <table>
+      <thead><tr><th>Grupa</th><th>Rynek</th><th>Poziom</th><th>1D</th><th>Data</th></tr></thead>
+      <tbody>{% for r in page.markets %}
+        <tr><td>{{ r.group | escape }}</td><td>{{ r.label | escape }}</td><td>{{ r.close | escape }}</td><td>{{ r.change | escape }}</td><td>{{ r.stamp | escape }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <h2>Wiadomości i geopolityka</h2>
+  <p>Ryzyko nagłówków {{ page.risk | escape }}/100 · Aktywne kanały RSS {{ page.feeds }}/7</p>
+  <div class="dlqb-row">{% for z in page.zones %}<small>{{ z[0] | escape }} · {{ z[1] }}</small>{% endfor %}</div>
+  <div class="dlqb-news">
+    {% for h in page.headlines %}
+      <a href="{{ h.url | escape }}" rel="noopener noreferrer"><small>{{ h.source | escape }} · {{ h.topic | escape }}<br>{{ h.published_utc | escape }}</small>{{ h.title | escape }}</a>
+    {% endfor %}
+  </div>
+  <h2>Udostępnij odprawę</h2>
+  {% assign dlqb_url = page.url | absolute_url %}
+  {% if page.live %}{% assign dlqb_url = dlqb_url | append: '?v=' | append: page.version %}{% endif %}
+  <section class="dlqb-share">
+    <img src="{{ page.image | relative_url }}{% if page.live %}?v={{ page.version }}{% endif %}" alt="Cztery odczyty i krzywa VIX" width="1200" height="630">
+    <div>
+      <textarea readonly rows="9" id="dlqb-copy" aria-label="Treść wpisu">{{ page.fb_copy | escape }}{% unless page.live %}
+{{ dlqb_url | escape }}{% endunless %}</textarea>
+      <div class="dlqb-row">
+        <button id="dlqb-copy-btn" class="dlqb-btn-primary">Kopiuj wpis na FB</button>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ dlqb_url | url_encode }}" rel="noopener noreferrer">FB Sharer</a>
+        <a href="https://developers.facebook.com/tools/debug/?q={{ dlqb_url | url_encode }}" rel="noopener noreferrer">FB Debugger</a>
+      </div>
     </div>
   </section>
-  <p>OBSERVE_ONLY · Materiał edukacyjny. Model nie uwzględnia wszystkich kosztów i ryzyk wykonania.</p>
-  <small>{{ page.attribution | escape }}</small>
+  <small>OBSERVE_ONLY · Model edukacyjny. Luki, skoki i koszty wykonania mogą zmienić wynik.</small>
 </article>
-<script>
-document.getElementById('dlq-copy-btn').onclick=async function(){
-  const field=document.getElementById('dlq-copy');
-  try{
-    await navigator.clipboard.writeText(field.value);
-    this.textContent='Skopiowano';
-  }catch{
-    field.select();
-    this.textContent='Zaznaczono tekst. Użyj Ctrl+C';
-  }
-};
-</script>

@@ -1,21 +1,50 @@
 ---
 layout: default
-title: Odprawy przed sesją
+title: Odprawy rynkowe
 permalink: /odprawy/
-description: Trzy liczby, kalendarz ryzyk i lokalny model stopa na tydzień, Londyn i Nowy Jork.
+description: Cztery wydania dnia dla Londynu i Nowego Jorku, bieżące dane i archiwum odpraw rynkowych.
 ---
-<div class="dlq-brief">
-  <header>
-    <h1>Odprawy przed sesją</h1>
-    <p>Trzy liczby, terminy publikacji w czasie polskim i scenariusz do sprawdzenia w <a href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>.</p>
+<div class="dlqb-index">
+  <header class="dlqb-hero">
+    <h1>Odprawy rynkowe</h1>
+    <a href="{{ '/terminal/' | relative_url }}">Global Quant Terminal</a>
   </header>
-  <div class="dlq-row" id="dlq-filter" role="group" aria-label="Sesja">
+  <h2>Wydania dnia <small>Godziny w CET · Każda aktualizacja odświeża cztery wydania</small></h2>
+  <div class="dlqb-editions">
+    {% assign dlqb_issues = site.pages | where: "live", true | sort: "hour" %}
+    {% for p in dlqb_issues %}
+      <a href="{{ p.url | relative_url }}" data-edition="{{ p.mode | escape }}">
+        <span>{{ p.mode | upcase }} <time>{{ p.hour | split: ' ' | first }}</time></span>
+        <img src="{{ p.image | relative_url }}?v={{ p.version }}" alt="" width="1200" height="630">
+        <h3>{{ p.title | split: ' | ' | last | escape }}</h3>
+        <small>VIX · {{ p.regime | escape }} · {{ p.score }}/100</small>
+      </a>
+    {% endfor %}
+  </div>
+  <section class="dlqb-live" id="dlqb-live"
+    data-src="{{ '/assets/data/market_snapshot.json' | relative_url }}"
+    data-vol="{{ '/assets/data/options_vol.json' | relative_url }}"
+    data-news="{{ '/assets/data/news_geo.json' | relative_url }}">
+    <h2>Rynek na żywo</h2>
+    <small id="dlqb-status" role="status">Ładowanie danych Live</small>
+    <div class="dlqb-kpis" id="dlqb-kpis"></div>
+    <details><summary>Ostatnie nagłówki RSS</summary><div class="dlqb-news" id="dlqb-news"></div></details>
+    <div class="dlqb-row">
+      <a class="dlqb-btn-primary" href="{{ '/terminal/' | relative_url }}?view=physics&amp;instrument=MNQ">Przelicz mój stop dla dzisiejszego VXN</a>
+      <button id="dlqb-copy-btn" disabled>Kopiuj skrót Live na FB</button>
+    </div>
+    <textarea id="dlqb-copy" readonly hidden rows="8" aria-label="Tekst skrótu Live"></textarea>
+  </section>
+  <h2>Archiwum odpraw</h2>
+  <div class="dlqb-row" id="dlqb-filter" role="group" aria-label="Sesja">
     <button data-mode="" aria-pressed="true">Wszystkie</button>
     <button data-mode="ldn" aria-pressed="false">LDN</button>
     <button data-mode="ny" aria-pressed="false">NY</button>
+    <button data-mode="mid" aria-pressed="false">MID</button>
+    <button data-mode="eod" aria-pressed="false">EOD</button>
     <button data-mode="weekly" aria-pressed="false">WEEKLY</button>
   </div>
-  <div class="dlq-list">
+  <div class="dlqb-list">
     {% for p in site.posts %}{% if p.category == 'odprawy' %}
     <a data-brief="{{ p.mode | escape }}" href="{{ p.url | relative_url }}">
       <img src="{{ p.image | relative_url }}" alt="" width="1200" height="630" loading="lazy">
@@ -25,18 +54,5 @@ description: Trzy liczby, kalendarz ryzyk i lokalny model stopa na tydzień, Lon
     </a>
     {% endif %}{% endfor %}
   </div>
-  <p id="dlq-empty" hidden role="status">Brak odpraw dla tej sesji.</p>
+  <p id="dlqb-empty" hidden role="status">Brak odpraw dla tej sesji.</p>
 </div>
-<script>
-(function(){
-  const tabs=document.querySelectorAll('#dlq-filter button');
-  const rows=Array.from(document.querySelectorAll('[data-brief]'));
-  function filter(tab){
-    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
-    rows.forEach(a=>{a.hidden=Boolean(tab.dataset.mode && a.dataset.brief!==tab.dataset.mode);});
-    document.getElementById('dlq-empty').hidden=rows.some(a=>!a.hidden);
-  }
-  tabs.forEach(b=>b.onclick=()=>filter(b));
-  filter(tabs[0]);
-})();
-</script>

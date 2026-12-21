@@ -81,7 +81,17 @@
     const w=e.map(x=>bulk.includes(x)?Math.max(0,mean(bulk)):x);
     const b=v.map(r=>v.map(t=>sum(r.map((x,i)=>x*t[i]*w[i]))));
     return {R_clean:b.map((r,i)=>r.map((x,j)=>x/Math.sqrt(b[i][i]*b[j][j]))),
+      pc1_loadings:v.map(row=>row[0]),pc2_loadings:v.map(row=>row[1]),
       eigenvalues:e,...mp,...absorptionAndEntropy(e)};
+  }
+  function calcImpliedMove(spot,iv,days=1,annual=252) {
+    if(![spot,iv,days,annual].every(Number.isFinite)||spot<=0||iv<0||days<0||annual<=0) throw RangeError('move');
+    const pct=iv*Math.sqrt(days/annual);
+    return {pct,points:spot*pct/100};
+  }
+  function calcVrp(iv,rv) {
+    if(![iv,rv].every(v=>Number.isFinite(v)&&v>=0)) throw RangeError('spread');
+    return iv-rv;
   }
   function classifyVolRegime({vix9d:a,vix:b,vix3m:c,vxn:d},prevState) {
     if(![a,b,c,d].every(x=>Number.isFinite(x)&&x>0&&x<=300)) throw RangeError('vol');
@@ -90,7 +100,7 @@
     let level=edges.filter(x=>score>=x).length;
     if(prevState && Math.abs(prevState.level-level)===1 &&
        Math.abs(edges[Math.min(prevState.level,level)]-score)<3) level=prevState.level;
-    return {level,state:['CALM','NORMAL','STRESS','SL-KILLER'][level],
+    return {level,state:['CALM','ELEVATED','STRESS','SL-KILLER'][level],
       StressScore:score,slMultiplier:1+score/100};
   }
   // Survival above -L under arithmetic Brownian motion. Scale the reflected tail analytically.
@@ -260,8 +270,77 @@
         && !(zone==='Asia/Tokyo' && p.minutes>=690 && p.minutes<750)};
     });
   }
-  const api={mulberry32,ncdf,normPpf,erfcxApprox,sampleStdT,jacobiEigen,marchenkoPastur,
-    absorptionAndEntropy,denoiseCorrMatrix,classifyVolRegime,stopSurvivalSingle,stopSurvivalDouble,
+  // Descriptive scenarios. No portfolio holdings or dealer exposures are inferred.
+  function volControl(rv,target=12){
+    if(![rv,target].every(x=>Number.isFinite(x)&&x>0)) return {multiple:null,status:'BRAK DANYCH'};
+    return {multiple:target/rv,status:rv<=10?'PRESJA DOKŁADANIA (BUY)':
+      rv>=15?'PRESJA REDUKCJI (SELL)':'NEUTRALNA'};
+  }
+  function trendPivot(q,history){
+    const values=history.filter(Number.isFinite);
+    const gap=n=>values.length<n?null:100*(q.close/mean(values.slice(-n))-1);
+    const ma20=gap(20), ma60=gap(60), z=q.z20d, dd=q.dd60d_pct;
+    const up=ma20>0&&ma60>0&&z>=.5&&dd>-5;
+    const down=ma20<0&&ma60<0&&z<=-.5&&dd<=-2;
+    return {ma20,ma60,z,dd,status:up?'TREND WZROSTOWY':down?'PRESJA SPADKOWA':'STREFA PIVOT'};
+  }
+  function gammaTension(ratio,vvix,skew,events,now){
+    const day=t=>Math.floor(t/86400000);
+    function days(key){
+      const dates=events.filter(e=>e.category===key).map(e=>Date.parse(e.date_utc)).filter(t=>t>=now);
+      return dates.length?day(Math.min(...dates))-day(+now):null;
+    }
+    const opex=days('OPEX'), quad=days('QUAD');
+    const near=[opex,quad].some(d=>d!==null&&d<=3);
+    const stress=Number(ratio>1)+Number(vvix>=100)+Number(skew>=150);
+    const status=stress>=2||ratio>=1.1?'AKCELERACJA RUCHÓW':
+      near&&!stress?'TŁUMIENIE / PINNING':'NEUTRALNA';
+    return {opex,quad,ratio,vvix,skew,status};
+  }
+  function creditSqueeze(hy,z,spread,liquidity){
+    const tight=Number(hy>=450||z>=1)+Number(spread>=5)+Number(liquidity<=-1);
+    return tight>=2?'ZACISK':hy<400&&z<1&&spread<5&&liquidity>=.5?'OBFITA':'NEUTRALNA';
+  }
+  function forcedFlow(eq,vol,macro,cross,now=new Date()){
+    const c=macro.credit_stress, v=vol.indices;
+    const risk=['SPX','NDX'].map(key=>{
+      const rv=eq.indices[key].rv20d;
+      return {key,rv,...volControl(rv),targets:[10,12,15].map(t=>volControl(rv,t).multiple)};
+    });
+    const quotes={...eq.indices,...cross.commodities,...cross.fx_pairs,...c.credit_etfs};
+    const history={...eq.history,...cross.history,TLT:macro.sources.TLT.history.map(row=>row[1])};
+    const pivots=['NDX','SPX','RUT','GOLD','WTI','DXY','TLT'].map(key=>({key,...trendPivot(quotes[key],history[key])}));
+    const gamma=gammaTension(v.VIX9D.close/v.VIX.close,v.VVIX.close,v.SKEW.close,vol.opex_dates,now);
+    const squeeze=creditSqueeze(c.hy_oas_bp,c.hy_oas_z20d,macro.sofr_iorb,macro.z4w);
+    return {risk,pivots,gamma,squeeze};
+  }
+  function capitalFlow(eq,macro,cross){
+    const credit=macro.credit_stress, h=cross.history;
+    const ratios=h.GOLD.flatMap((g,i)=>g&&h.COPPER[i]?[g/h.COPPER[i]]:[]).slice(-20);
+    const avg=mean(ratios), sd=Math.sqrt(sum(ratios.map(x=>(x-avg)**2))/(ratios.length-1));
+    const goldZ=cross.gold_copper_z20d??(sd?(ratios.at(-1)-avg)/sd:0);
+    const rates=macro.sources.UST.history.map(row=>row[1]['10Y']);
+    const change=q=>q.chg_5d_pct;
+    const mag=mean(Object.keys(eq.leaders).filter(k=>k!=='SMH').map(k=>change(eq.leaders[k])));
+    const {GOLD,COPPER,WTI}=cross.commodities;
+    const scores=[macro.z4w,
+      change(credit.credit_etfs.HYG)-5*(rates.at(-1)-rates.at(-6))-credit.hy_oas_z20d,
+      mean([change(cross.fx_pairs.DXY),change(cross.fx_pairs.USDPLN)]),
+      mean([change(eq.indices.NDX),change(eq.indices.SPX),mag]),
+      mean([GOLD,COPPER,WTI,cross.crypto.BTC].map(change))-.5*goldZ];
+    const tension=Math.max(credit.hy_oas_z20d,goldZ,-macro.z4w);
+    const links=[[0,1],[0,2],[0,3],[0,4],[1,3],[2,4],[1,2],[3,4]].map(([a,b])=>{
+      const diff=a===0?scores[a]+scores[b]:scores[b]-scores[a];
+      const strength=clamp(Math.abs(diff)/5);
+      const warn=tension>=1.25&&(a===1||b===1||b===4);
+      return {a,b,reverse:diff<0,count:diff?2+Math.round(11*strength):0,
+        speed:.08+.22*strength,color:warn?'warn':diff<0?'dn':'up'};
+    });
+    return {scores,links,tension,goldZ};
+  }
+  const api={volControl,trendPivot,gammaTension,creditSqueeze,forcedFlow,capitalFlow,
+    mulberry32,ncdf,normPpf,erfcxApprox,sampleStdT,jacobiEigen,marchenkoPastur,
+    absorptionAndEntropy,denoiseCorrMatrix,calcImpliedMove,calcVrp,classifyVolRegime,stopSurvivalSingle,stopSurvivalDouble,
     intradayUShapeVariance,pHitTpBeforeSl,generateFake2,calcFullDsr,calcCalibration,runPropMonteCarlo,
     localParts,sessionStatus};
   if(typeof module!=='undefined' && module.exports) module.exports=api;

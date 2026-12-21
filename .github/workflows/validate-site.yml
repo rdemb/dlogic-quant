@@ -26,12 +26,11 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Refresh market data
+      - name: Refresh market data with FRED_GUARD
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -45,6 +44,14 @@ jobs:
               raise SystemExit("FRED refresh failed for " + ", ".join(failed))
           PY
 
+      - name: Install validation and preview dependencies
+        run: |
+          python3 -m pip install --only-binary=:all: pillow pyyaml
+
+      - name: Refresh four live editions in the Pages workspace
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python3 .github/scripts/brief_engine/generate_brief.py --live-all
+
       - name: Verify protected data
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: git diff --exit-code HEAD -- _data/truth.yml
@@ -56,13 +63,19 @@ jobs:
             .github/scripts/validate_rendered_site.py \
             .github/scripts/validate_security_boundary.py \
             .github/scripts/verify_local_prebuild.py \
+            .github/scripts/brief_engine/narrative.py \
             .github/scripts/brief_engine/generate_brief.py \
+            .github/scripts/market_pipeline/news.py \
+            .github/scripts/test_quant_math.py \
             .github/scripts/market_pipeline/quant_stats.py \
             .github/scripts/market_pipeline/update_market_data.py
           python3 .github/scripts/validate_editorial.py
           python3 .github/scripts/validate_security_boundary.py
+          python3 .github/scripts/verify_local_prebuild.py
+          node --check assets/js/brief.js
           python3 .github/scripts/test_quant_math.py
           node --check assets/js/quant-core.js
+          node --check assets/js/quant-visuals.js
           node --check assets/js/terminal.js
 
       - name: Configure GitHub Pages

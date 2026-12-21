@@ -1,0 +1,113 @@
+name: Publish market brief
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Sesja odprawy
+        type: choice
+        required: true
+        options: [ny, ldn, mid, eod, weekly]
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: brief-${{ inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --only-binary=:all: pillow pyyaml
+          sudo apt-get install -y fonts-dejavu-core
+
+      - name: Generate issue and check FRED_GUARD
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          python3 .github/scripts/brief_engine/generate_brief.py --mode "$MODE" --refresh --force --meta-out "$RUNNER_TEMP/brief.json"
+          PYTHONPATH=.github/scripts python3 - <<'PY'
+          from market_pipeline.update_market_data import FRED, read
+          status = read("health")["source_status"]
+          failed = [series for series in FRED if status[series]["status"] != "ok"]
+          if failed:
+              raise SystemExit("FRED refresh failed for " + ", ".join(failed))
+          PY
+
+      - name: Check publication
+        run: |
+          python3 -m compileall -q .github/scripts
+          python3 .github/scripts/test_quant_math.py
+          python3 .github/scripts/validate_editorial.py
+          python3 .github/scripts/validate_security_boundary.py
+          python3 .github/scripts/verify_local_prebuild.py
+          node --check assets/js/quant-core.js
+          node --check assets/js/quant-visuals.js
+          node --check assets/js/terminal.js
+          node --check assets/js/brief.js
+          git diff --exit-code HEAD -- _data/truth.yml
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Check rendered site
+        run: python3 .github/scripts/validate_rendered_site.py _site --baseurl /dlogic-quant
+
+      - name: Prepare PR and summary
+        id: issue
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          tmp = Path(os.environ["RUNNER_TEMP"])
+          meta = json.loads((tmp/"brief.json").read_text())
+          branch = "brief/"+meta["slug"]
+          preview = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{branch}/{meta['image']}"
+          body = f"![Karta OG]({preview})\n\n## Tekst na Facebooka\n\n```text\n{meta['fb_copy']}\n```\n"
+          (tmp/"brief-body.md").write_text(body)
+          os.chmod(tmp/"brief-body.md", 0o644)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              print(body, file=out)
+              print("Pliki odprawy są również dostępne w artefakcie brief.", file=out)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for key in ("slug", "image", "post"):
+                  print(key+"="+meta[key], file=out)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brief
+          path: |
+            ${{ steps.issue.outputs.post }}
+            ${{ steps.issue.outputs.image }}
+            ${{ runner.temp }}/brief-body.md
+      - name: Open review on protected base
+        uses: peter-evans/create-pull-request@v7
+        with:
+          base: main
+          branch: brief/${{ steps.issue.outputs.slug }}
+          title: Odprawa ${{ steps.issue.outputs.slug }}
+          commit-message: Odprawa ${{ steps.issue.outputs.slug }}
+          body-path: ${{ runner.temp }}/brief-body.md
+          add-paths: |
+            ${{ steps.issue.outputs.post }}
+            ${{ steps.issue.outputs.image }}

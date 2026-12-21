@@ -2,9 +2,10 @@ name: Update market data
 
 on:
   schedule:
-    - cron: '17 6 * * 1-5'
-    - cron: '42 13 * * 1-5'
-    - cron: '23 21 * * 1-5'
+    - cron: '55 5 * * 1-5'
+    - cron: '25 13 * * 1-5'
+    - cron: '25 17 * * 1-5'
+    - cron: '25 21 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Refresh market data
+      - name: Refresh market data with FRED_GUARD
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
@@ -45,10 +46,24 @@ jobs:
               raise SystemExit("FRED refresh failed for " + ", ".join(failed))
           PY
 
+      - name: Install validation and preview dependencies
+        run: |
+          python3 -m pip install --only-binary=:all: pillow pyyaml
+
+      - name: Refresh four live editions in the Pages workspace
+        run: python3 .github/scripts/brief_engine/generate_brief.py --live-all
+
       - name: Check publication boundary
         run: |
+          python3 -m compileall -q .github/scripts
+          python3 .github/scripts/test_quant_math.py
+          node --check assets/js/quant-core.js
+          node --check assets/js/quant-visuals.js
+          node --check assets/js/terminal.js
           python3 .github/scripts/validate_editorial.py
           python3 .github/scripts/validate_security_boundary.py
+          python3 .github/scripts/verify_local_prebuild.py
+          node --check assets/js/brief.js
           git diff --exit-code HEAD -- _data/truth.yml
 
       - name: Configure GitHub Pages

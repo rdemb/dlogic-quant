@@ -75,7 +75,8 @@ def denoise_corr_matrix(r, t):
     clean = [max(0, fmean(bulk)) if x in bulk else x for x in e]
     b = [[sum(x*y*z for x, y, z in zip(u, w, clean)) for u in v] for w in v]
     corr = [[b[i][j]/sqrt(b[i][i]*b[j][j]) for j in range(n)] for i in range(n)]
-    return dict(R=r, R_clean=corr, eigenvalues=e, AR1=p[0], AR2=sum(p[:2]),
+    return dict(R=r, R_clean=corr, pc1_loadings=[row[0] for row in v],
+                pc2_loadings=[row[1] for row in v] if n > 1 else [], eigenvalues=e, AR1=p[0], AR2=sum(p[:2]),
                 N_eff=exp(-sum(x*log(x) for x in p)), **mp)
 
 
@@ -84,7 +85,7 @@ def cross_asset(series, t):
     days = sorted(set.intersection(*(set(s) for s in series.values())))[-t-1:]
     if len(days) != t+1:
         raise ValueError("not enough common closes")
-    changes = [[s[b]-s[a] if name.startswith("US") and name != "USD"
+    changes = [[s[b]-s[a] if name in ("US2Y", "US10Y")
                 else log(s[b]/s[a]) for a, b in zip(days, days[1:])]
                for name, s in series.items()]
     r = [[correlation(x, y) for y in changes] for x in changes]
