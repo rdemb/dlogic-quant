@@ -36,3 +36,9 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - vendor
+  - .remember
+  - tools
+  - scripts
+  - tests
+  - pyproject.toml
+  - requirements.txt

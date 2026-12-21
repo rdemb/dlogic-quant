@@ -26,6 +26,11 @@ permalink: /narzedzia/
 .calc .preset-btn:hover,.calc .preset-btn.active{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
 </style>
 
+<nav class="world-tabs" data-fluid aria-label="Narzędzia">
+  <a class="world-tab on" aria-current="page" href="{{ '/narzedzia/' | relative_url }}">Kalkulatory (7)</a>
+  <a class="world-tab" href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>
+</nav>
+<p><a href="{{ '/terminal/?view=physics' | relative_url }}">Przeżywalność stopa</a> · <a href="{{ '/terminal/?view=audit' | relative_url }}">Pełny DSR i EOD Trailing DD</a></p>
 <p class="lab-kicker">Narzędzia edukacyjne · Działają lokalnie</p>
 <h1>Kalkulatory matematyki ryzyka</h1>
 <p class="dek">Przejrzyste kalkulatory pokazujące liczby stojące za najczęstszymi pojęciami z giełdy i statystyki. Wszystko liczy się wyłącznie u Ciebie w przeglądarce i nigdzie nie jest wysyłane.</p>
@@ -178,6 +183,7 @@ permalink: /narzedzia/
 
 {% include partner-card.html context="tools" %}
 
+<script src="{{ '/assets/js/quant-core.js' | relative_url }}"></script>
 <script>
 (function(){
   function fmt(x){ return (Math.round(x)).toLocaleString('pl-PL'); }
@@ -228,7 +234,7 @@ permalink: /narzedzia/
     if(f<=0){ note.textContent='Frakcja jest zerowa lub ujemna: przy tych parametrach brak przewagi, statystycznie nie warto grać. Kelly zakłada, że znasz prawdziwe prawdopodobieństwa, a na rynku nigdy nie wiesz ich na pewno.'; }
     else { note.textContent='Pełny Kelly bywa za agresywny i daje głębokie obsunięcia, dlatego praktycy grają jego ułamkiem. Kelly zakłada, że znasz prawdziwe prawdopodobieństwa, a na rynku nigdy nie wiesz ich na pewno.'; }
   }
-  function ncdf(x){ var k=1/(1+0.2316419*Math.abs(x)); var d=0.3989423*Math.exp(-x*x/2); var p=d*k*(0.3193815+k*(-0.3565638+k*(1.781478+k*(-1.821256+k*1.330274)))); return x>0?1-p:p; }
+  var ncdf=window.DLQ.ncdf;
   function dsr(){
     var sr=+document.getElementById('ds-sr').value||0, y=Math.max(0.5,+document.getElementById('ds-y').value||1), n=Math.max(1,+document.getElementById('ds-n').value||1);
     var thr=Math.sqrt(2*Math.log(Math.max(2,n))/y);
@@ -507,6 +513,15 @@ permalink: /narzedzia/
   }
   document.getElementById('oos-run').addEventListener('click',oosSim);
 
+  var params=new URLSearchParams(location.search || location.hash.split('?')[1]);
+  if(location.hash.split('?')[0]==='#c-prop'){
+    ['risk','dd'].forEach(function(k){
+      var value=Number(params.get(k) || (k==='risk' && params.get('sl')));
+      var input=document.getElementById('pf-'+k);
+      if(Number.isFinite(value) && value>=Number(input.min) && value<=1000000) input.value=value;
+    });
+    if(location.hash.includes('?')) document.getElementById('c-prop').scrollIntoView();
+  }
   propCalc(); oosSim(); comp(); kelly(); dsr(); psize(); ddrec();
 })();
 </script>

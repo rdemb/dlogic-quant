@@ -44,6 +44,8 @@ Polskojęzyczne, publiczne laboratorium badawcze. Prowadzimy tu kronikę budowy 
 - [Prop Trading i Konta Fundowane]({{ '/prop-trading/' | absolute_url }}): centrum aktywnego programu dla kontraktów futures na Nasdaq, kalkulatora kont ewaluacyjnych i symulatora przeuczenia (OOS).
 - [brain.json]({{ '/brain.json' | absolute_url }}): ta sama mapa w formacie JSON (węzły, cytowania, pochodzenie dowodów, mosty).
 - [Public Truth Map]({{ '/status/' | absolute_url }}): ustalone fakty, wyniki prób obalenia i zamknięte bramki.
+- [Quant Terminal]({{ '/terminal/' | absolute_url }}) z radarem ryzyka i symulacjami lokalnymi.
+- [Odprawy przed sesją]({{ '/odprawy/' | absolute_url }}) z kalendarzem UTC i czasu polskiego.
 - [Narzędzia]({{ '/narzedzia/' | absolute_url }}): kalkulatory edukacyjne, które liczą wszystko w przeglądarce, bez wysyłania danych.
 - [Edukacja]({{ '/edukacja/' | absolute_url }}): trzynaście ścieżek wiedzy o rynkach, statystyce i programowaniu.
 - [Słownik]({{ '/slownik/' | absolute_url }}): pojęcia z finansów ilościowych wyjaśnione prostym językiem.
@@ -85,6 +87,11 @@ Polskojęzyczne, publiczne laboratorium badawcze. Prowadzimy tu kronikę budowy 
 - {{ pa.title }} oraz {{ pb.title }}: {{ br.note }}
 {%- endif %}
 {%- endfor %}
+
+## Odprawy
+{% for p in site.categories.odprawy %}
+- [{{ p.title }}]({{ p.url | absolute_url }})
+{% endfor %}
 
 ## Archiwum analiz (czerwiec 2026, zapis historyczny)
 {% for p in site.posts %}

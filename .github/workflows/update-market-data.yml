@@ -1,0 +1,61 @@
+name: Update market data
+
+on:
+  schedule:
+    - cron: '17 6 * * 1-5'
+    - cron: '42 13 * * 1-5'
+    - cron: '23 21 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.save.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch and merge observations
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python .github/scripts/market_pipeline/update_market_data.py
+      - name: Check publication boundary
+        run: |
+          python .github/scripts/validate_editorial.py
+          python .github/scripts/validate_security_boundary.py
+          git diff --exit-code HEAD -- _data/truth.yml
+      - id: save
+        name: Publish changed snapshots only
+        run: |
+          git add -- assets/data/{market_snapshot,macro_liquidity,cross_asset,calendar,health}.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public market snapshots" -- assets/data/{market_snapshot,macro_liquidity,cross_asset,calendar,health}.json
+          git push origin HEAD:main
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: update
+    if: needs.update.outputs.revision != ''
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/validate-site.yml
+    with:
+      revision: ${{ needs.update.outputs.revision }}

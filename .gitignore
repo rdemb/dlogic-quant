@@ -17,3 +17,4 @@ Thumbs.db
 deploy.bat
 __pycache__/
 *.pyc
+.remember/

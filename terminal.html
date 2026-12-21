@@ -1,0 +1,212 @@
+---
+layout: default
+title: Quant Terminal
+description: Zmienność, sesje, kalendarz makro i symulacje ryzyka w przeglądarce.
+permalink: /terminal/
+terminal_app: true
+terminal_wide: true
+---
+<div class="dlq-app" id="dlq-app" data-src="{{ '/assets/data/market_snapshot.json' | relative_url }}" data-cross="{{ '/assets/data/cross_asset.json' | relative_url }}" data-calendar="{{ '/assets/data/calendar.json' | relative_url }}">
+<header class="dlq-head">
+  <h1>Quant Terminal</h1>
+  <nav class="world-tabs" data-fluid aria-label="Narzędzia">
+    <a class="world-tab on" aria-current="page" href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>
+    <a class="world-tab" href="{{ '/narzedzia/' | relative_url }}">Kalkulatory (7)</a>
+  </nav>
+  <a href="{{ '/odprawy/' | relative_url }}">Odprawy przed sesją</a>
+</header>
+<div class="dlq-ribbon">
+  <time id="dlq-time"></time><span id="dlq-active"></span>
+  <span id="dlq-BTC"></span><span id="dlq-ETH"></span>
+  <span id="dlq-feed"></span><button id="dlq-toggle" aria-pressed="true">Live / Snapshot</button>
+</div>
+<p id="dlq-quality" role="status">Odczyt lokalnej kopii danych</p>
+<nav class="dlq-tabs" aria-label="Widoki terminala">
+  <button data-view="command"><span>00</span> Command</button>
+  <button data-view="radar"><span>01</span> Radar</button>
+  <button data-view="algebra"><span>02</span> Algebra</button>
+  <button data-view="physics"><span>03</span> Physics Lab</button>
+  <button data-view="audit"><span>04</span> Audit Suite</button>
+</nav>
+<section class="dlq-grid" aria-label="Command">
+  <article>
+    <h2>Zmienność BTC</h2>
+    <div class="dlq-stamp" data-sources="BTC" data-frequency="Dziennie EOD">Dziennie EOD</div>
+    <strong id="dlq-term"></strong>
+    <svg id="dlq-rv" role="img" aria-label="Zmienność zrealizowana BTC w skali roku"></svg>
+    <button data-go="radar">Otwórz radar zmienności</button>
+  </article>
+  <article>
+    <h2>Zegar sesji</h2>
+    <div class="dlq-stamp" data-sources="BLS Auctions" data-frequency="Kalendarz UTC">Kalendarz UTC</div>
+    <strong id="dlq-next"></strong>
+    <svg id="dlq-sessions" role="img" aria-label="Sesje w ciągu doby UTC"></svg>
+    <button data-go="radar">Sprawdź kalendarz ryzyk</button>
+  </article>
+  <article>
+    <h2>Krzywa USA</h2>
+    <div class="dlq-stamp" data-sources="UST" data-frequency="Dzienne T+0">Dzienne T+0</div>
+    <strong id="dlq-slope"></strong>
+    <svg id="dlq-yields" role="img" aria-label="Rentowności obligacji skarbowych USA"></svg>
+    <button data-go="algebra">Korelacje i płynność</button>
+  </article>
+  <article>
+    <h2>Czy stop przetrwa?</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <strong id="dlq-quick"></strong>
+    <p id="dlq-assumption"></p>
+    <canvas id="dlq-preview" role="img" aria-label="Prawdopodobieństwo przeżycia w czasie">Prawdopodobieństwo przeżycia w czasie</canvas>
+    <button data-go="physics" class="dlq-primary">Przelicz mój stop</button>
+  </article>
+</section>
+<section class="dlq-grid" hidden aria-label="Radar">
+  <article>
+    <h2>Krzywa napięcia</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <div class="dlq-row">
+      <button data-preset="14,16,19,21">Calm contango</button>
+      <button data-preset="27,27,27,32">Stress flat</button>
+      <button data-preset="42,34,29,44">SL-Killer backwardation</button>
+    </div>
+    <div class="dlq-fields">
+      <label>VIX9D<input id="dlq-vix9d" type="number" value="14" min="0.01" max="300" step="0.01"></label>
+      <label>VIX<input id="dlq-vix" type="number" value="16" min="0.01" max="300" step="0.01"></label>
+      <label>VIX3M<input id="dlq-vix3m" type="number" value="19" min="0.01" max="300" step="0.01"></label>
+      <label>VXN<input id="dlq-vxn" type="number" value="21" min="0.01" max="300" step="0.01"></label>
+    </div>
+    <label>CSV lokalny w kolejności pól <input type="file" id="dlq-csv" accept=".csv,text/csv"></label>
+    <svg id="dlq-vol" role="img" aria-label="Struktura terminowa i porównanie VXN"></svg>
+    <strong id="dlq-regime" aria-live="polite"></strong>
+    <p>Presety są przykładowe. Wynik skali 0 do 100 ustala mnożnik zmienności w modelu stopa. Plik pozostaje w pamięci.</p>
+    <button id="dlq-transfer" class="dlq-primary">Przelicz mój stop</button>
+  </article>
+  <article>
+    <h2>Kalendarz ryzyk</h2>
+    <div class="dlq-stamp" data-sources="BLS Auctions" data-frequency="BLS, Fed, ECB, Treasury">BLS, Fed, ECB, Treasury</div>
+    <div id="dlq-events"></div><p id="dlq-horizon"></p>
+  </article>
+  <article>
+    <h2>Zmienność zrealizowana</h2>
+    <div class="dlq-stamp" data-sources="BTC ETH UST" data-frequency="Dzienne EOD">Dzienne EOD</div>
+    <div id="dlq-realized"></div><p>RV krypto w skali roku. Zmiany rentowności w pb dziennie z 20 sesji.</p>
+  </article>
+  <article>
+    <h2>Aukcje skarbowe USA</h2>
+    <div class="dlq-stamp" data-sources="Auctions" data-frequency="Fiscal Data">Fiscal Data</div>
+    <div id="dlq-auctions"></div>
+  </article>
+</section>
+<section class="dlq-grid" hidden aria-label="Algebra">
+  <article>
+    <h2>Zależności między rynkami</h2>
+    <div class="dlq-stamp" data-sources="BTC ETH ECB UST" data-frequency="Sesje wspólne">Sesje wspólne</div>
+    <div class="dlq-row">
+    <select id="dlq-window" aria-label="Okno korelacji"><option value="D20">20 sesji</option><option value="D60">60 sesji</option></select>
+    <select id="dlq-clean" aria-label="Odszumianie"><option value="R">Surowa R</option><option value="R_clean">Odszumiona RMT</option></select></div>
+    <canvas id="dlq-heat" role="img" aria-label="Macierz korelacji">Macierz korelacji</canvas>
+    <p id="dlq-pair">Wskaż parę na mapie. Niebieski oznacza dodatnią korelację, pomarańczowy ujemną.</p>
+    <details><summary>Tabela par</summary><div id="dlq-table"></div></details>
+  </article>
+  <article>
+    <h2>Widmo korelacji</h2>
+    <div class="dlq-stamp" data-sources="BTC ETH ECB UST" data-frequency="PCA i Marchenko-Pastur">PCA i Marchenko-Pastur</div>
+    <svg id="dlq-spectrum" role="img" aria-label="Wartości własne i górna granica szumu"></svg>
+    <div id="dlq-spectrum-info"></div>
+    <p>AR1 i AR2 podają udział jednego i dwóch pierwszych składników w wariancji. N_eff mierzy efektywną liczbę niezależnych wymiarów.</p>
+  </article>
+  <article>
+    <h2>Siła walut G8</h2>
+    <div class="dlq-stamp" data-sources="ECB" data-frequency="Dzienne T+0">Dzienne T+0</div>
+    <svg id="dlq-fx" role="img" aria-label="Standaryzowana siła walut"></svg>
+    <p>Dzienna zmiana względem koszyka, wyrażona w odchyleniach standardowych z 20 sesji. Źródło ECB EXR.</p>
+  </article>
+  <article>
+    <h2>Płynność dolara</h2>
+    <div class="dlq-stamp" data-sources="WALCL WTREGEN RRP STLFSI4" data-frequency="Tygodniowe H.4.1 i dzienne T+1">Tygodniowe H.4.1 i dzienne T+1</div>
+    <div id="dlq-liquid"></div>
+  </article>
+</section>
+<section class="dlq-grid" hidden aria-label="Physics Lab">
+  <article>
+    <h2>Przeżywalność stopa</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <strong id="dlq-survival"></strong>
+    <canvas id="dlq-surv" role="img" aria-label="Przeżycie jednej i dwóch barier">Przeżycie jednej i dwóch barier</canvas>
+    <p>Niebieska linia pokazuje jedną barierę. Turkusowa pokazuje dwie symetryczne bariery bez dryfu.</p>
+    <div class="dlq-fields">
+      <label>SL w USD <output for="dlq-sl"></output><input id="dlq-sl" type="range" value="250" min="10" max="1000" step="10"></label>
+      <label>Minuty <output for="dlq-duration"></output><input id="dlq-duration" type="range" value="60" min="5" max="390" step="5"></label>
+      <label>Sigma dnia w USD <output for="dlq-sigma"></output><input id="dlq-sigma" type="range" value="600" min="50" max="4000" step="10"></label>
+      <label>Minuty od otwarcia <output for="dlq-start"></output><input id="dlq-start" type="range" value="0" min="0" max="385" step="5"></label>
+      <label>Koszt w USD <output for="dlq-cost"></output><input id="dlq-cost" type="range" value="12" min="0" max="100" step="1"></label>
+      <label>Dryf w USD / dzień <output for="dlq-drift"></output><input id="dlq-drift" type="range" value="0" min="-500" max="500" step="10"></label>
+      <label>Bufor DD w USD <output for="dlq-dd"></output><input id="dlq-dd" type="range" value="2000" min="100" max="10000" step="100"></label>
+    </div>
+    <p id="dlq-profile"></p>
+    <canvas id="dlq-ushape" role="img" aria-label="Dzienny profil wariancji w sesji USA">Dzienny profil wariancji w sesji USA</canvas>
+    <p id="dlq-hit"></p>
+    <p>Benchmark Gaussa jako górna granica w spokojnym rynku to założenie edukacyjne. Skoki, luki i poślizg mogą zmienić wynik. Model obejmuje sesję 9:30 do 16:00 ET.</p>
+    <a class="dlq-primary" id="dlq-prop" href="{{ '/narzedzia/#c-prop' | relative_url }}">Przenieś do kalkulatora bufora</a>
+  </article>
+  <article>
+    <h2>FAKE-2</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <p>Martyngał GJR-GARCH z innowacjami t(6). Każda świeca składa się z 16 kroków. Strategia używa wyłącznie zamkniętych świec.</p>
+    <div class="dlq-row"><select id="dlq-strategy" aria-label="Strategia"><option>EMA</option><option>Donchian</option><option>RSI</option></select>
+    <button id="dlq-fake-run">Generuj FAKE-2</button></div>
+    <canvas id="dlq-candles" role="img" aria-label="Świece wokół granicy próby uczącej i testowej">Świece wokół granicy próby uczącej i testowej</canvas>
+    <div id="dlq-proof"></div>
+    <p>Wykres pokazuje fragment wokół podziału 70% IS i 30% OOS. Wynik to suma zwrotów z kosztem 2 pb za zmianę pozycji o jednostkę. Wartości empiryczne zmieniają się wraz z próbą.</p>
+  </article>
+</section>
+<section class="dlq-grid" hidden aria-label="Audit Suite">
+  <article>
+    <h2>Kalibracja prognoz</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <div class="dlq-row"><button id="dlq-good">Dobra kalibracja</button><button id="dlq-bad">Nadmierna pewność</button></div>
+    <label>CSV bez nagłówka, p oraz wynik 0 lub 1<textarea id="dlq-pairs" rows="4" maxlength="80000"></textarea></label>
+    <button id="dlq-cal-run">Oceń prognozy</button>
+    <svg id="dlq-reliability" role="img" aria-label="Kalibracja i przedziały Wilsona 95%"></svg>
+    <p>Na osi poziomej prognoza, na pionowej częstość zdarzeń z przedziałem Wilsona 95%. Każda odrębna prognoza tworzy grupę.</p>
+    <div id="dlq-cal"></div>
+  </article>
+  <article>
+    <h2>Deflated Sharpe Ratio</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <div class="dlq-fields">
+      <label>Sharpe okresu<input id="dlq-sr" type="number" value="0.15" min="-3" max="3" step="0.01"></label>
+      <label>Obserwacje<input id="dlq-n" type="number" value="252" min="2" max="100000" step="1"></label>
+      <label>Próby<input id="dlq-trials" type="number" value="50" min="1" max="100000" step="1"></label>
+      <label>Skośność<input id="dlq-skew" type="number" value="-0.3" min="-20" max="20" step="0.1"></label>
+      <label>Kurtoza surowa<input id="dlq-kurt" type="number" value="5" min="1" max="500" step="0.1"></label>
+      <label>Średnia korelacja<input id="dlq-rho" type="number" value="0.25" min="0" max="1" step="0.01"></label>
+      <label>Wariancja SR<input id="dlq-vsr" type="number" value="0.004" min="0" max="10" step="0.001"></label>
+    </div>
+    <div id="dlq-dsr"></div>
+    <p>Bailey i López de Prado (2014). Użyj Sharpe’a dla pojedynczego okresu i wariancji Sharpe’a między próbami. Liczbę prób korygujemy liniowo o średnią korelację. MinTRL dotyczy progu 95%.</p>
+  </article>
+  <article class="dlq-wide">
+    <h2>EOD Trailing DD</h2>
+    <div class="dlq-stamp" data-sources="" data-frequency="Symulacja lokalna">Symulacja lokalna</div>
+    <div class="dlq-fields">
+      <label>Ryzyko USD<input id="dlq-risk" type="number" value="250" min="10" max="5000" step="1"></label>
+      <label>DD w USD<input id="dlq-limit" type="number" value="2000" min="100" max="50000" step="1"></label>
+      <label>Cel w USD<input id="dlq-target" type="number" value="3000" min="100" max="50000" step="1"></label>
+      <label>Trafność %<input id="dlq-wr" type="number" value="48" min="0" max="100" step="1"></label>
+      <label>TP / SL<input id="dlq-rr" type="number" value="1.5" min="0.1" max="10" step="0.1"></label>
+      <label>Limit dnia<input id="dlq-dll" type="number" value="750" min="0" max="50000" step="1"></label>
+      <label>Konsystencja %<input id="dlq-cons" type="number" value="40" min="0" max="100" step="1"></label>
+      <label>Ogon %<input id="dlq-tail" type="number" value="1.5" min="0" max="100" step="0.1"></label>
+      <label>Reset USD<input id="dlq-fee" type="number" value="100" min="0" max="1000" step="1"></label>
+    </div>
+    <button id="dlq-mc-run" class="dlq-primary">Symuluj 2000 ścieżek</button>
+    <p>60 dni, 3 transakcje dziennie, koszt 12 USD. Ogon zastępuje zwykły wynik stratą 3R. Limit dnia przerywa handel do kolejnej sesji. Konsystencja ogranicza udział najlepszego dnia w zysku. Zero wyłącza daną regułę.</p>
+    <div class="dlq-charts"><canvas id="dlq-hist" role="img" aria-label="Histogram dni zaliczenia EOD">Histogram dni zaliczenia EOD</canvas><canvas id="dlq-curves" role="img" aria-label="Skumulowane prawdopodobieństwa zaliczenia">Skumulowane prawdopodobieństwa zaliczenia</canvas></div>
+    <div id="dlq-results"></div>
+    <p>Mediana obejmuje zaliczone ścieżki. Koszt resetów zakłada powtarzanie do zaliczenia, także po upływie czasu.</p>
+  </article>
+</section>
+<footer><p>OBSERVE_ONLY · Model edukacyjny. Godziny sesji pomijają święta i skrócone dni.</p>
+<details><summary>Źródła i stan danych</summary><div id="dlq-health"></div></details>
+<p id="dlq-credits"></p></footer>
+</div>

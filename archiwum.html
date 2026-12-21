@@ -15,6 +15,7 @@ permalink: /archiwum/
 <h1>Archiwum całego laboratorium</h1>
 <p class="dek">Wszystkie teksty w jednym miejscu: bieżące raporty z zamrożonych testów, kronika budowy systemu, notatki badawcze, kompendium dla każdego, eseje o AI i nauce oraz dawne analizy z czerwca 2026.</p>
 
+<p><a href="{{ '/odprawy/' | relative_url }}">Odprawy przed sesją</a> · <a href="{{ '/terminal/' | relative_url }}">Quant Terminal</a></p>
 <div class="archive-controls">
   <div class="archive-filters" role="group" aria-label="Filtruj według kategorii">
     <button type="button" class="filter-pill active" data-cat="all">Wszystkie <span class="pill-count">{{ site.posts | size }}</span></button>
@@ -23,6 +24,7 @@ permalink: /archiwum/
     <button type="button" class="filter-pill" data-cat="edukacja">Edukacja <span class="pill-count">{{ edu | size }}</span></button>
     <button type="button" class="filter-pill" data-cat="luzne">Luźne <span class="pill-count">{{ loose | size }}</span></button>
     <button type="button" class="filter-pill" data-cat="rozkminy">Rozkminy <span class="pill-count">{{ roz | size }}</span></button>
+    <button type="button" class="filter-pill" data-cat="odprawy">Odprawy <span class="pill-count">{{ site.posts | where: 'category', 'odprawy' | size }}</span></button>
     <button type="button" class="filter-pill" data-cat="analizy">Analizy <span class="pill-count">{{ ana | size }}</span></button>
   </div>
   <div class="archive-toolbar">

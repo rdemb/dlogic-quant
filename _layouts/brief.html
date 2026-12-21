@@ -1,0 +1,48 @@
+---
+layout: default
+---
+<article class="dlq-brief">
+  <a href="{{ '/odprawy/' | relative_url }}">Wszystkie odprawy</a>
+  <header class="dlq-brief-header">
+    <p>{{ page.mode | upcase }} · {{ page.date | date: '%d.%m.%Y' }} · OBSERVE_ONLY</p>
+    <h1>{{ page.title | escape }}</h1>
+    <p>{{ page.description | escape }}</p>
+  </header>
+  <h2>3 liczby przed sesją</h2>
+  <div class="dlq-kpis">
+    {% for k in page.kpis %}
+    <div>{{ k.label | escape }}<strong>{{ k.value | escape }}</strong><small>{{ k.stamp | escape }}</small></div>
+    {% endfor %}
+  </div>
+  {{ content }}
+  <aside>
+    <h2>Odprawa i Twój stop</h2>
+    <p>{{ page.model_note | escape }}</p>
+    <a id="dlq-brief-stop" href="{{ '/terminal/' | relative_url }}?view=physics&amp;sl={{ page.sl }}&amp;sigma={{ page.sigma }}&amp;duration=60">Sprawdź przeżywalność stopa</a>
+  </aside>
+  <section>
+    <h2>Udostępnij odprawę</h2>
+    <img src="{{ page.image | relative_url }}" alt="Karta odprawy z trzema liczbami i krzywą zmienności" width="1200" height="630">
+    <textarea readonly rows="6" id="dlq-copy" aria-label="Treść wpisu">{{ page.fb_copy | escape }}
+{{ page.url | absolute_url }}</textarea>
+    <div class="dlq-row">
+      <button id="dlq-copy-btn">Kopiuj wpis na Facebooka</button>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ page.url | absolute_url | url_encode }}" rel="noopener noreferrer">FB Sharer</a>
+      <a href="https://developers.facebook.com/tools/debug/?q={{ page.url | absolute_url | url_encode }}" rel="noopener noreferrer">FB Debugger</a>
+    </div>
+  </section>
+  <p>OBSERVE_ONLY · Materiał edukacyjny. Model nie uwzględnia wszystkich kosztów i ryzyk wykonania.</p>
+  <small>{{ page.attribution | escape }}</small>
+</article>
+<script>
+document.getElementById('dlq-copy-btn').onclick=async function(){
+  const field=document.getElementById('dlq-copy');
+  try{
+    await navigator.clipboard.writeText(field.value);
+    this.textContent='Skopiowano';
+  }catch{
+    field.select();
+    this.textContent='Zaznaczono tekst. Użyj Ctrl+C';
+  }
+};
+</script>

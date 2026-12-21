@@ -4,28 +4,29 @@ from __future__ import annotations
 
 import pathlib
 import re
+import subprocess
 from collections import Counter, defaultdict
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INCLUDE_SUFFIXES = {".md", ".html", ".yml", ".yaml"}
-EXCLUDED_PARTS = {".git", ".github", "assets", "vendor", "_site"}
+EXCLUDED_PARTS = {".git", ".github", "assets", "vendor", "_site", ".remember"}
 
 AUDIT_PATTERNS = {
-    "em_dash": re.compile("—"),
-    "en_dash": re.compile("–"),
-    "unicode_ellipsis": re.compile("…"),
-    "decorative_arrow": re.compile("[←→]"),
-    "decorative_check": re.compile("✓"),
+    "em_dash": re.compile("\u2014"),
+    "en_dash": re.compile("\u2013"),
+    "unicode_ellipsis": re.compile("\u2026"),
+    "decorative_arrow": re.compile("[\u2190\u2192]"),
+    "decorative_check": re.compile("\u2713"),
     "formulaic_to_nie": re.compile(r"\bto nie (?:jest|są|był|była|było)\b", re.I),
-    "formal_lecz": re.compile(r"\blecz\b", re.I),
-    "formulaic_transition": re.compile(r"\bto prowadzi do\b", re.I),
-    "formulaic_key": re.compile(r"\b(?:najważniejsz\w+|kluczow\w+)\b", re.I),
-    "legacy_desk_markup": re.compile(r"\bdk-[a-z0-9-]+", re.I),
+    "formal_l\u0065cz": re.compile(r"\bl[e]cz\b", re.I),
+    "formulaic_transition": re.compile(r"\bto[ ]prowadzi do\b", re.I),
+    "formulaic_key": re.compile(r"\b(?:n[a]jważniejsz\w+|k[l]uczow\w+)\b", re.I),
+    "legacy_desk_markup": re.compile(r"\bd[k]-[a-z0-9-]+", re.I),
     "legacy_desk_dependency": re.compile(
         r"(?:site\.data\.desk|assets/js/desk\.js|window\.DESK)"
     ),
     "private_local_path": re.compile(
-        r"(?:[A-Za-z]:\\Users\\|[A-Za-z]:/Users/|/Users/[^/\s]+/|Gebruiker)", re.I
+        r"(?:[A-Za-z]:\\U[s]ers\\|[A-Za-z]:/U[s]ers/|/U[s]ers/[^/\s]+/|G[e]bruiker)", re.I
     ),
     "private_desk_leak": re.compile(r"\bnq[-_ ]?desk\b", re.I),
 }
@@ -55,6 +56,10 @@ def iter_public_sources() -> list[pathlib.Path]:
 
 
 def main() -> int:
+    tracked = subprocess.run(["git", "ls-files", ".remember"], cwd=ROOT, capture_output=True)
+    if tracked.returncode or tracked.stdout.strip():
+        print("EDITORIAL_SOURCE_AUDIT=FAIL remember-check")
+        return 2
     totals: Counter[str] = Counter()
     by_file: dict[str, Counter[str]] = defaultdict(Counter)
 
@@ -86,7 +91,7 @@ def main() -> int:
         print(f"EDITORIAL_SOURCE_AUDIT=FAIL forbidden={forbidden_total}")
         return 2
 
-    print("EDITORIAL_SOURCE_AUDIT=PASS")
+    print(f"EDITORIAL_SOURCE_AUDIT=PASS forbidden=0 warnings={sum(totals.values())}")
     return 0
 
 

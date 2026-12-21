@@ -14,6 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <link rel="stylesheet" href="{{ '/assets/css/lab.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% if page.terminal_app or page.layout == 'brief' or page.url == '/odprawy/' %}
+<link rel="stylesheet" href="{{ '/assets/css/terminal.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% endif %}
+{% if page.terminal_app %}
+<script defer src="{{ '/assets/js/quant-core.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+<script defer src="{{ '/assets/js/terminal.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% endif %}
 {% if page.cinema_hero %}<script defer src="{{ '/assets/js/lab-cinema.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 {% if content contains '\(' or content contains '\[' or content contains 'math/tex' or page.math %}
 <script>
@@ -48,7 +55,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
       <a href="{{ '/edukacja/' | relative_url }}"{% if page.url == '/edukacja/' or page.url == '/slownik/' or page.category == 'edukacja' %} class="on"{% endif %}>Wiedza</a>
       <a href="{{ '/luzne-tematy/' | relative_url }}" class="nav-outside{% if world_kind == 'outside' or page.category == 'rozkminy' %} on{% endif %}">Poza wykresem</a>
       <a href="{{ '/brain/' | relative_url }}"{% if page.url == '/brain/' %} class="on"{% endif %}>Brain</a>
-      <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' %} class="on"{% endif %}>Narzędzia</a>
+      <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' or page.url == '/terminal/' %} class="on"{% endif %}>Narzędzia</a>
       <a href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} class="on"{% endif %}>Stan</a>
       <a href="{{ '/archiwum/' | relative_url }}"{% if page.url == '/archiwum/' or page.url == '/analizy/' or page.category == 'analizy' %} class="on"{% endif %}>Archiwum</a>
     </nav>
@@ -71,7 +78,9 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     <a href="{{ '/edukacja/' | relative_url }}"{% if page.url == '/edukacja/' or page.url == '/slownik/' or page.category == 'edukacja' %} class="on"{% endif %}>Wiedza</a>
     <a href="{{ '/luzne-tematy/' | relative_url }}"{% if world_kind == 'outside' or page.category == 'rozkminy' %} class="on"{% endif %}>Poza wykresem</a>
     <a href="{{ '/brain/' | relative_url }}"{% if page.url == '/brain/' %} class="on"{% endif %}>Second Brain (graf wiedzy)</a>
-    <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' %} class="on"{% endif %}>Narzędzia</a>
+    <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' or page.url == '/terminal/' %} class="on"{% endif %}>Narzędzia</a>
+    <a href="{{ '/terminal/' | relative_url }}"{% if page.terminal_app %} aria-current="page"{% endif %}>Quant Terminal</a>
+    <a href="{{ '/odprawy/' | relative_url }}"{% if page.url == '/odprawy/' %} aria-current="page"{% endif %}>Odprawy przed sesją</a>
     <a href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} class="on"{% endif %}>Stan projektu</a>
     <a href="{{ '/archiwum/' | relative_url }}"{% if page.url == '/archiwum/' or page.url == '/analizy/' or page.category == 'analizy' %} class="on"{% endif %}>Archiwum ({{ site.posts | size }})</a>
   </nav>
@@ -92,7 +101,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   </div>
 </div>
 
-<main{% if page.cinema_hero %} class="main-cinema"{% endif %}>{{ content }}</main>
+<main{% if page.terminal_wide %} class="dlq-main-terminal"{% elsif page.cinema_hero %} class="main-cinema"{% endif %}>{{ content }}</main>
 
 <script>
 (function(){
@@ -300,6 +309,8 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   if(!pal || !cmdIn || !cmdRes) return;
   var postsIdx=null, loading=false, selIdx=0;
   var quickLinks=[
+    {title:'Quant Terminal',sub:'Sesje, zmienność, przeżywalność stopa',meta:'/terminal/',url:'{{ "/terminal/" | relative_url }}'},
+    {title:'Odprawy przed sesją',sub:'Londyn, Nowy Jork i tydzień',meta:'/odprawy/',url:'{{ "/odprawy/" | relative_url }}'},
     {title:'Mapa prawdy (Stan projektu)',sub:'Co zadziałało, dlaczego H1 odpadł i co blokuje start na żywo',meta:'/status/',url:'{{ "/status/" | relative_url }}'},
     {title:'D-LOGIC Chronicle #10',sub:'Dlaczego odrzuciliśmy pierwszy pomysł na nowych zamrożonych danych',meta:'CHRONICLE',url:'{{ "/2026/12/06/falsyfikacja-na-zamrozonym-oos-kandydat-h1-odrzucony/" | relative_url }}'},
     {title:'Second Brain: graf wiedzy',sub:'Wszystkie publikacje, etapy dowodów, cytowania i połączenia między tematami',meta:'/brain/',url:'{{ "/brain/" | relative_url }}'},
@@ -338,18 +349,26 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
       var hay=normSearch((it.title||'')+' '+(it.eyebrow||'')+' '+(it.tags||'')+' '+(it.desc||'')+' '+(it.cat||'')+' '+(it.url||''));
       return terms.every(function(t){return hay.indexOf(t)>=0;});
     }).slice(0,24);
-    html+='<div class="cmd-group-label">Publikacje ('+hits.length+')</div>';
-    if(!hits.length){
-      html+='<div class="cmd-item-sub" style="padding:10px">Brak pasujących publikacji.</div>';
-    }else{
-      hits.forEach(function(it,idx){
-        html+='<a class="cmd-item'+(idx===0?' selected':'')+'" href="'+escHtml(it.url)+'">'
-          +'<span class="cmd-item-main"><span class="cmd-item-title">'+escHtml(it.title)+'</span>'
-          +(it.desc?'<span class="cmd-item-sub">'+escHtml(it.desc)+'</span>':'')+'</span>'
-          +'<span class="cmd-item-meta">'+escHtml(it.date)+'</span></a>';
-      });
+    cmdRes.replaceChildren();
+    function part(parent,tag,cls,label){
+      var el=doc.createElement(tag);
+      el.className=cls;
+      el.textContent=label||'';
+      parent.appendChild(el);
+      return el;
     }
-    cmdRes.innerHTML=html;
+    part(cmdRes,'div','cmd-group-label','Publikacje ('+hits.length+')');
+    if(!hits.length) part(cmdRes,'div','cmd-item-sub','Brak pasujących publikacji.');
+    hits.forEach(function(it,idx){
+      var url=new URL(it.url,location.origin);
+      if(url.origin!==location.origin) return;
+      var link=part(cmdRes,'a','cmd-item'+(idx===0?' selected':''));
+      link.href=url.href;
+      var main=part(link,'span','cmd-item-main');
+      part(main,'span','cmd-item-title',it.title);
+      if(it.desc) part(main,'span','cmd-item-sub',it.desc);
+      part(link,'span','cmd-item-meta',it.date);
+    });
     selIdx=0;
   }
 
@@ -436,6 +455,8 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
           <li><a href="{{ '/prop-trading/' | relative_url }}">Prop Trading i Nasdaq</a></li>
           <li><a href="{{ '/brain/' | relative_url }}">Second Brain (graf wiedzy)</a></li>
           <li><a href="{{ '/slownik/' | relative_url }}">Słownik pojęć</a></li>
+          <li><a href="{{ '/terminal/' | relative_url }}">Quant Terminal</a></li>
+          <li><a href="{{ '/odprawy/' | relative_url }}">Odprawy przed sesją</a></li>
           <li><a href="{{ '/narzedzia/' | relative_url }}">Kalkulatory badawcze</a></li>
           <li><a href="{{ '/archiwum/' | relative_url }}">Archiwum ({{ site.posts | size }})</a></li>
           <li><a href="{{ '/analizy/' | relative_url }}">Archiwum analiz (06.2026)</a></li>

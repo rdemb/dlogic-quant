@@ -153,7 +153,7 @@ cinema_hero: true
     {% assign shown_lab = 0 %}
     {% for post in site.posts %}
       {% assign pcat = post.category | default: "analizy" %}
-      {% if pcat != "luzne" and pcat != "analizy" and post.series != "warsztat-mnq-2026" and shown_lab < 5 %}
+      {% if pcat != "luzne" and pcat != "odprawy" and pcat != "analizy" and post.series != "warsztat-mnq-2026" and shown_lab < 5 %}
       <li class="post-card spotlight" style="--n:{{ shown_lab }}">
         <div class="post-card-meta">
           <span>{{ post.date | date: "%Y-%m-%d" }}</span>
@@ -199,6 +199,7 @@ cinema_hero: true
 <div class="section-head has-actions reveal">
   <h2>Narzędzia i fundamenty</h2>
   <div class="section-head-actions">
+    <a class="brain-pill" href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>
     <a class="brain-pill" href="{{ '/brain/' | relative_url }}"><i aria-hidden="true"></i>Second Brain: graf wiedzy</a>
     <a href="{{ '/archiwum/' | relative_url }}">Pełne archiwum ({{ site.posts | size }})</a>
   </div>
@@ -206,8 +207,8 @@ cinema_hero: true
 <div class="bento reveal">
   <a class="bento-card b-wide spotlight" href="{{ '/narzedzia/' | relative_url }}">
     <div class="bento-copy">
-      <h3>Narzędzia i kalkulatory</h3>
-      <p>Konta fundowane, procent składany, dobór stawki, odporność na przypadek, wielkość pozycji i odrabianie strat. Wszystko liczy się w Twojej przeglądarce.</p>
+      <h3>Kalkulatory i Quant Terminal</h3>
+      <p>Siedem kalkulatorów ryzyka i przejście do Terminala z symulatorem stopa oraz audytem prognoz. Wszystko liczy się w Twojej przeglądarce.</p>
       <span class="go">Otwórz kalkulatory</span>
     </div>
     <svg class="bento-viz" viewBox="0 0 340 150" aria-hidden="true" focusable="false">

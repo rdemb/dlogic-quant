@@ -1,0 +1,42 @@
+---
+layout: default
+title: Odprawy przed sesją
+permalink: /odprawy/
+description: Trzy liczby, kalendarz ryzyk i lokalny model stopa na tydzień, Londyn i Nowy Jork.
+---
+<div class="dlq-brief">
+  <header>
+    <h1>Odprawy przed sesją</h1>
+    <p>Trzy liczby, terminy publikacji w czasie polskim i scenariusz do sprawdzenia w <a href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>.</p>
+  </header>
+  <div class="dlq-row" id="dlq-filter" role="group" aria-label="Sesja">
+    <button data-mode="" aria-pressed="true">Wszystkie</button>
+    <button data-mode="ldn" aria-pressed="false">LDN</button>
+    <button data-mode="ny" aria-pressed="false">NY</button>
+    <button data-mode="weekly" aria-pressed="false">WEEKLY</button>
+  </div>
+  <div class="dlq-list">
+    {% for p in site.posts %}{% if p.category == 'odprawy' %}
+    <a data-brief="{{ p.mode | escape }}" href="{{ p.url | relative_url }}">
+      <img src="{{ p.image | relative_url }}" alt="" width="1200" height="630" loading="lazy">
+      <small>{{ p.date | date: '%d.%m.%Y' }} · {{ p.mode | upcase }}</small>
+      <h2>{{ p.title | escape }}</h2>
+      <p>{{ p.description | escape }}</p>
+    </a>
+    {% endif %}{% endfor %}
+  </div>
+  <p id="dlq-empty" hidden role="status">Brak odpraw dla tej sesji.</p>
+</div>
+<script>
+(function(){
+  const tabs=document.querySelectorAll('#dlq-filter button');
+  const rows=Array.from(document.querySelectorAll('[data-brief]'));
+  function filter(tab){
+    tabs.forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+    rows.forEach(a=>{a.hidden=Boolean(tab.dataset.mode && a.dataset.brief!==tab.dataset.mode);});
+    document.getElementById('dlq-empty').hidden=rows.some(a=>!a.hidden);
+  }
+  tabs.forEach(b=>b.onclick=()=>filter(b));
+  filter(tabs[0]);
+})();
+</script>

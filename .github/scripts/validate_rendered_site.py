@@ -10,26 +10,26 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
 FORBIDDEN_SYMBOLS = {
-    "em dash": "—",
-    "en dash": "–",
-    "Unicode ellipsis": "…",
-    "right arrow": "→",
-    "left arrow": "←",
-    "check mark": "✓",
+    "em dash": "\u2014",
+    "en dash": "\u2013",
+    "Unicode ellipsis": "\u2026",
+    "right arrow": "\u2192",
+    "left arrow": "\u2190",
+    "check mark": "\u2713",
 }
 FORBIDDEN_EXACT_PATHS = {
-    ".gitignore",
+    ".gitignore", "requirements.txt", "Gemfile", "Gemfile.lock",
     "_config.yml",
     "EDITORIAL_STYLE.md",
     "README.md",
 }
 FORBIDDEN_TOP_LEVEL_DIRS = {
-    ".github",
+    ".github", ".remember", ".git", "scripts", "tests", "node_modules",
     "tools",
     "vendor",
 }
 FORBIDDEN_SUFFIXES = {
-    ".bat",
+    ".bat", ".toml", ".pyc", ".ps1", ".pem", ".key", ".sqlite", ".log", ".ipynb", ".bak", ".csv",
     ".env",
     ".md",
     ".py",
@@ -65,7 +65,9 @@ class DocumentParser(HTMLParser):
         if tag.lower() == "a" and anchor_name and anchor_name != element_id:
             self.document.ids[anchor_name] += 1
 
-        for attribute in ("href", "src"):
+        if tag == "meta" and values.get("property") == "og:image":
+            self.document.references.append((line, tag, "content", values.get("content") or ""))
+        for attribute in ("href", "src", "data-src", "data-cross", "data-calendar"):
             value = values.get(attribute)
             if value:
                 self.document.references.append(
@@ -80,13 +82,13 @@ def parse_document(path: pathlib.Path) -> Document:
     return parser.document
 
 
-def strip_baseurl(path: str, baseurl: str) -> str:
+def strip_baseurl(path: str, baseurl: str) -> str | None:
     normalized = "/" + baseurl.strip("/") if baseurl.strip("/") else ""
     if normalized and path == normalized:
         return "/"
     if normalized and path.startswith(normalized + "/"):
         return path[len(normalized):]
-    return path
+    return None if normalized and path.startswith("/") else path
 
 
 def resolve_local_target(
@@ -99,6 +101,8 @@ def resolve_local_target(
     decoded = unquote(url_path)
     if decoded.startswith("/"):
         decoded = strip_baseurl(decoded, baseurl)
+        if decoded is None:
+            return None
         candidate = root / decoded.lstrip("/")
     else:
         candidate = source.parent / decoded
@@ -156,6 +160,8 @@ def main() -> int:
             failures.append(f"publication-boundary | leaked artifact: {relative}")
 
     html_files = [path for path in all_files if path.suffix.lower() == ".html"]
+    if not html_files:
+        failures.append("empty-build")
     documents: dict[pathlib.Path, Document] = {}
 
     for path in html_files:
@@ -181,6 +187,11 @@ def main() -> int:
     for source_path, document in documents.items():
         source_relative = source_path.relative_to(root).as_posix()
         for line, tag, attribute, raw_value in document.references:
+            if tag == "meta":
+                raw_value = urlsplit(raw_value).path
+                if not raw_value or raw_value.endswith("/"):
+                    failures.append(f"invalid og:image | {source_relative}:{line}")
+                    continue
             if not raw_value or raw_value == "#":
                 continue
 

@@ -6,6 +6,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -13,7 +18,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "${{ github.event_name == 'pull_request' && format('site-validation-{0}', github.ref) || 'pages' }}"
+  group: "${{ inputs.revision && format('validate-{0}', inputs.revision) || github.event_name == 'pull_request' && format('site-validation-{0}', github.ref) || 'pages' }}"
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -23,13 +28,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
 
       - name: Validate public source content
         run: |
           python3 -m py_compile \
             .github/scripts/validate_editorial.py \
-            .github/scripts/validate_rendered_site.py
+            .github/scripts/validate_rendered_site.py \
+            .github/scripts/validate_security_boundary.py \
+            .github/scripts/verify_local_prebuild.py \
+            .github/scripts/brief_engine/generate_brief.py \
+            .github/scripts/market_pipeline/quant_stats.py \
+            .github/scripts/market_pipeline/update_market_data.py
           python3 .github/scripts/validate_editorial.py
+          python3 .github/scripts/validate_security_boundary.py
+          python3 .github/scripts/test_quant_math.py
+          node --check assets/js/quant-core.js
+          node --check assets/js/terminal.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
