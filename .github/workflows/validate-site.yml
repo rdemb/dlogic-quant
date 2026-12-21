@@ -6,19 +6,13 @@ on:
     branches:
       - main
   workflow_dispatch:
-  workflow_call:
-    inputs:
-      revision:
-        type: string
-        required: true
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
-  group: "${{ inputs.revision && format('validate-{0}', inputs.revision) || github.event_name == 'pull_request' && format('site-validation-{0}', github.ref) || 'pages' }}"
+  group: "${{ github.event_name == 'pull_request' && format('site-validation-{0}', github.ref) || 'pages' }}"
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -29,8 +23,31 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
+
+      - name: Set up Python
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Refresh market data
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: |
+          python3 .github/scripts/market_pipeline/update_market_data.py
+          PYTHONPATH=.github/scripts python3 - <<'PY'
+          from market_pipeline.update_market_data import FRED, read
+          status = read("health")["source_status"]
+          failed = [series for series in FRED if status[series]["status"] != "ok"]
+          if failed:
+              raise SystemExit("FRED refresh failed for " + ", ".join(failed))
+          PY
+
+      - name: Verify protected data
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: git diff --exit-code HEAD -- _data/truth.yml
 
       - name: Validate public source content
         run: |
@@ -71,6 +88,10 @@ jobs:
 
   deploy:
     needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
