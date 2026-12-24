@@ -11,11 +11,12 @@ import os
 import re
 import sys
 import time
+from bisect import bisect_left, bisect_right, insort
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from statistics import correlation, linear_regression, mean, median
+from statistics import NormalDist, linear_regression, mean, median
 from urllib.parse import quote, urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
@@ -39,6 +40,9 @@ SOURCES = {
     "TAPE": "https://finance.yahoo.com/quote/NQ=F",
     "UNIVERSE": "https://finance.yahoo.com/markets/",
     "CALIBRATION": "https://fred.stlouisfed.org/series/NASDAQ100",
+    "FORECAST": "https://fred.stlouisfed.org/series/NASDAQ100",
+    "CLOCK": "https://finance.yahoo.com/quote/NQ=F",
+    "TURBULENCE": "https://finance.yahoo.com/markets/",
     "COT": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
     "COMPANIES": "https://www.sec.gov/search-filings",
     "GEO": "https://www.gdeltproject.org/",
@@ -210,7 +214,7 @@ def growth(facts):
 
 
 # ---------- Kalibracja: ile razy model miał rację ----------
-def calibrate(ndx, vols, quantiles=401):
+def calibrate(ndx, vols):
     """Sprawdza na pełnej historii, jak często NDX mieścił się w przedziale wyznaczonym przez VXN."""
     vxn = vols["VXN"]
     days = sorted(set(ndx) & set(vxn))
@@ -242,20 +246,6 @@ def calibrate(ndx, vols, quantiles=401):
         d = sum((a-m)**2 for a in x)
         return [round(sum((a-m)*(b-m) for a, b in zip(x, x[k:]))/d, 4) for k in range(1, 61)]
 
-    # Turniej prognoz zmienności na 5 następnych sesji. Żadna reguła nie ma parametrów dopasowanych do tych danych.
-    ewma = [r[0]**2]
-    for x in r:
-        ewma.append(.94*ewma[-1]+.06*x*x)
-    race = []
-    for i in range(63, len(price)-5, 5):
-        real = math.sqrt(252*mean(x*x for x in r[i:i+5]))
-        if real:
-            race.append((real, sigma[i], math.sqrt(252*mean(x*x for x in r[i-20:i])), math.sqrt(252*ewma[i])))
-    logs = [[math.log(x[j]) for x in race] for j in range(4)]
-    forecasts = [dict(name=name, r2=round(correlation(logs[0], logs[j])**2, 3),
-                      bias=round(math.sqrt(mean(x[j]**2 for x in race)/mean(x[0]**2 for x in race)), 3),
-                      qlike=round(mean((x[0]/x[j])**2-2*math.log(x[0]/x[j])-1 for x in race), 3))
-                 for j, name in enumerate(("VXN", "RV20", "EWMA 0,94"), 1)]
     rv20 = {days[i]: 100*math.sqrt(252*mean(x*x for x in r[i-20:i])) for i in range(20, len(days))}
     ranks = {"VIX": vols["VIX"], "VXN": vxn, "VVIX": vols["VVIX"], "SKEW": vols["SKEW"], "RV20": rv20,
              "TERM": {d: vols["VIX"][d]/v for d, v in vols["VIX3M"].items() if d in vols["VIX"]},
@@ -263,9 +253,274 @@ def calibrate(ndx, vols, quantiles=401):
     ranks = {k: [float(f"{x:.4g}") for x in pick([v for d, v in rows.items() if d >= days[0]], 101)] for k, rows in ranks.items()}
     logv = [math.log(v) for v in sigma]
     slope = linear_regression(logv[:-1], logv[1:]).slope
-    return dict(as_of=days[-1], since=days[0], n=len(days), cover=cover, z=[round(x, 3) for x in pick(z(1), quantiles)],
+    return dict(as_of=days[-1], since=days[0], n=len(days), cover=cover,
                 memory=dict(ret=memory(r), size=memory([abs(x) for x in r]), noise=round(1.96/math.sqrt(len(r)), 4)),
-                race=dict(n=len(race), rows=forecasts), ranks=ranks, halflife=round(math.log(.5)/math.log(slope), 1))
+                ranks=ranks, halflife=round(math.log(.5)/math.log(slope), 1))
+
+
+# ---------- Silnik prognozy: zakres, który poprawia się na własnych pomyłkach ----------
+# Od tego dnia reguły silnika się nie zmieniają, więc późniejsze wyniki są testem do przodu.
+FROZEN = "2026-12-24"
+HORIZONS = (1, 5, 21)
+STEP, LIMIT, BURN = .01, .5, 504
+# Gęstsze kwantyle w ogonach: dalekie krachy mają zostać rzadkie także po interpolacji.
+TAIL = [0, .0005, .001, .002, .003, .005, .0075, .01, .015, .02, .03, .04]
+GRID = TAIL+[i/100 for i in range(5, 96)]+[round(1-u, 4) for u in reversed(TAIL)]
+LEVELS = [i/100 for i in range(1, 100)]
+GAUSS = [NormalDist().inv_cdf(u) for u in LEVELS]
+
+
+def solve(a, b):
+    """Układ równań metodą Gaussa z wyborem elementu głównego."""
+    n, m = len(b), [[*row, y] for row, y in zip(a, b, strict=True)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(m[k][i]))
+        m[i], m[p] = m[p], m[i]
+        for k in range(i+1, n):
+            f = m[k][i]/m[i][i]
+            m[k] = [x-f*y for x, y in zip(m[k], m[i])]
+    x = [0.]*n
+    for i in reversed(range(n)):
+        x[i] = (m[i][n]-sum(m[i][k]*x[k] for k in range(i+1, n)))/m[i][i]
+    return x
+
+
+def fit_variance(rows, y, start):
+    """Regresja gamma z łącznikiem logarytmicznym. Minimalizuje błąd QLIKE prognozy wariancji."""
+    size, b = len(start), list(start)
+    gram = [[sum(r[i]*r[j] for r in rows) for j in range(size)] for i in range(size)]
+    for _ in range(40):
+        pull = [0.]*size
+        for r, v in zip(rows, y):
+            e = v*math.exp(-sum(c*x for c, x in zip(b, r)))-1
+            for i in range(size):
+                pull[i] += r[i]*e
+        move = [max(-1, min(1, d)) for d in solve(gram, pull)]
+        b = [c+d for c, d in zip(b, move)]
+        if max(map(abs, move)) < 1e-7:
+            break
+    return b
+
+
+def quantile(ordered, u):
+    """Kwantyl z liniową interpolacją z posortowanej listy."""
+    at = u*(len(ordered)-1)
+    i = min(int(at), len(ordered)-2)
+    return ordered[i]+(at-i)*(ordered[i+1]-ordered[i])
+
+
+def crps(quantiles, x):
+    """Błąd całego rozkładu: średnia strata kwantylowa z 99 poziomów."""
+    return 2*mean((u if x >= q else u-1)*(x-q) for u, q in zip(LEVELS, quantiles))
+
+
+def robust_t(gap, lag):
+    """Statystyka t średniej różnicy z poprawką Neweya-Westa na nachodzące okna."""
+    n, m = len(gap), mean(gap)
+    x = [v-m for v in gap]
+    s = sum(v*v for v in x)/n
+    for k in range(1, lag+1):
+        s += 2*(1-k/(lag+1))*sum(a*b for a, b in zip(x[k:], x))/n
+    return round(m/math.sqrt(s/n), 1) if s > 0 else None
+
+
+def forecast(ndx, vxn, ohlc):
+    """Prognoza rozkładu NDX. Każdy dzień oceniamy wyłącznie na podstawie tego, co było wtedy znane.
+
+    Skala dnia to exp(b0 + b1 ln VXN + b2 ln RV5) dopasowana raz w roku na danych sprzed tego roku. Kształt to przeszłe
+    reszty bez średniej, więc prognoza nie wskazuje kierunku. Skala rośnie po pudle i maleje po trafieniu (Gibbs i Candes, 2021).
+    """
+    every = sorted(ndx)
+    place, close = {d: i for i, d in enumerate(every)}, [ndx[d] for d in every]
+    r = [0.]+[math.log(b/a) for a, b in zip(close, close[1:])]
+    total = [0.]
+    for x in r:
+        total.append(total[-1]+x*x)
+
+    def realized(i, n):
+        return math.sqrt(252*(total[i+1]-total[i+1-n])/n)
+    days = [d for d in sorted(set(ndx) & set(vxn)) if place[d] >= 5]
+    at = [place[d] for d in days]
+    level = [vxn[d]/100 for d in days]
+    rows = [(1., math.log(v), math.log(max(realized(i, 5), .01))) for v, i in zip(level, at)]
+    years = [int(d[:4]) for d in days]
+    out, issued, race = {}, {}, None
+    for h in HORIZONS:
+        root = math.sqrt(h/252)
+        known = sum(i+h < len(every) for i in at)
+        result = [math.log(close[i+h]/close[i]) for i in at[:known]]
+        target = [252*(total[i+h+1]-total[i+1])/h for i in at[:known]]
+        sigma, b = [None]*len(days), [0., 2., 0.]
+        for year in range(years[0]+4, years[-1]+1):
+            cut = years.index(year)
+            train = [j for j in range(cut) if at[j]+h <= at[cut]-1]
+            b = fit_variance([rows[j] for j in train], [target[j] for j in train], b)
+            for j in range(cut, len(days)):
+                if years[j] != year:
+                    break
+                sigma[j] = math.exp(sum(c*x for c, x in zip(b, rows[j]))/2)*root
+        first = next(j for j, s in enumerate(sigma) if s)
+        past, high, low = [], [], []
+        drift, scale, ready, score, pit = 0., 0., first, [], [0]*20
+        bands, touch = {}, {x: [0, 0, 0, 0] for x in (.5, 1, 1.5)}
+        for j in range(first, len(days)):
+            # Najpierw rozliczamy prognozy, których wynik dzisiaj poznaliśmy.
+            while ready < known and at[ready]+h <= at[j]:
+                z = result[ready]/sigma[ready]
+                if ready in bands:
+                    lo, hi = bands[ready][:2]
+                    scale = max(-LIMIT, min(LIMIT, scale+STEP*((not lo < result[ready] < hi)-.32)))
+                insort(past, z)
+                drift += (z-drift)/len(past)
+                span = [ohlc.get(every[at[ready]+k]) for k in range(1, h+1)] if ohlc else [None]
+                if all(span):
+                    # Najwyższy i najniższy punkt okna po odjęciu średniego dryfu.
+                    base_, lean = close[at[ready]], drift*sigma[ready]/h
+                    insort(high, max(math.log(p[0]/base_)-lean*k for k, p in enumerate(span, 1))/sigma[ready])
+                    insort(low, min(math.log(p[1]/base_)-lean*k for k, p in enumerate(span, 1))/sigma[ready])
+                ready += 1
+            if len(past) < BURN:
+                continue
+            size = math.exp(scale)*sigma[j]
+            bands[j] = [size*(quantile(past, u)-drift) for u in (.16, .84, .025, .975)]
+            if h == 1:
+                issued[days[j]] = size
+            if j >= known:
+                continue
+            x, plain = result[j], level[j]*root
+            own = [size*(quantile(past, u)-drift) for u in LEVELS]
+            pit[min(19, int(20*bisect_right(past, x/size+drift)/len(past)))] += 1
+            score.append((j, bands[j][0] < x < bands[j][1], bands[j][2] < x < bands[j][3], crps(own, x), crps([plain*g for g in GAUSS], x), abs(x) < plain))
+            if len(high) > BURN and j % h == 0 and all(span := [ohlc.get(every[at[j]+k]) for k in range(1, h+1)]):
+                top, bottom = (math.log(f(p[i] for p in span)/close[at[j]]) for i, f in ((0, max), (1, min)))
+                for k, sums in touch.items():
+                    # Góra i dół razem, więc wynik nie zależy od kierunku.
+                    sums[0] += (top >= k*size)+(bottom <= -k*size)
+                    sums[1] += 1-bisect_right(high, k)/len(high)+bisect_right(low, -k)/len(low)
+                    sums[2] += 4*(1-NormalDist().cdf(k*size/plain))
+                    sums[3] += 2
+        gap = [g-e for *_, e, g, _ in score]
+        fresh = [s for s in score if days[s[0]] >= FROZEN]
+        out[h] = dict(size=round(size, 6), q=[round(size*(quantile(past, u)-drift), 5) for u in GRID],
+                      hi=[round(size*quantile(high, u), 5) for u in GRID] if len(high) > BURN else None,
+                      lo=[round(size*quantile(low, u), 5) for u in GRID] if len(low) > BURN else None,
+                      n=len(score), since=days[score[0][0]], one=round(mean(s[1] for s in score), 4), two=round(mean(s[2] for s in score), 4),
+                      plain=round(mean(s[5] for s in score), 4), last=[sum(s[1] for s in score[-250:]), len(score[-250:])], live=[sum(s[1] for s in fresh), len(fresh)],
+                      pit=[round(20*v/len(score), 3) for v in pit],
+                      gain=round(1-mean(s[3] for s in score)/mean(s[4] for s in score), 4), t=robust_t(gap, max(10, 2*h)),
+                      touch=[dict(x=k, real=round(a/n, 3), own=round(b_/n, 3), plain=round(c/n, 3)) for k, (a, b_, c, n) in touch.items() if n],
+                      trail=[[every[at[j]+h], *(round(close[at[j]]*math.exp(v), 1) for v in bands[j][:2])] for j in list(bands)[-60-h:] if j < known])
+        if h == 5:
+            race = tournament(score, days, level, [realized(i, 20) if i >= 20 else None for i in at], [realized(i, 5) for i in at], result, at, h)
+    return dict(as_of=days[-1], frozen=FROZEN, u=GRID, h=out, race=race), issued
+
+
+def tournament(score, days, level, month, week, result, at, h):
+    """Te same okna bez wspólnych sesji dla czterech metod. Ostatnia szuka stu najbardziej podobnych dni z przeszłości."""
+    root, table = math.sqrt(h/252), {k: [] for k in ("own", "vxn", "rv", "twin")}
+    traits = [tuple(map(math.log, (v, m, max(w, .01)))) if m else None for v, m, w in zip(level, month, week)]
+    for j, one, two, own, plain, inside in score[::h]:
+        x = result[j]
+        table["own"].append((own, one, two))
+        table["vxn"].append((plain, inside, abs(x) < 1.96*level[j]*root))
+        table["rv"].append((crps([month[j]*root*g for g in GAUSS], x), abs(x) < month[j]*root, abs(x) < 1.96*month[j]*root))
+        a, b, c = traits[j]
+        near = sorted(((p[0]-a)**2+(p[1]-b)**2+(p[2]-c)**2, k) for k, p in enumerate(traits[:j]) if p and at[k]+h <= at[j])[:100]
+        found = sorted(result[k] for _, k in near)
+        shift = mean(found)
+        q = [quantile(found, u)-shift for u in LEVELS]
+        table["twin"].append((crps(q, x), q[15] < x < q[83], quantile(found, .025)-shift < x < quantile(found, .975)-shift))
+    base_ = [row[0] for row in table["vxn"]]
+    return dict(n=len(base_), rows=[dict(id=k, crps=round(1e4*mean(r[0] for r in rows), 1), gain=round(1-mean(r[0] for r in rows)/mean(base_), 4),
+                                         t=None if k == "vxn" else robust_t([g-r[0] for g, r in zip(base_, rows)], 0),
+                                         one=round(mean(r[1] for r in rows), 3), two=round(mean(r[2] for r in rows), 3)) for k, rows in table.items()])
+
+
+# ---------- Doba NQ: kiedy rynek naprawdę się rusza ----------
+# Tyle ostatnich sesji ustala, jak szeroki jest ruch w danej godzinie wobec prognozy dnia.
+RECENT = 120
+
+
+def parse_bars(obj, now):
+    chart = obj["chart"]["result"][0]
+    quote = chart["indicators"]["quote"][0]
+    days = {}
+    done = now.astimezone(NY)-timedelta(hours=17)
+    for t, first, last in zip(chart["timestamp"], quote["open"], quote["close"], strict=True):
+        if first and last:
+            moment = datetime.fromtimestamp(t, NY)
+            # Doba kontraktu zaczyna się o 18:00 ET poprzedniego dnia.
+            minute = (moment.hour*60+moment.minute-1080) % 1440
+            days.setdefault(moment.date()+timedelta(days=moment.hour >= 18), {})[minute] = (first, last)
+    return {d: rows for d, rows in sorted(days.items()) if d <= done.date() and is_session(d) and close_time(d) == 16}
+
+
+def clock(hourly, fine, issued):
+    """Udział każdej półgodziny w wariancji doby. Godziny z dwóch lat, podział godziny na pół ze świec 5 minut."""
+    order = sorted(issued)
+
+    def size(d):
+        """Prognoza z poprzedniego dnia, czyli skala, której ten dzień jeszcze nie znał."""
+        i = bisect_right(order, (d-timedelta(days=1)).isoformat())
+        return issued[order[i-1]] if i else None
+
+    def shares(days, width, need):
+        # Dzielimy przez prognozę, a nie przez sumę dnia, bo suma zaniża najgorętsze godziny.
+        table = []
+        for d, rows in days.items():
+            if len(rows) >= need and (scale := size(d)):
+                table.append([sum((math.log(rows[m][1]/rows[m][0])/scale)**2 for m in range(k, k+width, 5) if m in rows) for k in range(0, 1380, width)])
+        # Najbardziej skrajny 1% dni przycinamy, aby jeden dzień nie ustawiał całej doby.
+        part = [mean(min(v, cap) for v in c) for c in zip(*table) for cap in [quantile(sorted(c), .99)]] if len(table) > 1 else [0]
+        return [v/(sum(part) or 1) for v in part], len(table)
+    hours, n = shares(hourly, 60, 22)
+    halves, m = shares(fine, 30, 260)
+    if n < 250 or m < 30:
+        raise ValueError("not enough sessions")
+    split = [hours[i//2]*halves[i]/((halves[i-i % 2]+halves[i-i % 2+1]) or 1) for i in range(46)]
+    split = [v/sum(split) for v in split]
+    # Ruch w jednostkach prognozy z poprzedniego dnia i pierwiastka z udziału: osobno dla godziny i dla drogi do 16:00 ET.
+    single, rest = [[] for _ in range(23)], [[] for _ in range(22)]
+    for d, rows in hourly.items():
+        scale = size(d)
+        if not scale or 1260 not in rows:
+            continue
+        for k in range(23):
+            if 60*k in rows:
+                first, last = rows[60*k]
+                for table, end, part in ((single, last, split[2*k:2*k+2]), (rest, rows[1260][1], split[2*k:44])):
+                    if k < len(table):
+                        table[k].append(abs(math.log(end/first))/(scale*math.sqrt(sum(part))))
+    if min(map(len, single)) < 200:
+        raise ValueError("no matching forecasts")
+
+    def limit(rows):
+        return quantile(sorted(rows[-RECENT:]), .68)
+
+    def walk(table):
+        # Każdy dzień oceniamy współczynnikiem z wcześniejszych sesji.
+        return round(mean(c[i] < limit(c[:i]) for c in table for i in range(RECENT+30, len(c))), 3)
+    return dict(as_of=max(hourly).isoformat(), sessions=n, fine=m, recent=RECENT, share=[round(v, 5) for v in split],
+                hour=[round(limit(c), 3) for c in single], rest=[round(limit(c), 3) for c in rest], check=[walk(single), walk(rest)])
+
+
+# ---------- Turbulencja: czy dzień był zwykły ----------
+def turbulence(rows, days, names, window=500, keep=250):
+    """Kwadrat odległości Mahalanobisa (Kritzman i Li, 2010): jak nietypowy był układ ruchów wszystkich rynków naraz.
+
+    Macierz kowariancji pochodzi z 500 wcześniejszych sesji, odświeża się co 21 sesji i jest w 10% ściągnięta do przekątnej.
+    """
+    size, out, base_, whole = len(names), [], None, None
+    for i in range(window, len(rows)):
+        if base_ is None or (i-window) % 21 == 0:
+            part = list(zip(*rows[i-window:i]))
+            part = [[v-m for v in c] for c, m in zip(part, map(mean, part))]
+            base_ = [[sum(map(float.__mul__, a, b))/window*(1 if p == q else .9) for q, b in enumerate(part)] for p, a in enumerate(part)]
+        whole = [x*y/size for x, y in zip(rows[i], solve(base_, rows[i]))]
+        out.append(sum(whole))
+    order, top = sorted(out), sorted(range(size), key=lambda k: -whole[k])[:3]
+    return dict(as_of=days[-1], n=len(out), markets=size, top=[names[k] for k in top],
+                rows=[[d, round(bisect_left(order, v)/len(out), 3)] for d, v in list(zip(days[window:], out))[-keep:]])
 
 
 def event_power(ndx, dates):
@@ -343,23 +598,38 @@ def get_curve(now):
     return dict(as_of=max(series["DGS10"]), dates=days, series={k: [v.get(d) for d in days] for k, v in series.items()})
 
 
-def get_tape(now):
-    start = int((now-timedelta(days=45)).timestamp())
-    url = ("https://query1.finance.yahoo.com/v8/finance/chart/NQ%3DF"
-           f"?interval=5m&includePrePost=true&period1={start}&period2={int(now.timestamp())}")
-    return parse_tape(base.fetch(url, timeout=20, limit=6_000_000), now)
-
-
-def get_universe(now, vols):
-    """Rok zamknięć wszystkich rynków. Tylko zakończone sesje, bez świec w toku."""
+def finished(now):
+    """Ostatni dzień kalendarza, którego sesja już się zakończyła."""
     today = now.astimezone(NY).date()
-    last = today if is_session(today) and now >= eastern(today, close_time(today)) else today-timedelta(days=1)
-    symbols, series = list(base.YAHOO.items()), {}
+    return today if is_session(today) and now >= eastern(today, close_time(today)) else today-timedelta(days=1)
+
+
+def candles(symbol, now, interval, days):
+    query = dict(interval=interval, includePrePost="true", period1=int((now-timedelta(days=days)).timestamp()), period2=int(now.timestamp()))
+    return base.fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(symbol, safe='')}?"+urlencode(query), timeout=20, limit=8_000_000)
+
+
+def parse_daily(obj, last):
+    """Dzienne maksimum, minimum i zamknięcie indeksu. Potrzebne, aby zmierzyć szansę dotknięcia poziomu."""
+    result = obj["chart"]["result"][0]
+    prices, rows = result["indicators"]["quote"][0], {}
+    for t, high, low, close in zip(result["timestamp"], prices["high"], prices["low"], prices["close"], strict=True):
+        d = datetime.fromtimestamp(t, NY).date()
+        if None not in (high, low, close) and d <= last:
+            rows[d.isoformat()] = (max(high, close), min(low, close), close)
+    if len(rows) < 1000:
+        raise ValueError("short history")
+    return rows
+
+
+def get_series(now):
+    """Pięć lat zamknięć wszystkich rynków. Tylko zakończone sesje, bez świec w toku."""
+    symbols, series, last = list(base.YAHOO.items()), {}, finished(now)
     for i in range(0, len(symbols), 18):
         part = dict(symbols[i:i+18])
         url = "https://query1.finance.yahoo.com/v8/finance/spark?"+urlencode(
-            dict(symbols=",".join(part.values()), range="1y", interval="1d"))
-        found = base.fetch(url, timeout=15, limit=4_000_000)
+            dict(symbols=",".join(part.values()), range="5y", interval="1d"))
+        found = base.fetch(url, timeout=20, limit=8_000_000)
         for name, symbol in part.items():
             zone = ZONES.get(symbol, "Europe/London" if symbol.endswith("=X") else "America/New_York")
             if symbol in found and len(rows := parse_spark(found[symbol], zone, last)) >= 120:
@@ -367,9 +637,31 @@ def get_universe(now, vols):
         time.sleep(.5)
     if len(series) < 25 or "NDX" not in series:
         raise ValueError("incomplete universe")
-    days = sorted(d for d in set().union(*series.values()) if is_session(date.fromisoformat(d)))
-    series.update({k: rows for k, rows in vols.items()})
-    return dict(as_of=max(series["NDX"]), dates=days, series={k: [rows.get(d) for d in days] for k, rows in series.items()})
+    return series
+
+
+def get_universe(series, vols):
+    """Ostatni rok trafia do migawki, a dłuższa historia służy tylko do obliczeń."""
+    last = max(series["NDX"])
+    start = (date.fromisoformat(last)-timedelta(days=366)).isoformat()
+    days = sorted(d for d in set().union(*series.values()) if d >= start and is_session(date.fromisoformat(d)))
+    return dict(as_of=last, dates=days, series={k: [rows.get(d) for d in days] for k, rows in {**series, **vols}.items()})
+
+
+def get_turbulence(series):
+    """Zwroty z ostatnią znaną ceną w lukach. Dzień, w którym zamknięcie ma mniej niż 70% rynków, jeszcze trwa."""
+    names, last, rows, days, before = sorted(series), {}, [], [], None
+    for d in sorted(d for d in set().union(*series.values()) if is_session(date.fromisoformat(d))):
+        fresh = {k: series[k][d] for k in names if d in series[k]}
+        last.update(fresh)
+        if len(fresh) < .7*len(names) or len(last) < len(names):
+            continue
+        now = [last[k] for k in names]
+        if before:
+            rows.append([math.log(a/b) for a, b in zip(now, before)])
+            days.append(d)
+        before = now
+    return turbulence(rows, days, names)
 
 
 def get_cot(now):
@@ -581,20 +873,31 @@ def main():
         except Exception as error:
             print("SOURCE_ERROR", type(error).__name__, file=sys.stderr)
             return None
-    # Długie historie są wspólne dla kalibracji, uniwersum i siły publikacji.
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    # Długie historie są wspólne dla kilku źródeł, więc pobieramy je raz.
+    with ThreadPoolExecutor(max_workers=6) as pool:
         long = pool.submit(attempt, lambda: fred("NASDAQ100", "2009-09-01"))
+        daily = pool.submit(attempt, lambda: parse_daily(candles("^NDX", now, "1d", (now.date()-date(2009, 9, 1)).days), finished(now)))
+        fine = pool.submit(attempt, lambda: candles("NQ=F", now, "5m", 59))
+        hourly = pool.submit(attempt, lambda: candles("NQ=F", now, "1h", 728))
+        wide = pool.submit(attempt, lambda: get_series(now))
         vols = dict(zip(VOLS, pool.map(lambda k: attempt(lambda: cboe(k)), VOLS), strict=True))
-        ndx = long.result()
+        ndx, daily, fine, hourly, wide = (job.result() for job in (long, daily, fine, hourly, wide))
     vols = {k: v for k, v in vols.items() if v}
+    if ndx and daily:
+        # FRED publikuje zamknięcie z opóźnieniem, więc najnowsze dni uzupełnia notowanie indeksu.
+        ndx.update({d: row[2] for d, row in daily.items() if d > max(ndx)})
+    engine, issued = attempt(lambda: forecast(ndx, vols["VXN"], daily)) or (None, None)
     doc = build(now, old, {
         "OCC": lambda _: get_occ(now),
         "VXN": lambda _: dict(as_of=max(vols["VXN"]), value=vols["VXN"][max(vols["VXN"])]),
         "SOFR": lambda _: get_latest(base.nyfed("SOFR")),
         "CURVE": lambda _: get_curve(now),
-        "TAPE": lambda _: get_tape(now),
-        "UNIVERSE": lambda _: get_universe(now, vols),
+        "TAPE": lambda _: parse_tape(fine, now),
+        "UNIVERSE": lambda _: get_universe(wide, vols),
         "CALIBRATION": lambda _: calibrate(ndx, vols),
+        "FORECAST": lambda _: dict(engine),
+        "CLOCK": lambda _: clock(parse_bars(hourly, now), parse_bars(fine, now), issued),
+        "TURBULENCE": lambda _: get_turbulence(wide),
         "COT": lambda _: get_cot(now),
         "COMPANIES": lambda _: get_companies(now),
         "GEO": lambda _: get_geo(old),

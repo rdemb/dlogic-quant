@@ -1,4 +1,4 @@
-"""Testy terminala V3: wzory zamknięte, niezależne obliczenia w Pythonie i parsery źródeł. Wymaga Pythona i Node."""
+"""Testy terminala V3.1: wzory zamknięte, niezależne obliczenia w Pythonie i parsery źródeł. Wymaga Pythona i Node."""
 import json
 import math
 import random
@@ -25,9 +25,14 @@ const T=require('./assets/js/terminal-math.js'), Q=require('./assets/js/quant-co
 const chain=CHAIN_JSON, par={r:.042,q:.0075,sigma:.2}, S=25000, session='2026-12-18';
 const series=T.liveSeries(chain,session,45), strikes=T.gexByStrike(series,S,par);
 const days=[];for(let d='2024-01-01';d<'2031-01-01';d=T.shift(d,1)) if(!T.isSession(d)&&![0,6].includes(new Date(d).getUTCDay())||T.isSession(d)&&T.closeMinute(d)===780) days.push(d+':'+(T.isSession(d)?'skrót':'święto'));
-const shocks=Array.from({length:401},(_,i)=>.85*Math.tan(Math.PI*((i+.5)/401-.5)*.8)/1.6+.4);
-const plain=T.grains({S,sigma:.2,days:5,n:20000,seed:3}), real=T.grains({S,sigma:.2,days:1,n:20000,seed:4,shocks});
-const ends=(g)=>Array.from({length:g.n},(_,i)=>Math.log(g.path[(i+1)*g.width-1]/S));
+// Rozkład pomiarowy z grubym lewym ogonem, znany z góry dla 1, 5 i 21 sesji.
+const u=Array.from({length:101},(_,i)=>i/100), shape=(h,k)=>u.map(p=>.01*Math.sqrt(h)*k*(p<.5?-((1-2*p)**1.7)*3.1:((2*p-1)**1.4)*2.2));
+const table={u,h:Object.fromEntries([1,5,21].map(h=>[h,{q:shape(h,1),hi:u.map(p=>.012*Math.sqrt(h)*2.4*p),lo:u.map(p=>-.013*Math.sqrt(h)*2.6*(1-p))}]))};
+// Ekstrema równe zero: dotknięcie nie może wtedy spaść poniżej szansy zamknięcia za poziomem.
+const flat=T.law({u,h:Object.fromEntries(Object.entries(table.h).map(([h,x])=>[h,{...x,hi:u.map(()=>0),lo:u.map(()=>0)}]))});
+const plain=T.law(null,.2), real=T.law(table), sim=T.grains({S,law:plain,days:5,n:8000,seed:3}), rough=T.grains({S,law:real,days:5,n:8000,seed:4});
+const cut=(g,step)=>Array.from({length:g.n},(_,i)=>Math.log(g.path[i*g.width+step]/S));
+const share=Array.from({length:46},(_,i)=>i===31?.55:.01);
 const rnd=Q.mulberry32(9), base=Array.from({length:60},()=>Array.from({length:6},()=>rnd()-.5)), rows=base.map(r=>[r[0],r[0]+.3*r[1],r[2],r[2]+.3*r[3],r[4],r[5]]);
 const C=T.correlation(rows), emb=T.embed(C,Q.jacobiEigen), turn=[[.6,.8,0],[-.8,.6,0],[0,0,-1]];
 const turned=emb.points.map(p=>[0,1,2].map(j=>p[0]*turn[0][j]+p[1]*turn[1][j]+p[2]*turn[2][j])), back=T.alignMap(turned,emb.points);
@@ -42,14 +47,18 @@ console.log(JSON.stringify({
  net:T.netGex(series,S,par), byStrike:strikes.reduce((s,x)=>s+x.call-x.put,0), flip:T.gammaFlip(series,S,par), noflip:T.gammaFlip([{T:.1,rows:[[25000,100,0]]}],S,par),
  desk:(({call,put,cases})=>({call,put,cases}))(T.gexDesk(chain,session,S,par)),
  wall:[T.wall([{K:101,call:10,put:0},{K:110,call:9,put:0},{K:160,call:12,put:0},{K:104,call:11,put:0}],100,'call',{window:.7,half:5}),T.wall([{K:120,call:9,put:0}],100,'call')],
- cone:T.cone(25000,.2,5,25500), race:[.02,.0499,.05,.1,.3,.7,1.5,6].map(z=>T.barrierRace(10,30*z)), be:[T.breakEven(25,2,3.88),T.breakEven(10,2,3.88)],
+ race:[.02,.0499,.05,.1,.3,.7,1.5,6].map(z=>T.barrierRace(10,30*z)), be:[T.breakEven(25,2,3.88),T.breakEven(10,2,3.88)],
  wells:[.02,.1,.4,1].map(well), sharp:Array.from({length:300},(_,i)=>T.wellDensity((i+.5)/300,.012)),
  rs:T.rogersSatchell([[100,103,99,102],[102,102.5,100,101]]), fwd:[T.forwardVol(9,14,30,16),T.forwardVol(9,40,30,16)],
  C, eff:T.effectiveMarkets(C,60), one:T.effectiveMarkets([[1,1],[1,1]],60).effective, ident:T.effectiveMarkets([[1,0,0],[0,1,0],[0,0,1]],60).effective,
  noise:T.effectiveMarkets(T.correlation(noise),60), self:T.overlap(C,C), share:emb.share, slip:Math.max(...back.flatMap((p,i)=>p.map((x,j)=>Math.abs(x-emb.points[i][j])))),
  tree:T.spanningTree(C), pct:T.percentile([1,2,3,4],2.5), strength:T.strength([.01,-.01,.01,-.01,.02,.02],2),
  aligned:T.alignedReturns(['2026-12-23','2026-12-24','2026-12-25','2026-12-28'],{A:[100,110,111,121],B:[50,50,51,null]}),
- plain:ends(plain), real:ends(real), shocks, odds:[25500,24000].map(K=>[T.grainOdds(plain,K),T.cone(S,.2,5,K)]),
+ probit:[.001,.16,.5,.975].map(T.probit), gauss:[25500,24000].map(K=>[plain.below(5,Math.log(K/S)),plain.touch(5,Math.log(K/S)),plain.quantile(5,.9),plain.map(5,1)]),
+ law:[.25,1,2,5,40].map(t=>[t,real.quantile(t,.1),real.below(t,real.quantile(t,.1)),real.map(t,0),real.touch(t,real.quantile(t,.8)),real.touch(t,real.quantile(t,.2)),flat.touch(t,real.quantile(t,.8))]), table,
+ ends:cut(sim,40), middle:cut(sim,12), rough:cut(rough,40), half:cut(rough,8), starts:[...new Set(cut(rough,0))], again:cut(T.grains({S,law:real,days:5,n:50,seed:4}),40), twice:cut(T.grains({S,law:real,days:5,n:50,seed:4}),40),
+ globex:['2026-12-24T17:00:00Z','2026-12-24T18:30:00Z','2026-12-27T22:59:00Z','2026-12-28T21:30:00Z','2026-12-28T22:00:00Z','2026-07-06T12:00:00Z','2026-03-08T22:30:00Z','2026-07-03T12:00:00Z'].map(x=>{const g=T.globex(new Date(x));return [g.day,...[g.start,g.cash,g.end].map(t=>new Date(t).toISOString())];}),
+ portion:[T.portion(share,0,1380),T.portion(share,930,960),T.portion(share,945,975),T.portion(share,500,500),T.portion(share,-60,30)],
  vwap:T.vwapIllusion({paths:6000}), orb:T.orb(108,100,110),
  ofi:T.ofiStep({bid:25100,bidSize:12,ask:25100.25,askSize:9},{bid:25100,bidSize:17,ask:25100.5,askSize:6}), lift:T.ofiStep({bid:1,bidSize:4,ask:2,askSize:5},{bid:1.5,bidSize:7,ask:2,askSize:3}),
  split:T.flowSplit(100,10,150,6), impact:[.01,.04].map(s=>T.squareRootImpact(s,1)), trend:T.varianceRatio(m.permanent,64), calm:T.varianceRatio(m.surprise,64), memory:m.memory[10],
@@ -172,30 +181,65 @@ class Formulas(unittest.TestCase):
         peak = max(self.js["sharp"])
         self.assertLess(max(v for i, v in enumerate(self.js["sharp"]) if abs((i+.5)/300-1/3) > .1), 1e-3*peak, "Ucięty szereg faluje")
 
-    def test_diffusion(self):
-        sd = .2*math.sqrt(5/252)
-        d = math.log(25500/25000)/sd
-        self.assertAlmostEqual(self.js["cone"]["above"], 1-N.cdf(d), places=6)
-        self.assertAlmostEqual(self.js["cone"]["touch"], 2*(1-N.cdf(d)), places=6)
+    def test_volatility_formulas(self):
         self.assertAlmostEqual(self.js["fwd"][0], math.sqrt((16**2*30-14**2*9)/21), places=9)
         self.assertIsNone(self.js["fwd"][1])
         rs = sum(math.log(h/c)*math.log(h/o)+math.log(low/c)*math.log(low/o) for o, h, low, c in ((100, 103, 99, 102), (102, 102.5, 100, 101)))
         self.assertAlmostEqual(self.js["rs"], math.sqrt(rs), places=12)
 
-    def test_grains(self):
-        x = self.js["plain"]
+    def test_law(self):
         sd = .2*math.sqrt(5/252)
-        self.assertLess(abs(sum(x)/len(x)), 4*sd/math.sqrt(len(x)))
-        self.assertLess(abs(math.sqrt(sum(v*v for v in x)/len(x))/sd-1), .02)
-        for grains, cone in self.js["odds"]:
-            self.assertLess(abs(grains["above"]-cone["above"]), .012)
-            self.assertLess(abs(grains["touch"]-cone["touch"]), .015)
-        # Ziarna z prawdziwych dni odtwarzają zmierzony kształt, nie krzywą Gaussa.
-        shocks, daily = self.js["shocks"], .2/math.sqrt(252)
-        m = sum(shocks)/len(shocks)
-        want, got = sorted(v-m for v in shocks), sorted(v/daily for v in self.js["real"])
-        for p in (.02, .1, .5, .9, .98):
-            self.assertLess(abs(got[int(p*len(got))]-want[int(p*len(want))]), .09, f"kwantyl {p}")
+        for p, x in zip((.001, .16, .5, .975), self.js["probit"], strict=True):
+            self.assertAlmostEqual(x, N.inv_cdf(p), places=5)
+        for k, (below, touch, top, one) in zip((25500, 24000), self.js["gauss"], strict=True):
+            d = math.log(k/25000)/sd
+            self.assertAlmostEqual(below, N.cdf(d), places=6)
+            self.assertAlmostEqual(touch, 2*(1-N.cdf(abs(d))), places=6)
+            self.assertAlmostEqual(top, sd*N.inv_cdf(.9), places=6)
+            self.assertAlmostEqual(one, sd, places=6)
+        # Kwantyle rosną jak pierwiastek z czasu, bo tak zbudowaliśmy tabelę. Dystrybuanta odwraca kwantyl.
+        for t, tenth, back, middle, up, down, least in self.js["law"]:
+            self.assertAlmostEqual(tenth, self.js["table"]["h"]["1"]["q"][10]*math.sqrt(t), places=9, msg=f"t={t}")
+            self.assertAlmostEqual(back, .1, places=9)
+            self.assertAlmostEqual(middle, 0, places=6)
+            # Ekstrema w tabeli rosną liniowo z prawdopodobieństwem, więc szansę dotknięcia znamy dokładnie.
+            self.assertAlmostEqual(up, 1-.01*2.2*.6**1.4/(.012*2.4), places=9)
+            self.assertAlmostEqual(down, 1-.01*3.1*.6**1.7/(.013*2.6), places=9)
+            self.assertAlmostEqual(least, .2, places=9, msg="Dotknięcie nie może być rzadsze niż zamknięcie za poziomem")
+
+    def test_grains(self):
+        def gap(values, cdf):
+            """Największa odległość dystrybuanty próbki od dystrybuanty rozkładu."""
+            x = sorted(values)
+            return max(abs((i+.5)/len(x)-cdf(v)) for i, v in enumerate(x))
+
+        def measured(t):
+            q, scale = self.js["table"]["h"]["1"]["q"], math.sqrt(t)
+
+            def cdf(v):
+                i = max(1, min(100, next((k for k, w in enumerate(q) if w*scale > v), 100)))
+                return min(1, max(0, (i-1+(v/scale-q[i-1])/(q[i]-q[i-1]))/100))
+            return cdf
+        daily = .2/math.sqrt(252)
+        # Koniec jest warstwowany, więc trafia w rozkład niemal dokładnie. Środek drogi ma zwykły błąd losowania.
+        self.assertLess(gap(self.js["ends"], lambda v: N.cdf(v/daily/math.sqrt(5))), 5e-4)
+        self.assertLess(gap(self.js["middle"], lambda v: N.cdf(v/daily/math.sqrt(1.5))), .02)
+        self.assertLess(gap(self.js["rough"], measured(5)), 2e-3)
+        self.assertLess(gap(self.js["half"], measured(1)), .02)
+        self.assertEqual(self.js["starts"], [0])
+        self.assertEqual(self.js["again"], self.js["twice"], "To samo ziarno losowania daje te same ścieżki")
+
+    def test_contract_day(self):
+        g = self.js["globex"]
+        early = ["2026-12-24", "2026-12-23T23:00:00.000Z", "2026-12-24T18:00:00.000Z", "2026-12-24T18:00:00.000Z"]
+        monday = ["2026-12-28", "2026-12-27T23:00:00.000Z", "2026-12-28T21:00:00.000Z", "2026-12-28T22:00:00.000Z"]
+        self.assertEqual(g[:4], [early, monday, monday, monday])
+        self.assertEqual(g[4][0], "2026-12-29", "O 17:00 ET zaczyna się przerwa, a potem kolejna doba")
+        self.assertEqual(g[5][1:], ["2026-07-05T22:00:00.000Z", "2026-07-06T20:00:00.000Z", "2026-07-06T21:00:00.000Z"])
+        self.assertEqual(g[6][:2], ["2026-03-09", "2026-03-08T22:00:00.000Z"], "W niedzielę zmiany czasu doba zaczyna się o 18:00 nowego czasu")
+        self.assertEqual(g[7][0], "2026-07-06", "Święto przenosi nas do poniedziałku")
+        for found, expected in zip(self.js["portion"], (1, .55, .28, 0, .01), strict=True):
+            self.assertAlmostEqual(found, expected)
 
     def test_market_state_geometry(self):
         c, n = self.js["C"], 6
@@ -311,10 +355,155 @@ class Sources(unittest.TestCase):
         cut = [N.inv_cdf(i/20) if 0 < i < 20 else math.copysign(40, i-10) for i in range(21)]
         for i, share in enumerate(c["cover"][1]["pit"]):
             self.assertLess(abs(share-20*(N.cdf(1.25*cut[i+1])-N.cdf(1.25*cut[i]))), .3, f"przedział {i}")
-        self.assertLess(abs(c["race"]["rows"][0]["bias"]-1.25), .04)
         self.assertLess(sum(abs(v) > c["memory"]["noise"] for v in c["memory"]["ret"]), 9, "Losowe zwroty nie mają pamięci")
-        self.assertEqual((len(c["z"]), len(c["ranks"]["VIX"]), len(c["memory"]["size"])), (401, 101, 60))
-        self.assertEqual(c["z"], sorted(c["z"]))
+        self.assertEqual((len(c["ranks"]["VIX"]), len(c["memory"]["size"])), (101, 60))
+
+    @staticmethod
+    def world(days=2900, seed=11):
+        """Świat o znanej prawdzie: VXN zawyża zmienność o ćwierć, a zwroty mają gruby lewy ogon i stały wzrost."""
+        rng, d, price, ndx, vxn, ohlc = random.Random(seed), date(2010, 1, 4), 1000., {}, {}, {}
+        for i in range(days):
+            level = 20*math.exp(.35*math.sin(i/70))
+            key = d.isoformat()
+            ndx[key], vxn[key] = price, level
+            sd = level/125/math.sqrt(252)
+            x = .0006+sd*rng.gauss(0, 1)*(1.6 if rng.random() < .15 else .855)
+            top = (x+math.sqrt(x*x-2*sd*sd*math.log(rng.random())))/2
+            low = (x-math.sqrt(x*x-2*sd*sd*math.log(rng.random())))/2
+            d += timedelta(days=1)
+            ohlc[d.isoformat()] = (price*math.exp(top), price*math.exp(low), 0)
+            price *= math.exp(x)
+        return ndx, vxn, ohlc
+
+    def test_forecast_is_calibrated(self):
+        ndx, vxn, ohlc = self.world()
+        found, issued = snap.forecast(ndx, vxn, ohlc)
+        self.assertEqual((found["as_of"], list(found["h"])), (max(ndx), [1, 5, 21]))
+        last = vxn[max(ndx)]/125
+        for h, x in found["h"].items():
+            self.assertLess(abs(x["one"]-.68), .035, f"zakres 68% na {h} sesji")
+            self.assertLess(abs(x["two"]-.95), .03, f"zakres 95% na {h} sesji")
+            self.assertGreater(x["plain"], .72, "Wzór z zawyżonym VXN ma łapać za dużo")
+            self.assertEqual(x["q"], sorted(x["q"]))
+            self.assertEqual(len(x["q"]), len(found["u"]))
+            self.assertLess(abs(sum(x["pit"])/20-1), .01)
+            for t in x["touch"]:
+                # Progi to trzy odchylenia zmierzone na 24 takich światach. Średnie odchylenie nie przekracza 0,022.
+                self.assertLess(abs(t["own"]-t["real"]), {1: .04, 5: .075, 21: .16}[h], f"dotknięcie {t['x']} na {h} sesji")
+        self.assertLess(abs(found["h"][1]["size"]/(last/math.sqrt(252))-1), .12, "Silnik ma odkryć, że VXN zawyża o ćwierć")
+        self.assertGreater(found["h"][1]["gain"], .005)
+        for x in found["h"].values():
+            u, q = found["u"], x["q"]
+            center = sum((a+b)/2*(d-c) for a, b, c, d in zip(q, q[1:], u, u[1:]))
+            self.assertLess(abs(center), .02*x["size"], "Stały wzrost nie może trafić do prognozy")
+        self.assertAlmostEqual(issued[max(ndx)], found["h"][1]["size"], places=6)
+        self.assertEqual({r["id"] for r in found["race"]["rows"]}, {"own", "vxn", "rv", "twin"})
+
+    def test_forecast_never_looks_ahead(self):
+        ndx, vxn, ohlc = self.world(2300)
+        cut = "2016-02-12"
+        # Po dniu cut świat wywraca się do góry nogami. Wcześniejsze prognozy nie mogą drgnąć.
+        # Dzień leży na początku roku, więc widać też uczenie się na roku, który właśnie oceniamy.
+        changed = {d: v*(1 if d <= cut else 1.4+.3*math.sin(i)) for i, (d, v) in enumerate(ndx.items())}
+        storm = {d: v if d <= cut else 3*v for d, v in vxn.items()}
+        wild = {d: v if d <= cut else (9e9, 1e-9, 0) for d, v in ohlc.items()}
+        before, after = snap.forecast(ndx, vxn, ohlc)[1], snap.forecast(changed, storm, wild)[1]
+        self.assertEqual({d: v for d, v in before.items() if d <= cut}, {d: v for d, v in after.items() if d <= cut})
+        self.assertNotEqual(before[max(ndx)], after[max(ndx)])
+
+    def test_variance_regression(self):
+        rng = random.Random(3)
+        rows = [(1., math.log(rng.uniform(.1, .6)), math.log(rng.uniform(.05, .7))) for _ in range(4000)]
+        b = snap.fit_variance(rows, [math.exp(-.3+1.2*a+.7*c)*rng.gauss(0, 1)**2 for _, a, c in rows], [0, 2, 0])
+        for found, real in zip(b, (-.3, 1.2, .7), strict=True):
+            self.assertLess(abs(found-real), .16)
+        self.assertEqual([round(v, 9) for v in snap.solve([[0, 2], [4, 1]], [6, 11])], [2, 3])
+
+    @staticmethod
+    def chart(days, bars):
+        """Świece w formacie dostawcy. bars(dzień) zwraca listę (minuta od 18:00 ET, otwarcie, zamknięcie)."""
+        t, first, last = [], [], []
+        for d in days:
+            zero = snap.eastern(d-timedelta(days=1), 18)
+            for minute, a, b in bars(d):
+                t.append(int((zero+timedelta(minutes=minute)).timestamp()))
+                first.append(a)
+                last.append(b)
+        return dict(chart=dict(result=[dict(timestamp=t, indicators=dict(quote=[dict(open=first, close=last)]))]))
+
+    def test_clock_recovers_known_day(self):
+        rng, days, d = random.Random(8), [], date(2024, 6, 3)
+        while len(days) < 420:
+            if snap.is_session(d):
+                days.append(d)
+            d += timedelta(days=1)
+        truth = [.2 if k == 15 else .8/22 for k in range(23)]
+
+        def path(width, count):
+            def bars(_):
+                price, out = 100., []
+                for i in range(count):
+                    hour = i*width//60
+                    # W świecach 5 minut pierwsza połowa godziny jest trzy razy bardziej zmienna niż druga.
+                    part = truth[hour]*width/60*((1.5 if i*width % 60 < 30 else .5) if width < 60 else 1)
+                    after = price*math.exp(rng.gauss(0, .012*math.sqrt(part)))
+                    out.append((i*width, price, after))
+                    price = after
+                return out
+            return bars
+        now = snap.eastern(days[-1], 18)
+        hourly, fine = snap.parse_bars(self.chart(days, path(60, 23)), now), snap.parse_bars(self.chart(days[-60:], path(5, 276)), now)
+        self.assertNotIn(date(2024, 11, 29), hourly, "Skrócone sesje nie wchodzą do profilu")
+        self.assertIn(date(2024, 11, 27), hourly)
+        self.assertNotIn(days[-1], snap.parse_bars(self.chart(days[-3:], path(60, 23)), now-timedelta(hours=2)), "Doba w toku czeka na koniec")
+        found = snap.clock(hourly, fine, {(d-timedelta(days=1)).isoformat(): .012 for d in days})
+        self.assertAlmostEqual(sum(found["share"]), 1, places=3)
+        self.assertLess(abs(found["share"][30]+found["share"][31]-.2), .015)
+        self.assertLess(abs(found["share"][30]/found["share"][31]-3), .8)
+        for value in found["check"]:
+            self.assertLess(abs(value-.68), .03)
+        self.assertEqual((len(found["share"]), len(found["hour"]), len(found["rest"])), (46, 23, 22))
+        self.assertLess(abs(sum(found["hour"])/23-N.inv_cdf(.84)), .06)
+
+    def test_turbulence_sees_broken_pattern(self):
+        rng, names, rows = random.Random(4), ["A", "B", "C", "D", "E"], []
+        for i in range(700):
+            common = rng.gauss(0, .01)
+            rows.append([common+rng.gauss(0, .001) for _ in names])
+        # Dwa ostatnie dni: duży wspólny ruch oraz mały ruch, który łamie wszystkie zależności.
+        rows += [[.02]*5, [.008, .008, .008, .008, -.008]]
+        days = [f"d{i:04d}" for i in range(len(rows))]
+        found = snap.turbulence(rows, days, names)
+        self.assertEqual((found["n"], found["markets"], found["top"][0]), (202, 5, "E"))
+        rank = dict(found["rows"])
+        self.assertGreater(rank["d0701"], .99, "Złamany układ jest bardziej nietypowy niż duży, ale zwykły ruch")
+        self.assertGreater(rank["d0701"], rank["d0700"])
+        self.assertLess(abs(sum(rank.values())/len(rank)-.5), .02)
+
+    def test_unfinished_day_waits(self):
+        days = [d.isoformat() for d in (date(2024, 1, 2)+timedelta(days=i) for i in range(1060)) if snap.is_session(d)]
+        rng = random.Random(6)
+        series = {k: {d: 100+rng.random() for d in days} for k in ("NDX", "SPX", "GOLD", "BTC", "DAX")}
+        whole = snap.get_turbulence(series)
+        self.assertEqual(whole["as_of"], days[-1])
+        for k in ("NDX", "SPX", "DAX"):
+            del series[k][days[-1]]
+        self.assertEqual(snap.get_turbulence(series)["as_of"], days[-2], "Dzień z dwoma rynkami na pięć jeszcze trwa")
+        year = snap.get_universe(series, {"VIX": {days[-3]: 15.}})
+        self.assertEqual(year["as_of"], days[-2])
+        self.assertLess(len(year["dates"]), 256)
+        self.assertEqual(sum(v is not None for v in year["series"]["VIX"]), 1)
+
+    def test_daily_extremes(self):
+        base_ = datetime(2020, 1, 2, 15, tzinfo=UTC)
+        t = [int((base_+timedelta(days=i)).timestamp()) for i in range(1100)]
+        ok = [100.]*1100
+        obj = dict(chart=dict(result=[dict(timestamp=t, indicators=dict(quote=[dict(high=[99.]+ok[1:], low=[101.]+ok[1:], close=ok[:-1]+[None])]))]))
+        rows = snap.parse_daily(obj, date(2030, 1, 1))
+        self.assertEqual((len(rows), rows["2020-01-02"]), (1099, (100, 100, 100)), "Zamknięcie zawsze leży między ekstremami")
+        self.assertEqual(max(snap.parse_daily(obj, date(2022, 12, 1))), "2022-12-01")
+        with self.assertRaises(ValueError):
+            snap.parse_daily(obj, date(2021, 1, 1))
 
     def test_event_power(self):
         d0, price, ndx, dates = date(2025, 1, 1), 100., {}, set()
@@ -385,9 +574,22 @@ class Page(unittest.TestCase):
         self.assertEqual(sorted(k for k in canvases if f"'{k}'" not in self.js["terminal"]), [], "Płótno, którego nikt nie rysuje")
 
     def test_every_panel_declares_provenance(self):
-        for name, body in re.findall(r'<article class="[^"]*" id="dlq-p-([\w-]+)">(.*?)</article>', self.html, re.S):
+        found = re.findall(r'<article [^>]*id="dlq-p-([\w-]+)"[^>]*>(.*?)</article>', self.html, re.S)
+        self.assertEqual(len(found), self.html.count("<article"))
+        for name, body in found:
             head = body[:body.index("</header>")]
             self.assertRegex(head, r'data-kind="(eod|est|observe|live)"', f"{name} bez etykiety pochodzenia")
+
+    def test_every_panel_opens_from_a_tile(self):
+        # Każda zakładka poza Command zaczyna się listą kafelków, a każdy kafelek ma swoją liczbę i swój rysunek.
+        for section in re.findall(r'<section class="dlq-grid" hidden.*?</section>', self.html, re.S):
+            self.assertIn('class="dlq-index"', section)
+            self.assertRegex(section, r'^[^\n]*\n[^\n]*\n  <article [^>]*data-tile=', "Pierwszy panel musi otwierać grupę")
+        tiles = set(re.findall(r'id="dlq-p-(\w+)" data-tile=', self.html))
+        head = self.js["terminal"].split("const HEAD={")[1].split("\n  const indexes")[0]
+        self.assertEqual(tiles-set(re.findall(r"^    (\w+)[(:]", head, re.M)), set(), "Kafelek bez liczby")
+        links = set(re.findall(r'data-focus="([\w-]+)"', self.html)) | set(re.findall(r"jump\('\w+','([\w-]+)'\)", self.js["terminal"]))
+        self.assertEqual({k for k in links if f'id="dlq-p-{k}"' not in self.html}, set())
 
     def test_citations(self):
         known = set(re.findall(r"- \{ id: (\w+),", (ROOT/"_data/terminal.yml").read_text(encoding="utf8")))

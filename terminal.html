@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Global Quant Terminal V3.0
+title: Global Quant Terminal V3.1
 description: Terminal rynku, który najpierw odpowiada, a potem pokazuje dowód. Kondycja, przepływ pieniądza, przymus, prawdopodobieństwo i sentyment z darmowych oficjalnych danych.
 permalink: /terminal/
 terminal_app: true
@@ -18,11 +18,11 @@ terminal_wide: true
   data-snapshot="{{ '/terminal/data/snapshot.json' | relative_url }}">
 
 <header class="dlq-head">
-  <h1>Global Quant Terminal <span>V3.0</span></h1>
+  <h1>Global Quant Terminal <span>V3.1</span></h1>
   <form class="dlq-cmd" id="dlq-cmd-form" autocomplete="off">
     <label for="dlq-cmd">Polecenie</label>
     <input id="dlq-cmd" type="text" role="combobox" aria-expanded="false" aria-controls="dlq-cmd-list" aria-autocomplete="list"
-      placeholder="Zapytaj: P 28500 5, SL 25, GEX, COT" spellcheck="false" maxlength="40">
+      placeholder="Zapytaj: P 28500 5, BET 28500 5 30, SL 25" spellcheck="false" maxlength="40">
     <kbd>Ctrl K</kbd>
     <ul id="dlq-cmd-list" role="listbox" aria-label="Polecenia" hidden></ul>
   </form>
@@ -57,13 +57,20 @@ terminal_wide: true
       <button data-answer="odds" data-go="command" data-focus="field"><span>Prawdopodobieństwo</span><strong></strong><i></i><small></small></button>
       <button data-answer="mood" data-go="markets" data-focus="vol"><span>Sentyment</span><strong></strong><i></i><small></small></button>
     </div>
-    <details><summary>Reguły tych odpowiedzi</summary><p id="dlq-rules">Każdy odczyt porównujemy z jego własną historią i podajemy percentyl. Kondycja to średni percentyl VIX, VIX/VIX3M i zmienności NDX z 20 sesji: poniżej 33 spokój, powyżej 67 napięcie. Szerokość mierzy liczba sektorów powyżej średniej z 20 sesji. Pieniądz porównuje sektory cykliczne z defensywnymi, próg to 1 sigma. Przymus czyta znak modelowej gammy i kalendarz przepływów. Sentyment to cena ochrony: VVIX, SKEW oraz VXN minus zmienność zrealizowana. Percentyle liczymy na sesjach od września 2009 roku. Żadna z odpowiedzi nie wskazuje kierunku ceny.</p></details>
+    <details><summary>Reguły tych odpowiedzi</summary><p id="dlq-rules">Każdy odczyt porównujemy z jego własną historią i podajemy percentyl. Kondycja to średni percentyl VIX, VIX/VIX3M i zmienności NDX z 20 sesji: poniżej 33 spokój, powyżej 67 napięcie. Szerokość mierzy liczba sektorów powyżej średniej z 20 sesji. Pieniądz porównuje sektory cykliczne z defensywnymi, próg to 1 sigma. Przymus czyta znak modelowej gammy i kalendarz przepływów. Sentyment to cena ochrony: VVIX, SKEW oraz VXN minus zmienność zrealizowana. Percentyle liczymy na sesjach od września 2009 roku. Prawdopodobieństwo podaje silnik prognozy, który opisuje panel „Co w rynku da się przewidzieć”. Zwykły dzień to taki, w którym układ ruchów wszystkich rynków mieścił się w dwóch trzecich najspokojniejszych sesji z trzech lat. Żadna z odpowiedzi nie wskazuje kierunku ceny.</p>{% include terminal-cite.html ids="aci turbulence" %}</details>
+  </article>
+
+  <article class="dlq-wide" id="dlq-p-clock">
+    <header><h2>Doba NQ</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="CLOCK FORECAST" data-note="czas warszawski"></span></header>
+    <canvas id="dlq-clock" class="dlq-chart dlq-clock" role="img" aria-label="Typowy zasięg ruchu NQ w każdej półgodzinie doby, w punktach"></canvas>
+    <p id="dlq-clock-read" class="dlq-read"></p>
+    <details><summary>Skąd te punkty</summary><p id="dlq-clock-check"></p></details>
   </article>
 
   <article class="dlq-w7" id="dlq-p-field">
-    <header><h2>Pole NDX</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX VXN OCC CALIBRATION"></span></header>
-    <div class="dlq-row"><span id="dlq-horizon-pick" role="group" aria-label="Horyzont"></span><span id="dlq-physics-pick" role="group" aria-label="Rozkład dziennych zmian"></span><button id="dlq-again">Rzuć ziarna</button></div>
-    <canvas class="dlq-scene" id="dlq-field" tabindex="0" role="img" aria-label="Historia NDX, siatka prawdopodobieństwa, tysiąc symulowanych ścieżek i profil GEX na jednej osi ceny"></canvas>
+    <header><h2>Pole NDX</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX VXN OCC FORECAST"></span></header>
+    <div class="dlq-row"><span id="dlq-horizon-pick" role="group" aria-label="Horyzont"></span><span id="dlq-physics-pick" role="group" aria-label="Rozkład prognozy"></span><button id="dlq-again">Rzuć ziarna</button></div>
+    <canvas class="dlq-scene" id="dlq-field" tabindex="0" role="img" aria-label="Cena NDX na tle wcześniejszych zapowiedzi, siatka prawdopodobieństwa, tysiąc symulowanych ścieżek i profil GEX na jednej osi ceny"></canvas>
     <p id="dlq-field-read" class="dlq-read" aria-live="polite"></p>
     <p id="dlq-coverage"></p>
   </article>
@@ -83,10 +90,10 @@ terminal_wide: true
       <tbody>
         <tr data-events><th scope="row"><b>MAKRO</b> Publikacje i banki centralne</th><td></td></tr>{% for f in site.data.terminal.flows %}
         <tr data-flow="{{ f.id }}" data-side="{{ f.side }}"><th scope="row"><b>{{ f.id }}</b> {{ f.name }}</th><td>{{ f.side }}</td></tr>{% endfor %}
-        {% for f in site.data.terminal.refuted %}<tr data-dead><th scope="row"><b>OBALONE</b> <s>{{ f.name }}</s></th><td></td></tr>{% endfor %}
-      </tbody>
+              </tbody>
     </table></div>
     <p><b>HYBRID_V1 = 7/8 SPY_7FLOW + 1/8 B1_TLT.</b> Jedyny potwierdzony portfel w {{ site.data.terminal.trials }} próbach: 23 z 23 lat dodatnich w okresie 2002-2024. Osobny tor overnight na ETF. <span id="dlq-spike"></span></p>
+    <p class="dlq-dead"><b>OBALONE, nie wracamy:</b> {% for f in site.data.terminal.refuted %}<s>{{ f.name }}</s> {% endfor %}</p>
     <details><summary>Czego partytura nie mówi</summary><p>Pełny znak to LONG, pusty SHORT, przekątna L/S. Zaznaczamy dzień kotwicy z kalendarza. Dokładne reguły wejścia i wyjścia nie są tu publikowane, więc znak nie jest zleceniem. Flagi mapy prawdy dla modelu śróddziennego zostają bez zmian: MODEL_EDGE_PROVEN = false.</p>{% include terminal-cite.html ids="closing funding" %}</details>
   </article>
 
@@ -101,7 +108,8 @@ terminal_wide: true
 </section>
 
 <section class="dlq-grid" hidden aria-label="Markets &amp; Options">
-  <article class="dlq-wide" id="dlq-p-money">
+  <div class="dlq-index" role="group" aria-label="Panele tej zakładki"></div>
+  <article class="dlq-wide" id="dlq-p-money" data-tile="Przepływ pieniądza">
     <header><h2>Gdzie płynie pieniądz</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="COT XLK GOLD BTC WALCL"></span></header>
     <div class="dlq-duo">
       <div><h3>Ślad w cenach: siła 20 sesji w sigmach</h3><canvas id="dlq-money" class="dlq-tall" role="img" aria-label="Siła klas aktywów teraz i pięć sesji temu"></canvas></div>
@@ -112,7 +120,7 @@ terminal_wide: true
     {% include terminal-cite.html ids="cot inelastic" %}
   </article>
 
-  <article class="dlq-wide" id="dlq-p-gex">
+  <article class="dlq-wide" id="dlq-p-gex" data-tile="GEX Desk">
     <header><h2>GEX Desk: OCC NDX i NDXP</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="OCC SPOT VXN SOFR"></span></header>
     <div class="dlq-kpis" id="dlq-gex-kpi"></div>
     <div class="dlq-row" id="dlq-gex-dte" role="group" aria-label="Zakres wygasania"></div>
@@ -133,20 +141,19 @@ terminal_wide: true
     {% include terminal-cite.html ids="vxn ndx sofr occ" %}
   </article>
 
-  <article class="dlq-w7" id="dlq-p-cot">
+  <article class="dlq-wide" id="dlq-p-cot" data-tile="Pozycje funduszy">
     <header><h2>Kto jak stoi: raport CFTC</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="COT"></span></header>
     <div class="dlq-row" id="dlq-cot-pick" role="group" aria-label="Kontrakt"></div>
-    <canvas id="dlq-cot" class="dlq-chart" role="img" aria-label="Pozycje netto trzech grup w procentach otwartych pozycji"></canvas>
-    <div id="dlq-cot-read"></div>
+    <div class="dlq-duo"><canvas id="dlq-cot" class="dlq-chart dlq-board" role="img" aria-label="Pozycje netto trzech grup w procentach otwartych pozycji"></canvas><div id="dlq-cot-read"></div></div>
     <p>To zmierzone pozycje, czyli najbliższy zamiarom odczyt, jaki jest publiczny. Krótka pozycja funduszy lewarowanych często zabezpiecza akcje lub arbitraż bazy, więc nie oznacza prognozy spadku.</p>
     {% include terminal-cite.html ids="cot" %}
   </article>
-  <article class="dlq-w5" id="dlq-p-vol">
+  <article class="dlq-w7" id="dlq-p-vol" data-tile="Cena ochrony">
     <header><h2>Cena ochrony</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="VIX9D VIX VIX3M VXN"></span></header>
     <canvas id="dlq-vol" class="dlq-chart dlq-short" role="img" aria-label="Struktura terminowa VIX i zmienność terminowa"></canvas>
     <strong id="dlq-regime" aria-live="polite"></strong>
     <div id="dlq-structure"></div>
-    <p>Darmowe dane nie zawierają kwotowań według cen wykonania, więc nie rysujemy skrzydeł powierzchni. Zmienność terminowa wynika z węzłów Cboe algebraicznie.</p>
+    <p>Skrzydeł powierzchni nie rysujemy, bo regulamin Cboe wymaga zgody na publikację kwotowań opcji i danych z nich wyliczonych. Zmienność terminowa wynika z węzłów Cboe algebraicznie.</p>
     <details><summary>Własny scenariusz</summary>
       <div class="dlq-row"><button id="dlq-reset">Wczytaj rynek</button><button data-preset="14,16,19,21">Contango</button><button data-preset="27,27,27,32">Płasko</button><button data-preset="42,34,29,44">Backwardation</button></div>
       <div class="dlq-fields">
@@ -159,21 +166,6 @@ terminal_wide: true
     </details>
     {% include terminal-cite.html ids="vxn vrp" %}
   </article>
-  <article class="dlq-w7" id="dlq-p-companies">
-    <header><h2>Spółki, które niosą indeks</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="NVDA COMPANIES"></span></header>
-    <div class="dlq-scroll" id="dlq-companies"></div>
-    <p id="dlq-breadth"></p>
-  </article>
-  <article class="dlq-w5" id="dlq-p-sectors">
-    <header><h2>Sektory S&amp;P 500</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="XLK"></span></header>
-    <div class="dlq-row" id="dlq-periods" role="group" aria-label="Okres"></div>
-    <div id="dlq-sectors" class="dlq-blocks"></div>
-  </article>
-  <article class="dlq-w7" id="dlq-p-matrix">
-    <header><h2>Rynki świata</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="SPX EURUSD GOLD BTC"></span></header>
-    <div class="dlq-row" id="dlq-groups" role="group" aria-label="Klasa aktywów"></div>
-    <div class="dlq-scroll" id="dlq-matrix"></div>
-  </article>
   <article class="dlq-w5" id="dlq-p-move">
     <header><h2>Oczekiwany ruch, 1 sigma</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX SPX VIX VXN"></span></header>
     <div id="dlq-moves" class="dlq-scroll"></div>
@@ -184,16 +176,32 @@ terminal_wide: true
     <p>Kursy ETF podstawiamy orientacyjnie jako NDX / 41 i SPX / 10, dopóki nie wpiszesz własnych.</p>
     <div id="dlq-vrp"></div>
   </article>
+  <article class="dlq-w7" id="dlq-p-companies" data-tile="Spółki i sektory">
+    <header><h2>Spółki, które niosą indeks</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="NVDA COMPANIES"></span></header>
+    <div class="dlq-scroll" id="dlq-companies"></div>
+    <p id="dlq-breadth"></p>
+  </article>
+  <article class="dlq-w5" id="dlq-p-sectors">
+    <header><h2>Sektory S&amp;P 500</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="XLK"></span></header>
+    <div class="dlq-row" id="dlq-periods" role="group" aria-label="Okres"></div>
+    <div id="dlq-sectors" class="dlq-blocks"></div>
+  </article>
+  <article class="dlq-wide" id="dlq-p-matrix" data-tile="Rynki świata">
+    <header><h2>Rynki świata</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="SPX EURUSD GOLD BTC"></span></header>
+    <div class="dlq-row" id="dlq-groups" role="group" aria-label="Klasa aktywów"></div>
+    <div class="dlq-scroll" id="dlq-matrix"></div>
+  </article>
 </section>
 
 <section class="dlq-grid" hidden aria-label="Macro &amp; Geo">
-  <article class="dlq-wide" id="dlq-p-windows">
+  <div class="dlq-index" role="group" aria-label="Panele tej zakładki"></div>
+  <article class="dlq-wide" id="dlq-p-windows" data-tile="Kalendarz">
     <header><h2>Kalendarz ekonomiczny i okna ryzyka</h2><span class="dlq-tag" data-kind="observe">OBSERVE_ONLY</span><span class="dlq-stamp" data-sources="CALENDAR BLS" data-note="terminy z urzędów"></span></header>
     <div class="dlq-row" id="dlq-event-filter" role="group" aria-label="Rodzaj wydarzenia"></div>
     <div class="dlq-scroll" id="dlq-windows"></div>
     <p>Siła wydarzenia to mediana dziennego ruchu NDX w dniu publikacji podzielona przez medianę wszystkich sesji z tego samego okresu, wraz z liczbą obserwacji. Strefa wyłączenia trwa od 5 minut przed do 15 minut po FOMC, CPI i NFP. <span id="dlq-horizon"></span></p>
   </article>
-  <article class="dlq-w7" id="dlq-p-curve">
+  <article class="dlq-w7" id="dlq-p-curve" data-tile="Krzywa i contango">
     <header><h2>Krzywa dochodowości USA</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="UST"></span></header>
     <canvas id="dlq-curve" class="dlq-chart" role="img" aria-label="Rentowności 2Y i 10Y"></canvas>
     <canvas id="dlq-spread" class="dlq-chart dlq-short" role="img" aria-label="Spread 10Y minus 2Y w punktach bazowych"></canvas>
@@ -204,7 +212,7 @@ terminal_wide: true
     <canvas id="dlq-vxn-line" class="dlq-chart dlq-short" role="img" aria-label="VXN i VIX"></canvas>
     <p>Wartość powyżej 1 to backwardation: krótka ochrona kosztuje więcej niż trzymiesięczna. Reguła zmiany strony według tego progu odpadła w naszych testach.</p>
   </article>
-  <article class="dlq-w5" id="dlq-p-funding">
+  <article class="dlq-w5" id="dlq-p-funding" data-tile="Finansowanie i dług">
     <header><h2>Finansowanie i płynność</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="SOFR TGA RRP IORB"></span></header>
     <div id="dlq-liquid"></div>
     {% include terminal-cite.html ids="funding sofr" %}
@@ -214,11 +222,11 @@ terminal_wide: true
     <div class="dlq-scroll" id="dlq-auctions"></div>
     <p>Podaż długu to kontekst kalendarza. Mechanizm odbioru aukcji przez dealerów odpadł w naszych testach.</p>
   </article>
-  <article class="dlq-wide" id="dlq-p-scorecard">
+  <article class="dlq-wide" id="dlq-p-scorecard" data-tile="Gospodarka USA">
     <header><h2>Gospodarka USA</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="CPIAUCSL PAYEMS UNRATE"></span></header>
     <div id="dlq-scorecard" class="dlq-cells"></div>
   </article>
-  <article class="dlq-wide" id="dlq-p-geo">
+  <article class="dlq-wide" id="dlq-p-geo" data-tile="Geopolityka">
     <header><h2>Uwaga świata: geopolityka</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="GEO CURVE"></span></header>
     <canvas id="dlq-geo" class="dlq-chart" role="img" aria-label="Udział tematów geopolitycznych w światowych mediach"></canvas>
     <p id="dlq-geo-read"></p>
@@ -226,7 +234,7 @@ terminal_wide: true
     <p id="dlq-epu-read"></p>
     {% include terminal-cite.html ids="gdelt epu" %}
   </article>
-  <article class="dlq-wide" id="dlq-p-news">
+  <article class="dlq-wide" id="dlq-p-news" data-tile="Informacje">
     <header><h2>Informacje</h2><span class="dlq-tag" data-kind="observe">OBSERVE_ONLY</span><span class="dlq-stamp" data-sources="FED_PRESS ECB_PRESS CNBC_WORLD BBC_WORLD"></span></header>
     <div class="dlq-fields">
       <label>Szukaj<input type="search" id="dlq-search" placeholder="Tytuł lub treść"></label>
@@ -239,7 +247,8 @@ terminal_wide: true
 </section>
 
 <section class="dlq-grid" hidden aria-label="Algebra">
-  <article class="dlq-wide" id="dlq-p-well">
+  <div class="dlq-index" role="group" aria-label="Panele tej zakładki"></div>
+  <article class="dlq-wide" id="dlq-p-well" data-tile="Stop, cel albo nic">
     <header><h2>Studnia: stop, cel albo nic</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX VXN" data-note="obliczenie lokalne"></span></header>
     <div class="dlq-duo dlq-lab">
       <div>
@@ -272,7 +281,7 @@ terminal_wide: true
     {% include terminal-cite.html ids="mnq dots mesfin" %}
   </article>
 
-  <article class="dlq-w7" id="dlq-p-state">
+  <article class="dlq-w7" id="dlq-p-state" data-tile="Macierz gęstości">
     <header><h2>Macierz gęstości rynku</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX GOLD EURUSD BTC"></span></header>
     <canvas id="dlq-effective" class="dlq-chart" role="img" aria-label="Efektywna liczba niezależnych rynków w czasie"></canvas>
     <p id="dlq-effective-read" class="dlq-read"></p>
@@ -289,7 +298,7 @@ terminal_wide: true
     {% include terminal-cite.html ids="states" %}
   </article>
 
-  <article class="dlq-wide" id="dlq-p-prop">
+  <article class="dlq-wide" id="dlq-p-prop" data-tile="Konto prop">
     <header><h2>Przeżycie konta prop</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="symulacja lokalna, 2000 ścieżek"></span></header>
     <div class="dlq-duo dlq-lab">
       <div class="dlq-fields">
@@ -316,7 +325,7 @@ terminal_wide: true
     <p>Koszt 3,88 USD RT na 1 MNQ. Złamany SL kosztuje 3R zamiast 1R. Limit dnia zatrzymuje handel do kolejnej sesji. Szczyt konta liczymy na koniec dnia, a przekroczenie sprawdzamy po każdej transakcji. Regulaminy firm różnią się szczegółami, na przykład zamrożeniem progu po osiągnięciu zysku.</p>
   </article>
 
-  <article class="dlq-wide" id="dlq-p-corr">
+  <article class="dlq-wide" id="dlq-p-corr" data-tile="Korelacje">
     <header><h2>Korelacje po odszumieniu</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="SPX NDX UST DXY EURUSD USDJPY USDPLN GOLD WTI HYG BTC"></span></header>
     <div class="dlq-row">
       <select id="dlq-window" aria-label="Okno korelacji"><option value="D20">20 sesji</option><option value="D60">60 sesji</option></select>
@@ -331,45 +340,49 @@ terminal_wide: true
 </section>
 
 <section class="dlq-grid" hidden aria-label="Physics Lab">
-  <article class="dlq-wide" id="dlq-p-known">
-    <header><h2>Co w rynku da się przewidzieć</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="CALIBRATION" data-note="pomiar na sesjach NDX od 2009 roku"></span></header>
+  <div class="dlq-index" role="group" aria-label="Panele tej zakładki"></div>
+  <article class="dlq-wide" id="dlq-p-known" data-tile="Co da się przewidzieć">
+    <header><h2>Co w rynku da się przewidzieć</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="CALIBRATION FORECAST" data-note="pomiar na sesjach NDX od 2009 roku"></span></header>
     <div class="dlq-duo">
       <div><h3>Pamięć rynku: korelacja z dniem sprzed k sesji</h3><canvas id="dlq-echo" class="dlq-chart" role="img" aria-label="Autokorelacja kierunku i wielkości ruchu"></canvas><p id="dlq-echo-read" class="dlq-read"></p></div>
-      <div><h3>Czy wzór ma rację: gdzie naprawdę lądował NDX</h3><canvas id="dlq-pit" class="dlq-chart" role="img" aria-label="Test kalibracji rozkładu"></canvas><p id="dlq-pit-read" class="dlq-read"></p></div>
+      <div><h3>Czy prognoza ma rację: gdzie naprawdę lądował NDX</h3><canvas id="dlq-pit" class="dlq-chart" role="img" aria-label="Test kalibracji rozkładu"></canvas><p id="dlq-pit-read" class="dlq-read"></p></div>
     </div>
-    <h3>Turniej prognoz zmienności na 5 kolejnych sesji</h3><div class="dlq-scroll" id="dlq-race"></div>
-    <p>Dwadzieścia przedziałów po prawej ma według wzoru równe szanse, więc idealny model dałby słupki o wysokości 1. Wyższe środkowe słupki znaczą, że typowy dzień jest spokojniejszy, niż wyceniają opcje. Skrajne słupki to ogony. Prognozy w turnieju nie mają parametrów dopasowanych do tych danych, więc cała próba jest testem.</p>
-    {% include terminal-cite.html ids="cont garch vrp" %}
+    <h3>Turniej czterech prognoz całego rozkładu na 5 sesji</h3><div class="dlq-scroll" id="dlq-race"></div>
+    <p id="dlq-race-read"></p>
+    <details><summary>Jak działa silnik</summary>
+      <p>Prognoza wariancji to exp(b0 + b1 ln VXN + b2 ln RV5), osobno dla 1, 5 i 21 sesji. RV5 to zmienność z pięciu ostatnich sesji. Współczynniki dopasowujemy raz w roku i tylko na danych sprzed tego roku. Kształt rozkładu to przeszłe błędy prognoz po odjęciu średniej, więc silnik nie wskazuje kierunku. Prawe słupki wychodzą dlatego wyżej: rynek przez te lata rósł, a silnik celowo tego nie zakłada.</p>
+      <p>Po każdym rozliczeniu skala rośnie o 0,68% po pudle i maleje o 0,32% po trafieniu. Dzięki temu udział trafień wraca do 68% bez względu na to, jak zmieni się rynek. Krok 1% wybraliśmy z czterech wartości sprawdzonych na tych samych danych, więc historyczny wynik jest nieco zbyt korzystny. Dlatego 24.12.2026 zamroziliśmy reguły i osobno liczymy trafienia od tego dnia.</p>
+      <p>Błąd CRPS mierzy cały rozkład, a nie tylko jeden zakres. Szansę dotknięcia poziomu bierzemy z dziennych maksimów i minimów. Zasada odbicia z ruchu Browna zawyża ją o kilka do kilkunastu punktów procentowych.</p>
+    </details>
+    {% include terminal-cite.html ids="aci cont vrp" %}
   </article>
-  <article class="dlq-wide" id="dlq-p-vwap">
-    <header><h2>Iluzja 95% skuteczności</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="symulacja lokalna, 6000 dni ruchu Browna"></span></header>
+  <article class="dlq-wide" id="dlq-p-survival" data-tile="Przeżycie stopa">
+    <header><h2>Przeżywalność stopa</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="CLOCK" data-note="obliczenie lokalne"></span></header>
+    <div class="dlq-row"><label class="dlq-inline">Instrument <select id="dlq-instrument"><option>MNQ</option><option>NQ</option><option>MES</option><option>ES</option><option>BTC</option></select></label><strong id="dlq-survival"></strong></div>
+    <p id="dlq-basis"></p>
     <div class="dlq-duo">
-      <canvas id="dlq-vwap" class="dlq-tall" role="img" aria-label="Odległość ceny od VWAP w losowych dniach"></canvas>
-      <div>
-        <div class="dlq-kpis" id="dlq-vwap-kpi"></div>
-        <label>Udział pierwszych 30 minut w wariancji dnia, % <output for="dlq-vwap-first"></output><input id="dlq-vwap-first" type="range" value="15" min="8" max="35" step="1"></label>
-        <label>Stop jako wielokrotność odległości od VWAP <output for="dlq-vwap-stop"></output><input id="dlq-vwap-stop" type="range" value="1" min="0.25" max="4" step="0.25"></label>
-        <p id="dlq-vwap-text"></p>
-        <p>Każdy krok to rzut monetą, więc przewagi nie ma z założenia. Mimo to cena niemal zawsze wraca do VWAP. Reklamowana skuteczność niczego nie dowodzi, dopóki nie zobaczysz straty z dni bez powrotu.</p>
-      </div>
+    <div><canvas id="dlq-surv" class="dlq-chart" role="img" aria-label="Szansa, że stop przetrwa"></canvas><p id="dlq-profile"></p><p id="dlq-hit"></p><div id="dlq-buffer"></div></div>
+    <div class="dlq-fields">
+      <label>SL w USD <output for="dlq-sl"></output><input id="dlq-sl" type="range" value="250" min="10" max="1000" step="10"></label>
+      <label>Minuty <output for="dlq-duration"></output><input id="dlq-duration" type="range" value="60" min="5" max="390" step="5"></label>
+      <label>Sigma dnia w USD <output for="dlq-sigma"></output><input id="dlq-sigma" type="range" value="600" min="1" max="20000" step="1"></label>
+      <label>Minuty od otwarcia <output for="dlq-start"></output><input id="dlq-start" type="range" value="0" min="0" max="385" step="5"></label>
+      <label>Koszt w USD <output for="dlq-cost"></output><input id="dlq-cost" type="range" value="4" min="0" max="100" step="1"></label>
+      <label>Dryf w USD / dzień <output for="dlq-drift"></output><input id="dlq-drift" type="range" value="0" min="-500" max="500" step="10"></label>
+      <label>Bufor DD w USD <output for="dlq-dd"></output><input id="dlq-dd" type="range" value="3000" min="100" max="10000" step="100"></label>
+    </div></div>
+    <p>Rozkład zmienności w ciągu sesji pochodzi z Doby NQ, także dla ES i MES. BTC liczymy równo przez całą dobę. Skoki, luki i poślizg pogarszają wynik.</p>
+    <a id="dlq-prop" href="{{ '/narzedzia/#c-prop' | relative_url }}">Przenieś do kalkulatora bufora</a>
+  </article>
+  <article class="dlq-wide" id="dlq-p-tape" data-tile="Stan sesji 2x2">
+    <header><h2>Stan sesji 2x2</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="TAPE" data-note="NQ=F, świece 5 minut"></span></header>
+    <div class="dlq-duo">
+      <canvas id="dlq-state-map" class="dlq-square" role="img" aria-label="Wysiłek i efekt w kolejnych przedziałach sesji"></canvas>
+      <div><div id="dlq-state-count"></div><h3>Najrzadsze momenty sesji</h3><div class="dlq-scroll" id="dlq-state-rare"></div>
+        <p>Wysiłek to wolumen, efekt to zasięg świecy. Obie wartości porównujemy z tą samą minutą 20 poprzednich sesji, bez bieżącego dnia. Zapis „1 na 21” oznacza wartość większą niż we wszystkich 20 sesjach. Bezpłatne świece minutowe sięgają tylko kilku dni wstecz, dlatego używamy przedziałów 5 minut.</p></div>
     </div>
-    {% include terminal-cite.html ids="mesfin" %}
   </article>
-  <article class="dlq-w5" id="dlq-p-orb">
-    <header><h2>Geometria ORB</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="wzór dokładny"></span></header>
-    <label>Pozycja ceny w zakresie od L do H, % <output for="dlq-orb-x"></output><input id="dlq-orb-x" type="range" value="80" min="0" max="100" step="1"></label>
-    <div id="dlq-orb-bar" class="dlq-split" role="img"></div>
-    <p id="dlq-orb-text" class="dlq-read"></p>
-    <p>P(H przed L) = (x - L) / (H - L). Prosta opisuje ruch bez pamięci. Częstsze wybicie bliższej krawędzi wynika z samej geometrii.</p>
-  </article>
-  <article class="dlq-w7" id="dlq-p-impact">
-    <header><h2>Prawo pierwiastka</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX VXN"></span></header>
-    <canvas id="dlq-impact" class="dlq-chart" role="img" aria-label="Wpływ metazlecenia na cenę według prawa pierwiastka i prawa liniowego"></canvas>
-    <label>Metazlecenie jako % dziennego wolumenu <output for="dlq-impact-q"></output><input id="dlq-impact-q" type="range" value="2" min="0.1" max="20" step="0.1"></label>
-    <p id="dlq-impact-text" class="dlq-read"></p>
-    {% include terminal-cite.html ids="latent inelastic maitrier" %}
-  </article>
-  <article class="dlq-wide" id="dlq-p-ofi">
+  <article class="dlq-wide" id="dlq-p-ofi" data-tile="OFI i FLOW-SPLIT">
     <header><h2>OFI: kto naprawdę ruszył cenę</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="obliczenie lokalne na wpisanych wartościach"></span></header>
     <div class="dlq-duo">
       <div>
@@ -393,7 +406,14 @@ terminal_wide: true
     </div>
     {% include terminal-cite.html ids="cks cross hasbrouck crash" %}
   </article>
-  <article class="dlq-wide" id="dlq-p-paradox">
+  <article class="dlq-w5" id="dlq-p-impact" data-tile="Metazlecenia">
+    <header><h2>Prawo pierwiastka</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX VXN"></span></header>
+    <canvas id="dlq-impact" class="dlq-chart" role="img" aria-label="Wpływ metazlecenia na cenę według prawa pierwiastka i prawa liniowego"></canvas>
+    <label>Metazlecenie jako % dziennego wolumenu <output for="dlq-impact-q"></output><input id="dlq-impact-q" type="range" value="2" min="0.1" max="20" step="0.1"></label>
+    <p id="dlq-impact-text" class="dlq-read"></p>
+    {% include terminal-cite.html ids="latent inelastic maitrier" %}
+  </article>
+  <article class="dlq-w7" id="dlq-p-paradox">
     <header><h2>Paradoks metazleceń</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="symulacja lokalna, 12 000 zleceń"></span></header>
     <div class="dlq-duo">
       <div><h3>Pamięć znaku zleceń</h3><canvas id="dlq-memory" class="dlq-chart" role="img" aria-label="Autokorelacja znaków zleceń"></canvas></div>
@@ -403,33 +423,28 @@ terminal_wide: true
     <p>Duże instytucje dzielą zlecenia, więc kierunek kolejnych transakcji daje się przewidzieć. Gdyby cena reagowała na cały przepływ, powstałby trend i iloraz wariancji rósłby bez końca. Gdy reaguje tylko na zaskoczenie, iloraz zostaje przy 1, a cena jest nieprzewidywalna mimo przewidywalnych zleceń.</p>
     {% include terminal-cite.html ids="sato digest lmf maitrier" %}
   </article>
-  <article class="dlq-wide" id="dlq-p-tape">
-    <header><h2>Stan sesji 2x2</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="TAPE" data-note="NQ=F, świece 5 minut"></span></header>
+  <article class="dlq-wide" id="dlq-p-vwap" data-tile="Iluzja 95%">
+    <header><h2>Iluzja 95% skuteczności</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="symulacja lokalna, 6000 dni ruchu Browna"></span></header>
     <div class="dlq-duo">
-      <canvas id="dlq-state-map" class="dlq-square" role="img" aria-label="Wysiłek i efekt w kolejnych przedziałach sesji"></canvas>
-      <div><div id="dlq-state-count"></div><h3>Najrzadsze momenty sesji</h3><div class="dlq-scroll" id="dlq-state-rare"></div>
-        <p>Wysiłek to wolumen, efekt to zasięg świecy. Obie wartości porównujemy z tą samą minutą 20 poprzednich sesji, bez bieżącego dnia. Zapis „1 na 21” oznacza wartość większą niż we wszystkich 20 sesjach. Bezpłatne świece minutowe sięgają tylko kilku dni wstecz, dlatego używamy przedziałów 5 minut.</p></div>
+      <canvas id="dlq-vwap" class="dlq-tall" role="img" aria-label="Odległość ceny od VWAP w losowych dniach"></canvas>
+      <div>
+        <div class="dlq-kpis" id="dlq-vwap-kpi"></div>
+        <label>Udział pierwszych 30 minut w wariancji dnia, % <output for="dlq-vwap-first"></output><input id="dlq-vwap-first" type="range" value="15" min="8" max="35" step="1"></label>
+        <label>Stop jako wielokrotność odległości od VWAP <output for="dlq-vwap-stop"></output><input id="dlq-vwap-stop" type="range" value="1" min="0.25" max="4" step="0.25"></label>
+        <p id="dlq-vwap-text"></p>
+        <p>Każdy krok to rzut monetą, więc przewagi nie ma z założenia. Mimo to cena niemal zawsze wraca do VWAP. Reklamowana skuteczność niczego nie dowodzi, dopóki nie zobaczysz straty z dni bez powrotu.</p>
+      </div>
     </div>
+    {% include terminal-cite.html ids="mesfin" %}
   </article>
-  <article class="dlq-w7" id="dlq-p-survival">
-    <header><h2>Przeżywalność stopa</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="obliczenie lokalne"></span></header>
-    <div class="dlq-row"><label class="dlq-inline">Instrument <select id="dlq-instrument"><option>MNQ</option><option>NQ</option><option>MES</option><option>ES</option><option>BTC</option></select></label><strong id="dlq-survival"></strong></div>
-    <p id="dlq-basis"></p>
-    <canvas id="dlq-surv" class="dlq-chart" role="img" aria-label="Szansa, że stop przetrwa"></canvas>
-    <div class="dlq-fields">
-      <label>SL w USD <output for="dlq-sl"></output><input id="dlq-sl" type="range" value="250" min="10" max="1000" step="10"></label>
-      <label>Minuty <output for="dlq-duration"></output><input id="dlq-duration" type="range" value="60" min="5" max="390" step="5"></label>
-      <label>Sigma dnia w USD <output for="dlq-sigma"></output><input id="dlq-sigma" type="range" value="600" min="1" max="20000" step="1"></label>
-      <label>Minuty od otwarcia <output for="dlq-start"></output><input id="dlq-start" type="range" value="0" min="0" max="385" step="5"></label>
-      <label>Koszt w USD <output for="dlq-cost"></output><input id="dlq-cost" type="range" value="4" min="0" max="100" step="1"></label>
-      <label>Dryf w USD / dzień <output for="dlq-drift"></output><input id="dlq-drift" type="range" value="0" min="-500" max="500" step="10"></label>
-      <label>Bufor DD w USD <output for="dlq-dd"></output><input id="dlq-dd" type="range" value="3000" min="100" max="10000" step="100"></label>
-    </div>
-    <p id="dlq-profile"></p><p id="dlq-hit"></p><div id="dlq-buffer"></div>
-    <p>Profil wariancji w kształcie litery U to założenie edukacyjne. Skoki, luki i poślizg pogarszają wynik.</p>
-    <a id="dlq-prop" href="{{ '/narzedzia/#c-prop' | relative_url }}">Przenieś do kalkulatora bufora</a>
+  <article class="dlq-w5" id="dlq-p-orb" data-tile="Wykres bez rynku">
+    <header><h2>Geometria ORB</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="wzór dokładny"></span></header>
+    <label>Pozycja ceny w zakresie od L do H, % <output for="dlq-orb-x"></output><input id="dlq-orb-x" type="range" value="80" min="0" max="100" step="1"></label>
+    <div id="dlq-orb-bar" class="dlq-split" role="img"></div>
+    <p id="dlq-orb-text" class="dlq-read"></p>
+    <p>P(H przed L) = (x - L) / (H - L). Prosta opisuje ruch bez pamięci. Częstsze wybicie bliższej krawędzi wynika z samej geometrii.</p>
   </article>
-  <article class="dlq-w5" id="dlq-p-fake">
+  <article class="dlq-w7" id="dlq-p-fake">
     <header><h2>FAKE-2: wykres bez rynku</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="symulacja lokalna"></span></header>
     <p>Losowe świece z grubymi ogonami i skupianiem zmienności (GJR-GARCH, innowacje t o 6 stopniach swobody). Strategia widzi wyłącznie zamknięte świece.</p>
     <div class="dlq-row"><select id="dlq-strategy" aria-label="Strategia"><option>EMA</option><option>Donchian</option><option>RSI</option></select>
@@ -441,7 +456,8 @@ terminal_wide: true
 </section>
 
 <section class="dlq-grid" hidden aria-label="Audit Suite">
-  <article class="dlq-wide" id="dlq-p-ledger">
+  <div class="dlq-index" role="group" aria-label="Panele tej zakładki"></div>
+  <article class="dlq-wide" id="dlq-p-ledger" data-tile="Rejestr prób">
     <header><h2>Rejestr falsyfikacji</h2><span class="dlq-tag" data-kind="observe">OBSERVE_ONLY</span><span class="dlq-stamp" data-note="deklaracje z rejestru autora, bez niezależnej replikacji"></span></header>
     <div class="dlq-duo">
       <div>
@@ -467,18 +483,37 @@ terminal_wide: true
       <div data-status="{{ r.status }}"><b>{{ r.id }}</b><em>{% case r.status %}{% when 'confirmed' %}POTWIERDZONE{% when 'refuted' %}OBALONE{% when 'open' %}NIEROZSTRZYGNIĘTE{% else %}BŁĄD WE WŁASNYM KODZIE{% endcase %}</em><h3>{{ r.name }}</h3><p>{{ r.result }}</p><p>{{ r.method }}{% for c in site.data.terminal.cites %}{% if c.id == r.cite %} <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.label }}</a>{% endif %}{% endfor %}</p></div>{% endfor %}
     </div>
   </article>
-  <article class="dlq-w7" id="dlq-p-calibration">
-    <header><h2>Kalibracja prognoz</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="obliczenie lokalne"></span></header>
-    <div class="dlq-row"><button id="dlq-good">Dobra kalibracja</button><button id="dlq-bad">Nadmierna pewność</button></div>
-    <svg id="dlq-reliability" role="img" aria-label="Kalibracja i przedziały Wilsona 95%"></svg>
-    <p>Na osi poziomej prognoza, na pionowej częstość zdarzeń z przedziałem Wilsona 95%. Każda odrębna prognoza tworzy grupę.</p>
-    <div id="dlq-cal"></div>
-    <label>CSV bez nagłówka, p oraz wynik 0 lub 1<textarea id="dlq-pairs" rows="4" maxlength="80000"></textarea></label>
-    <button id="dlq-cal-run">Oceń prognozy</button>
+  <article class="dlq-wide" id="dlq-p-calibration" data-tile="Dziennik prognoz">
+    <header><h2>Dziennik prognoz: Ty kontra terminal</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX FORECAST" data-note="zapis tylko w tej przeglądarce"></span></header>
+    <div class="dlq-duo">
+      <div>
+        <p>Podaj, ile procent szans dajesz na to, że NDX zamknie się powyżej poziomu. Liczbę terminala zobaczysz dopiero po zapisie, żeby niczego nie sugerowała. Po terminie rozliczymy obie. Terminal zna tylko ostatnie zamknięcie.</p>
+        <form id="dlq-bet" class="dlq-fields">
+          <label>Poziom NDX<input id="dlq-bet-level" type="number" min="1" step="any" required></label>
+          <label>Za ile sesji<input id="dlq-bet-days" type="number" value="5" min="1" max="63" step="1" required></label>
+          <label>Twoja szansa, %<input id="dlq-bet-chance" type="number" value="50" min="1" max="99" step="1" required></label>
+          <button>Zapisz prognozę</button>
+        </form>
+        <p id="dlq-journal-read" class="dlq-read" role="status"></p>
+        <div class="dlq-scroll" id="dlq-journal"></div>
+        <button id="dlq-journal-save">Pobierz dziennik CSV</button>
+      </div>
+      <div>
+        <h3>Kalibracja: czy 70% znaczy 70 na 100</h3>
+        <svg id="dlq-reliability" role="img" aria-label="Kalibracja i przedziały Wilsona 95%"></svg>
+        <p>Na osi poziomej prognoza, na pionowej częstość zdarzeń z przedziałem Wilsona 95%. Każda odrębna prognoza tworzy grupę.</p>
+        <div id="dlq-cal"></div>
+        <details><summary>Inne dane na wykresie</summary>
+          <div class="dlq-row"><button id="dlq-mine">Mój dziennik</button><button id="dlq-good">Przykład: dobra kalibracja</button><button id="dlq-bad">Przykład: nadmierna pewność</button></div>
+          <label>CSV bez nagłówka, p oraz wynik 0 lub 1<textarea id="dlq-pairs" rows="4" maxlength="80000"></textarea></label>
+          <button id="dlq-cal-run">Oceń prognozy</button>
+        </details>
+      </div>
+    </div>
   </article>
-  <article class="dlq-w5" id="dlq-p-dsr">
+  <article class="dlq-wide" id="dlq-p-dsr" data-tile="Deflated Sharpe">
     <header><h2>Deflated Sharpe Ratio</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-note="obliczenie lokalne"></span></header>
-    <div class="dlq-fields">
+    <div class="dlq-duo"><div class="dlq-fields">
       <label>Sharpe okresu<input id="dlq-sr" type="number" value="0.15" min="-3" max="3" step="0.01"></label>
       <label>Obserwacje<input id="dlq-n" type="number" value="252" min="2" max="100000" step="1"></label>
       <label>Próby<input id="dlq-trials" type="number" value="{{ site.data.terminal.trials }}" min="1" max="100000" step="1"></label>
@@ -486,17 +521,16 @@ terminal_wide: true
       <label>Kurtoza surowa<input id="dlq-kurt" type="number" value="5" min="1" max="500" step="0.1"></label>
       <label>Średnia korelacja<input id="dlq-rho" type="number" value="0.25" min="0" max="1" step="0.01"></label>
       <label>Wariancja SR<input id="dlq-vsr" type="number" value="0.004" min="0" max="10" step="0.001"></label>
-    </div>
-    <div id="dlq-dsr"></div>
+    </div><div id="dlq-dsr"></div></div>
     <p>Bailey i López de Prado (2014). Podaj Sharpe pojedynczego okresu i wariancję Sharpe między próbami. MinTRL dotyczy progu 95%.</p>
   </article>
-  <article class="dlq-wide" id="dlq-p-sources">
+  <article class="dlq-wide" id="dlq-p-sources" data-tile="Źródła i świeżość">
     <header><h2>Źródła i świeżość</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-note="stan ostatniej migawki"></span></header>
     <div class="dlq-scroll" id="dlq-snapshot-health"></div>
     <details><summary>Wspólny pipeline witryny</summary><div class="dlq-scroll" id="dlq-health"></div></details>
     <p id="dlq-credits"></p>
   </article>
-  <article class="dlq-wide" id="dlq-p-cites">
+  <article class="dlq-wide" id="dlq-p-cites" data-tile="Metodologia">
     <header><h2>Metodologia i cytowania</h2><span class="dlq-tag" data-kind="observe">OBSERVE_ONLY</span></header>
     <ul class="dlq-biblio">{% for c in site.data.terminal.cites %}<li><a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.title }}</a> <span>{{ c.label }}</span></li>{% endfor %}</ul>
   </article>

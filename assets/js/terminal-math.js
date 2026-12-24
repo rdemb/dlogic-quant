@@ -58,6 +58,18 @@
     return isSession(today)&&+now<etToUtc(today,closeMinute(today))?today:nextSession(today);
   }
 
+  // Doba kontraktu NQ trwa od 18:00 do 17:00 ET, a w skróconą sesję do 13:00. Po niej wskazujemy następną.
+  function globex(now){
+    const today=iso(+now-etOffset(iso(+now-5*HOUR))*HOUR+6*HOUR), end=d=>etToUtc(d,closeMinute(d)===780?780:1020);
+    const day=isSession(today)&&+now<end(today)?today:nextSession(today);
+    return {day,start:etToUtc(shift(day,-1),1080),cash:etToUtc(day,closeMinute(day)),end:end(day)};
+  }
+  // Udział wariancji doby między minutami a i b liczonymi od 18:00 ET.
+  function portion(share,a,b){
+    const wide=1380/share.length;
+    return sum(share.map((v,i)=>v*Math.max(0,Math.min(b,(i+1)*wide)-Math.max(a,i*wide))/wide));
+  }
+
   /* ---------- Partytura przepływów: dni kotwicy, bez reguł wejścia i wyjścia. ---------- */
   function flowAnchors(from,{fomc=[],nfp=[]}={},months=4){
     const out={L1:[],L2:[],L3:[...fomc,...nfp],N1:[],N2:[],N5:[],B1:[]};
@@ -160,11 +172,6 @@
     return x>=0?y:2-y;
   }
   const cdf=x=>erfc(-x/Math.SQRT2)/2;
-  // Stożek bez dryfu: rozkład logarytmiczno-normalny o wariancji sigma^2 * sesje / 252.
-  function cone(S,sigma,days,K){
-    const sd=sigma*Math.sqrt(days/252), d=Math.log(K/S)/sd;
-    return {sd,above:1-cdf(d),touch:Math.min(1,2*(1-cdf(Math.abs(d)))),density:phi(d)/sd};
-  }
   // Wyścig barier: start w odległości a od stopa i 2a od celu, 40 wyrazów szeregu.
   // Dla z < 0,05 ucięty szereg daje ujemne prawdopodobieństwa, a wartość dokładna jest mniejsza niż 1e-10.
   function barrierRace(a,sigmaH){
@@ -282,6 +289,46 @@
     return sd?sum(x)/(sd*Math.sqrt(x.length)):0;
   }
 
+  /* ---------- Rozkład prognozy ---------- */
+  // Odwrotność dystrybuanty normalnej przez połowienie.
+  function probit(u){
+    let a=-9, b=9;
+    for(let i=0;i<50;i++){const m=(a+b)/2;if(cdf(m)<u) a=m; else b=m;}
+    return (a+b)/2;
+  }
+  // Interpolacja liniowa na rosnącej siatce xs. Poza siatką zostaje wartość brzegowa.
+  function interpolate(xs,ys,x){
+    let a=0, b=xs.length-1;
+    if(x<=xs[a]) return ys[a];
+    if(x>=xs[b]) return ys[b];
+    while(b-a>1){const m=(a+b)>>1;if(xs[m]<=x) a=m; else b=m;}
+    return ys[a]+(ys[b]-ys[a])*(x-xs[a])/(xs[b]-xs[a]);
+  }
+  // Rozkład ruchu logarytmicznego po t sesjach. Z tabelą silnika to zmierzone kwantyle, bez niej krzywa Gaussa.
+  function law(engine,sigma){
+    if(!engine){
+      const sd=t=>sigma*Math.sqrt(t/252);
+      return {measured:false,map:(t,z)=>sd(t)*z,quantile:(t,u)=>sd(t)*probit(u),below:(t,x)=>cdf(x/sd(t)),
+        touch:(t,x)=>Math.min(1,2*cdf(-Math.abs(x)/sd(t)))};
+    }
+    const {u,h}=engine, known=Object.keys(h).map(Number).sort((a,b)=>a-b), cache=new Map();
+    // Między horyzontami interpolujemy kwantyle w jednostkach pierwiastka z czasu, dalej skalujemy ostatni znany.
+    function at(t,key){
+      const id=key+t;
+      if(!cache.has(id)){
+        const a=known.filter(k=>k<=t).at(-1)??known[0], b=known.find(k=>k>=t)??known.at(-1), w=a===b?0:Math.log(t/a)/Math.log(b/a);
+        cache.set(id,h[a][key]&&h[b][key]?u.map((_,i)=>(1-w)*h[a][key][i]*Math.sqrt(t/a)+w*h[b][key][i]*Math.sqrt(t/b)):null);
+      }
+      return cache.get(id);
+    }
+    const below=(t,x)=>interpolate(at(t,'q'),u,x);
+    return {measured:true,map:(t,z)=>interpolate(u,at(t,'q'),cdf(z)),quantile:(t,p)=>interpolate(u,at(t,'q'),p),below,
+      touch:(t,x)=>{
+        const q=at(t,x>=0?'hi':'lo'), tail=p=>x>=0?1-p:p;
+        return q?Math.max(tail(below(t,x)),tail(interpolate(q,u,x))):null;
+      }};
+  }
+
   /* ---------- Symulacje ---------- */
   function gaussian(seed){
     let state=seed|0, spare=null;
@@ -300,41 +347,19 @@
     }
     return {uniform,normal};
   }
-  // Ziarna: jedna ścieżka to jedna możliwa przyszłość. Mediana stoi w miejscu, bo nie zakładamy dryfu.
-  // Z podanymi dniami (ruch dnia podzielony przez sigmę z VXN) losujemy zmierzony kształt razem z jego ogonami.
-  function grains({S,sigma,days,n=1000,steps=8,seed=1,shocks=null}){
-    const {uniform,normal}=gaussian(seed), daily=sigma/Math.sqrt(252), width=days*steps+1;
-    // Zmierzone dni w jednostkach sigmy VXN. Średnią odejmujemy, aby ziarna nie zgadywały kierunku.
-    const m=shocks?sum(shocks)/shocks.length:0;
-    const sd=shocks?Math.sqrt(sum(shocks.map(v=>(v-m)**2))/shocks.length):1, step=daily*sd/Math.sqrt(steps);
-    const path=new Float32Array(n*width), z=new Float64Array(steps);
+  // Ziarna: jedna ścieżka to jedna możliwa przyszłość. Punkty końcowe dzielą rozkład na n równych części,
+  // a drogę do nich wyznacza most Browna, więc każdy przekrój w czasie ma dokładnie rozkład z prognozy.
+  function grains({S,law,days,n=1000,steps=8,seed=1}){
+    const {uniform,normal}=gaussian(seed), total=days*steps, width=total+1, path=new Float32Array(n*width);
+    const order=Array.from({length:n},(_,i)=>i), w=new Float64Array(width);
+    for(let i=n-1;i>0;i--){const j=Math.floor(uniform()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
     for(let i=0;i<n;i++){
-      let x=0;
+      for(let j=1;j<width;j++) w[j]=w[j-1]+normal();
+      const pull=(Math.sqrt(total)*probit((order[i]+.5)/n)-w[total])/total;
       path[i*width]=S;
-      for(let d=0;d<days;d++){
-        let shift=0;
-        for(let k=0;k<steps;k++) z[k]=normal()*step;
-        if(shocks) shift=(daily*(shocks[Math.floor(uniform()*shocks.length)]-m)-sum([...z]))/steps;
-        for(let k=0;k<steps;k++) path[i*width+d*steps+k+1]=S*Math.exp(x+=z[k]+shift);
-      }
+      for(let j=1;j<width;j++) path[i*width+j]=S*Math.exp(law.map(j/steps,(w[j]+pull*j)/Math.sqrt(j)));
     }
-    return {path,width,n,steps,days,S,step};
-  }
-  // Szansa dotknięcia między punktami siatki pochodzi z mostu Browna, inaczej ziarna by ją zaniżały.
-  function grainOdds({path,width,n,S,step},K){
-    let above=0, touch=0;
-    for(let i=0;i<n;i++){
-      let miss=1, a=Math.abs(Math.log(K/S));
-      for(let j=1;j<width&&miss>0;j++){
-        const p=path[i*width+j], b=Math.log(K/p);
-        if(K>=S?b<=0:b>=0) miss=0;
-        else miss*=1-Math.exp(-2*a*Math.abs(b)/(step*step));
-        a=Math.abs(b);
-      }
-      touch+=1-miss;
-      above+=path[(i+1)*width-1]>K;
-    }
-    return {above:above/n,touch:touch/n};
+    return {path,width,n};
   }
   // Powrót do VWAP w czystym ruchu Browna. Jednostką jest sigma dnia, wolumen idzie za wariancją.
   // Wejście o 10:00 w stronę VWAP: bez stopa albo ze stopem w odległości stop * dystans od VWAP.
@@ -439,11 +464,11 @@
       rarity:(n+1)/(Math.min(rangeRank,volumeRank)+1)};
   }
 
-  const api={iso,shift,isSession,isHoliday,closeMinute,nextSession,prevSession,sessionsBetween,etToUtc,activeSession,
-    flowAnchors,sofrContinuous,bsGamma,liveSeries,netGex,gexByStrike,wall,gammaFlip,gexDesk,cdf,cone,barrierRace,
-    wellDensity,breakEven,rogersSatchell,forwardVol,vwapIllusion,orb,ofiStep,flowSplit,acf,varianceRatio,metaorders,
+  const api={iso,shift,isSession,closeMinute,nextSession,prevSession,sessionsBetween,etToUtc,activeSession,
+    flowAnchors,sofrContinuous,bsGamma,liveSeries,netGex,gexByStrike,wall,gammaFlip,gexDesk,barrierRace,
+    wellDensity,breakEven,rogersSatchell,forwardVol,vwapIllusion,orb,ofiStep,flowSplit,varianceRatio,metaorders,
     squareRootImpact,marketState,alignedReturns,correlation,effectiveMarkets,overlap,embed,alignMap,spanningTree,
-    percentile,strength,grains,grainOdds};
+    percentile,strength,globex,portion,probit,law,grains};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else root.DLQT=api;
 })(globalThis);

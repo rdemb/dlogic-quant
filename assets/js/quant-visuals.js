@@ -191,11 +191,11 @@
   /* ---------- Pole: pomiar, siatka prawdopodobieństwa, ziarna i gamma na jednej osi ceny ---------- */
   function field(id,m){
     const node=get(id), base=document.createElement('canvas'), begun=performance.now();
-    const still=reduce.matches||m.still, {path,width,n}=m.sim, sd=m.sigma*Math.sqrt(m.days/252);
+    const still=reduce.matches||m.still, {path,width,n}=m.sim, reach=[-2.6,2.6].map(z=>m.S*Math.exp(m.law.map(m.days,z)));
     const w=node.clientWidth, h=node.clientHeight, narrow=w<620, top=30, foot=h-24, left=narrow?50:62;
     const span=w-left, x1=left+span*(narrow?.24:.3), x2=x1+span*(narrow?.44:.36), x3=narrow?w-4:x2+span*.17;
-    const past=m.history.slice(-(narrow?20:40)), prices=past.map(p=>p[1]);
-    let lo=Math.min(...prices,m.S*Math.exp(-2.9*sd)), hi=Math.max(...prices,m.S*Math.exp(2.9*sd));
+    const past=m.history.slice(-(narrow?20:40)), told=new Map(m.trail.map(r=>[r[0],r.slice(1)])), prices=past.flatMap(p=>[p[1],...told.get(p[0])||[]]);
+    let lo=Math.min(...prices,...reach), hi=Math.max(...prices,...reach);
     const pad=(hi-lo)*.03;lo-=pad;hi+=pad;
     const y=v=>foot-(foot-top)*(v-lo)/(hi-lo), price=py=>lo+(hi-lo)*(foot-py)/(foot-top);
     const ends=Float32Array.from({length:n},(_,i)=>path[(i+1)*width-1]);
@@ -222,9 +222,9 @@
       const cols=narrow?14:26, size=Math.max(7,(foot-top)/46), sx=(x2-x1)/cols;
       c.fillStyle=tones.est;
       for(let k=0;k<cols;k++){
-        const s=m.sigma*Math.sqrt((k+.6)/cols*m.days/252);
+        const t=(k+.6)/cols*m.days;
         for(let py=top;py+size<=foot+1;py+=size){
-          const p=m.cdf(Math.log(price(py)/m.S)/s)-m.cdf(Math.log(price(py+size)/m.S)/s);
+          const p=m.law.below(t,Math.log(price(py)/m.S))-m.law.below(t,Math.log(price(py+size)/m.S));
           if(p<.0015) continue;
           c.globalAlpha=Math.min(.62,.07+.95*p**.62);
           c.fillRect(x1+k*sx+1,py,sx-1.5,size-1.5);
@@ -233,24 +233,38 @@
       c.globalAlpha=1;
       for(const z of [-2,-1,1,2]){
         const points=[];
-        for(let k=0;k<=40;k++) points.push([mix(x1,x2,k/40),y(m.S*Math.exp(z*sd*Math.sqrt(k/40)))]);
+        for(let k=0;k<=40;k++) points.push([mix(x1,x2,k/40),y(k?m.S*Math.exp(m.law.map(k/40*m.days,z)):m.S)]);
         trace(c,points,'est',1,Math.abs(z)===2?[2,4]:[6,4]);
       }
-      const px=i=>left+(x1-left)*i/(past.length-1);
+      const px=i=>left+(x1-left)*i/(past.length-1), bands=past.map((p,i)=>[px(i),told.get(p[0])]).filter(b=>b[1]);
+      if(bands.length>1){
+        // Zakres zapowiedziany wcześniej na dany dzień. Cena poza nim to pudło.
+        c.beginPath();
+        for(const [x,b] of bands) c.lineTo(x,y(b[1]));
+        for(const [x,b] of bands.toReversed()) c.lineTo(x,y(b[0]));
+        c.globalAlpha=.2;c.fillStyle=tones.est;c.fill();c.globalAlpha=1;
+        for(const k of [0,1]) trace(c,bands.map(([x,b])=>[x,y(b[k])]),'est',1,[6,4]);
+      }
       trace(c,past.map((p,i)=>[px(i),y(p[1])]),'ink',1.75);
       past.forEach((p,i)=>{
-        if(!p[2]) return;
+        const b=told.get(p[0]);
+        if(!b||p[1]>b[0]&&p[1]<b[1]) return;
         c.fillStyle=tones.warn;c.strokeStyle=tones.surface;c.lineWidth=2;
         c.beginPath();c.arc(px(i),y(p[1]),4.5,0,tau);c.stroke();c.fill();
       });
       rule(c,x1,top-6,x1,foot,'line-strong');rule(c,x2,top-6,x2,foot,'line-strong');
+      const lanes=[];
       for(const e of m.marks){
-        const ex=mix(x1,x2,e.at/m.days);
+        // Podpis zajmuje pierwszy rząd, w którym nie dotyka wcześniejszego.
+        const ex=mix(x1,x2,e.at/m.days), start=ex-3-c.measureText(e.name).width;
+        let k=0;
+        while(lanes[k]>start-6) k++;
+        lanes[k]=ex;
         rule(c,ex,top,ex,foot,'mut',1,[1,4]);
-        text(c,e.name,ex-3,foot-6-13*e.lane,'ink','right');
+        text(c,e.name,ex-3,foot-6-13*k,'ink','right');
       }
-      text(c,narrow?'pomiar':past.length+' sesji pomiaru',left,14,'mut');
-      text(c,m.days===1?'1 sesja modelu':m.days+' sesji modelu',x1+6,14,'mut');
+      text(c,narrow?'zapowiedzi':'cena i wcześniejsze zapowiedzi',left,14,'mut');
+      text(c,m.days===1?'następna sesja':'następne '+m.days+' sesji',x1+6,14,'mut');
       text(c,x3-x2<190?n+' ziaren':'1 ziarno = 1 z '+n+' przyszłości',x2+6,14,'mut');
       text(c,past[0][0].slice(5),left,h-6,'mut');text(c,past.at(-1)[0].slice(5),x1,h-6,'ink2','center');
       text(c,m.until.slice(5),x2,h-6,'ink2','center');
@@ -274,11 +288,13 @@
       }
       rule(c,mid,top,mid,foot,'line-strong');
       text(c,'put',mid-6,foot+16,'mut','right');text(c,'call',mid+6,foot+16,'mut');
-      const {call,put,flip}=m.desk;
+      const {call,put,flip}=m.desk, taken=[];
       for(const [v,name] of [[call?.level,'Call Wall'+(call?.tentative?' ~':'')],[put?.level,'Put Wall'+(put?.tentative?' ~':'')],[flip,'Flip']]){
         if(!(v>lo&&v<hi)) continue;
         rule(c,x1,y(v),g1,y(v),name==='Flip'?'warn':'est',1,[3,3]);
-        label(c,name+' '+fmt(v,0),g1,y(v)-5,'ink','right');
+        // Gdy dwa poziomy leżą blisko siebie, drugi podpis schodzi pod linię.
+        const near=taken.some(q=>Math.abs(q-y(v))<14);
+        taken.push(y(v));label(c,name+' '+fmt(v,0),g1,y(v)+(near?13:-5),'ink','right');
       }
     }
     function paint(now){
@@ -553,16 +569,44 @@
     });
   }
   // Słupki z linią odniesienia: obsadzenie stanów i test kalibracji.
-  function columns(id,{values,labels,format,ref,read,hot=()=>false}){
-    const {node,c,w,h}=open(id), step=(w-10)/values.length, peak=Math.max(...values,ref?.value||0), y=v=>h-22-(h-46)*v/peak;
+  function columns(id,{values,labels,format,ref,read,ghost=[],hot=()=>false}){
+    const {node,c,w,h}=open(id), step=(w-10)/values.length, peak=Math.max(...values,...ghost,ref?.value||0), y=v=>h-22-(h-46)*v/peak;
     values.forEach((v,i)=>{
       const x=5+(i+.5)*step;
       c.fillStyle=tones[hot(i)?'warn':'est'];c.fillRect(x-step*.34,y(v),step*.68,h-22-y(v));
-      if(step>27) text(c,format(v),x,y(v)-5,'ink2','center');
-      if(labels[i]) text(c,labels[i],x,h-7,'mut','center');
+      if(ghost.length) rule(c,x-step*.44,y(ghost[i]),x+step*.44,y(ghost[i]),'ink2',2);
+      else if(step>27) text(c,format(v),x,y(v)-5,'ink2','center');
+      if(labels[i]){
+        // Skrajny podpis nie może wyjść poza wykres.
+        const half=c.measureText(labels[i]).width/2;
+        text(c,labels[i],clamp(x,half,w-half),h-7,'mut','center');
+      }
     });
     if(ref){rule(c,5,y(ref.value),w-5,y(ref.value),'ink',1,[4,4]);label(c,ref.name,7,y(ref.value)-6,'ink');}
     hover(node,px=>px===null?null:read(clamp(Math.floor((px-5)/step),0,values.length-1)));
+  }
+  // Doba: słupek to typowy zasięg półgodziny w punktach. Przeszłość gaśnie, pionowa linia to teraz.
+  function clock(id,{bars,sessions,marks,at,start,read}){
+    const {node,c,w,h,narrow}=open(id), left=narrow?34:44, top=43, foot=h-22, step=(w-left)/bars.length, peak=Math.max(...bars)*1.06;
+    const x=k=>left+k*step, y=v=>foot-(foot-top)*v/peak, hour=k=>new Date(start+k*1800000).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'});
+    for(const v of ticks(0,peak,3)){rule(c,left,y(v),w,y(v));text(c,fmt(v,0),left-8,y(v),'mut','right','middle');}
+    for(const [name,a,b,lane] of sessions){
+      const yy=12+16*lane;
+      rule(c,x(a),yy+5,x(b)-3,yy+5,'line-strong',2);label(c,name,x(a),yy,'ink2');
+    }
+    bars.forEach((v,k)=>{
+      const done=clamp(at-k,0,1), wide=step-Math.min(3,step*.2);
+      c.fillStyle=tones.est;c.fillRect(x(k),y(v),wide,foot-y(v));
+      if(done){c.fillStyle=tones['est-dim'];c.fillRect(x(k),y(v),wide*done,foot-y(v));}
+    });
+    for(let k=0;k<bars.length;k+=narrow?8:4) text(c,hour(k),x(k),h-5,'mut',k?'center':'left');
+    for(const e of marks){rule(c,x(e.at),top-8,x(e.at),foot,'ink',1,[2,3]);label(c,e.name,x(e.at)-4,top+4,'ink','right');}
+    if(at>0&&at<bars.length){rule(c,x(at),top-10,x(at),foot,'ink',2);label(c,'teraz',x(at)+5,top+4,'ink');}
+    hover(node,px=>{
+      if(px===null) return null;
+      const k=clamp(Math.floor((px-left)/step),0,bars.length-1);
+      return hour(k)+'-'+hour(k+1)+' PL\n'+read(k);
+    });
   }
   function candles(id,bars,split){
     const {c,w,h}=open(id), low=Math.min(...bars.map(b=>b.low)), high=Math.max(...bars.map(b=>b.high));
@@ -576,5 +620,8 @@
     text(c,'próba ucząca',6,14,'mut');text(c,'próba testowa',split*step+6,14,'mut');
   }
 
-  window.DLQVisuals={fmt,blank,line,lattice,field,universe,well,profile,dumbbell,columns,quadrant,candles,animate,open,text,rule,trace,tones};
+  // Zwinięty panel ma płótno bez szerokości, więc nie ma czego rysować.
+  const seen=draw=>(id,...rest)=>get(id).clientWidth?draw(id,...rest):undefined;
+  const scenes=Object.fromEntries(Object.entries({blank,line,lattice,field,universe,well,profile,dumbbell,columns,quadrant,clock,candles}).map(([k,draw])=>[k,seen(draw)]));
+  window.DLQVisuals={fmt,...scenes};
 })();

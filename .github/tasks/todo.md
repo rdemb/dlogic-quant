@@ -26,10 +26,25 @@ Plik leży w `.github/`, bo katalog `tasks/` w korzeniu trafiłby do publikacji 
 - [x] Walidatory repozytorium, build, przeglądarka: komputer, telefon, konsola, praca bez migawki
 - [ ] Scalenie do `main` przez pull request z zielonym `build`
 
+## Etap 2: głębiej, a nie więcej
+
+Zasada: nowy mechanizm zastępuje założenie albo panel, zamiast stawać obok niego.
+
+- [x] Silnik prognozy zakresu: VXN i zmienność z 5 sesji, reszty tylko z przeszłości, skala poprawiana własnymi pomyłkami. Zastępuje wzór Gaussa jako domyślny
+- [x] Szansa dotknięcia zmierzona na dziennych ekstremach NDX zamiast zasady odbicia
+- [x] Rozliczenie na wykresie: lewa strona Pola pokazuje zakresy zapowiedziane wcześniej, reguły zamrożone 24.12.2026
+- [x] Turniej pełnych rozkładów razem z metodą, która przegrywa (podobne dni z przeszłości)
+- [x] Doba NQ: zmierzony rozkład zmienności w ciągu doby. Zastępuje założony profil U i przeciętną godzinę w Studni
+- [x] Turbulencja: jedno zdanie, czy dzień był zwykły
+- [x] Dziennik prognoz: użytkownik kontra terminal, zapis tylko w przeglądarce
+- [x] Zakładki 1-5 zaczynają się listą odpowiedzi, a panel otwiera się na żądanie
+- [x] Testy, celowe błędy, walidatory, przeglądarka
+
 ## Znane granice
 
 - Plik OCC nie podaje daty stanu, więc terminal pokazuje dzień pobrania.
 - Terminy CPI i NFP z FRED wymagają klucza `FRED_API_KEY`, który jest tylko w Actions. Bez niego zostają terminy z seeda witryny z dopiskiem KOPIA.
 - GDELT przyjmuje jedno zapytanie na 5 sekund i bywa zajęty. Brakujący temat zostaje z poprzedniej migawki z własną datą.
 - Przepływów ETF nie ma, bo licencja źródła zakazuje publikacji. Zastępuje je raport CFTC.
+- Skrzydeł zmienności nie ma, bo regulamin Cboe wymaga zgody na publikację kwotowań i danych pochodnych.
 - Dokładne okna wejścia i wyjścia HYBRID_V1 nie są publiczne. Partytura pokazuje tylko dni kotwicy.

@@ -105,6 +105,8 @@ cites:
   - { id: cot, label: "CFTC", title: "Commitments of Traders: Traders in Financial Futures", url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" }
   - { id: gdelt, label: "GDELT", title: "DOC 2.0 API: udział tematu w światowych mediach", url: "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/" }
   - { id: epu, label: "Baker, Bloom, Davis 2016", title: "Measuring Economic Policy Uncertainty", url: "https://www.policyuncertainty.com/" }
+  - { id: aci, label: "Gibbs, Candès 2021", title: "Adaptive Conformal Inference Under Distribution Shift", url: "https://arxiv.org/abs/2106.00170" }
+  - { id: turbulence, label: "Kritzman, Li 2010", title: "Skulls, Financial Turbulence, and Risk Management", url: "https://rpc.cfainstitute.org/research/financial-analysts-journal/2010/skulls-financial-turbulence-and-risk-management" }
   - { id: cont, label: "Cont 2001", title: "Empirical properties of asset returns: stylized facts and statistical issues", url: "https://doi.org/10.1080/713665670" }
   - { id: garch, label: "Bollerslev 1986", title: "Generalized autoregressive conditional heteroskedasticity", url: "https://doi.org/10.1016/0304-4076(86)90063-1" }
   - { id: vxn, label: "Cboe", title: "Metodologia indeksów zmienności, w tym VXN", url: "https://cdn.cboe.com/resources/indices/governance/Volatility_Index_Methodology_Selected_Broad_Based_Index_Equity_and_ETF_Volatility_Indices.pdf" }
