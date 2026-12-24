@@ -1,0 +1,114 @@
+# Treści Quant Terminal V3: partytura przepływów, rejestr prób i źródła.
+# Liczby pochodzą z rejestru autora. Nie dopisuj tu wartości, których rejestr nie zawiera.
+trials: 124
+
+flows:
+  - { id: L1, name: "OPEX, 3. piątek miesiąca", side: SHORT, part: "SPY_7FLOW" }
+  - { id: L2, name: "Przełom miesiąca", side: LONG, part: "SPY_7FLOW" }
+  - { id: L3, name: "Planowe FOMC i NFP", side: LONG, part: "SPY_7FLOW" }
+  - { id: L4, name: "Po skoku VIX do 1,25x MA20", side: LONG, part: "SPY_7FLOW" }
+  - { id: N1, name: "Sesja przed świętem", side: LONG, part: "SPY_7FLOW" }
+  - { id: N2, name: "Rebalans 60/40, SPY i QQQ wobec TLT", side: "L/S", part: "SPY_7FLOW" }
+  - { id: N5, name: "Wypłaty w połowie miesiąca", side: LONG, part: "SPY_7FLOW" }
+  - { id: B1, name: "Wydłużenie duracji indeksu obligacji", side: LONG, part: "B1_TLT" }
+
+refuted:
+  - { name: "Vol-Control z opóźnieniem t-2" }
+  - { name: "Szok kredytowy LQD" }
+  - { name: "Aukcje i odbiór przez dealerów" }
+  - { name: "Obligacje spoza USA 2020-2024" }
+  - { name: "Fixing WM/R 16:00 w Londynie" }
+  - { name: "Zmiana znaku VIX/VIX3M" }
+
+ledger:
+  - id: "R72 R74 R76 R81"
+    name: "HYBRID_V1 = 7/8 SPY_7FLOW + 1/8 B1_TLT"
+    status: confirmed
+    cite: ""
+    result: "23 z 23 lat dodatnich w okresie 2002-2024, nadwyżkowy Sharpe powyżej 1,2."
+    method: "Opóźnienie wejścia o jeden dzień i koszty 4-10 pb. Osobny tor overnight na ETF, bez związku z sygnałami śróddziennymi na MNQ."
+  - id: "R48"
+    name: "Workspace Twin"
+    status: refuted
+    cite: ""
+    result: "AUC 0,76-0,81 na próbie roboczej, 0,48-0,52 na danych odłożonych."
+    method: "480 mln rekordów MBP-1 i 28 cech. Na nowych danych model wrócił do poziomu rzutu monetą."
+  - id: "R82-TSS"
+    name: "AlgoAlpha Triple Smoothed"
+    status: refuted
+    cite: ""
+    result: "+7 010 USD na próbie roboczej, -3 728 USD w ocenie. Cztery testy na cztery odrzucone."
+    method: "Pełna siatka 72 zestawów parametrów. Najlepszy zestaw z próby roboczej stracił na okresie oceny."
+  - id: "R83-A3"
+    name: "Audyt London B (GMM) z pracy Mesfina"
+    status: refuted
+    cite: mesfin
+    result: "-3 701 USD po kosztach."
+    method: "Powtórzenie reguły z kosztami i opóźnieniem jednej minuty."
+  - id: "R80"
+    name: "Wycofany test p_alpha"
+    status: bug
+    cite: ""
+    result: "Odsetek fałszywych alarmów 8,23% zamiast założonego poziomu."
+    method: "Kontrola na 10 000 losowych kalendarzy pokazała, że test zbyt łatwo ogłaszał odkrycie. Wycofany razem z wnioskami."
+  - id: "R88"
+    name: "Przesunięcie o 59 minut w kalibracji londyńskiej"
+    status: bug
+    cite: ""
+    result: "Status potwierdzenia dla Londynu wstrzymany do ponownej kalibracji."
+    method: "Kontrola znaczników czasu w R82 wykryła, że okna londyńskie były przesunięte prawie o godzinę."
+  - id: "R82-EXP"
+    name: "Wyścig barier z mnożnikiem zmienności"
+    status: open
+    cite: ""
+    result: "Nowy Jork: błąd kalibracji 1,04-1,31 p.p. w latach 2023-2024. Londyn: wstrzymany po R88."
+    method: "Model opisuje szansę dotknięcia stopa i celu przy zerowym dryfie. O przewadze niczego nie rozstrzyga."
+  - id: "FLOW-SPLIT"
+    name: "Presja ofert i kruchość arkusza, 15 minut na MBP-1"
+    status: open
+    cite: cks
+    result: "Brak wyniku. Ścieżka badawcza na 2027 rok."
+    method: "Rozbicie ruchu ceny na nierównowagę ofert i głębokość arkusza."
+  - id: "CROSS-OFI"
+    name: "Cross-OFI z NQ i ES na MNQ"
+    status: open
+    cite: cross
+    result: "Brak wyniku. Test prospektywny co najmniej 60 sesji, bez podglądania."
+    method: "Zapis reguł przed zebraniem danych, odczyt dopiero po zamknięciu okna."
+  - { id: "V-CTRL", name: "Vol-Control z opóźnieniem t-2", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Mechanizm wymuszonego przepływu sprawdzany przy budowie HYBRID_V1." }
+  - { id: "LQD", name: "Szok kredytowy LQD", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Mechanizm wymuszonego przepływu sprawdzany przy budowie HYBRID_V1." }
+  - { id: "AUCTION", name: "Aukcje i odbiór przez dealerów", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Mechanizm wymuszonego przepływu sprawdzany przy budowie HYBRID_V1." }
+  - { id: "NON-US", name: "Obligacje spoza USA 2020-2024", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Próba przeniesienia mechanizmu B1 na rynki poza USA." }
+  - { id: "WM/R", name: "Fixing WM/R 16:00 w Londynie", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Mechanizm fixingu walutowego." }
+  - { id: "VIX-SIGN", name: "Zmiana znaku VIX/VIX3M", status: refuted, cite: "", result: "Odrzucony. Liczby nieopublikowane.", method: "Przełączanie strony według struktury terminowej VIX." }
+
+cites:
+  - { id: cks, label: "Cont, Kukanov, Stoikov 2014", title: "The Price Impact of Order Book Events", url: "https://arxiv.org/abs/1011.6402" }
+  - { id: cross, label: "Cont, Cucuringu, Zhang 2021", title: "Cross-Impact of Order Flow Imbalance in Equity Markets", url: "https://arxiv.org/abs/2112.13213v4" }
+  - { id: sato, label: "Sato, Fujiwara, Kanazawa 2025", title: "Why financial prices exhibit Brownian motion despite predictable order flow", url: "https://arxiv.org/abs/2502.17906v6" }
+  - { id: digest, label: "Bouchaud, Farmer, Lillo 2008", title: "How markets slowly digest changes in supply and demand", url: "https://arxiv.org/abs/0809.0822" }
+  - { id: lmf, label: "Lillo, Mike, Farmer 2005", title: "Theory for long memory in supply and demand", url: "https://arxiv.org/abs/cond-mat/0412708" }
+  - { id: maitrier, label: "Maitrier, Loeper, Bouchaud 2025", title: "Generating realistic metaorders from public data", url: "https://arxiv.org/abs/2503.18199v2" }
+  - { id: inelastic, label: "Bouchaud 2022", title: "The inelastic market hypothesis: a microstructural interpretation", url: "https://doi.org/10.1080/14697688.2022.2068052" }
+  - { id: latent, label: "Mastromatteo, Tóth, Bouchaud 2014", title: "Agent-based models for latent liquidity and concave price impact", url: "https://doi.org/10.1103/physreve.89.042805" }
+  - { id: hasbrouck, label: "Hasbrouck 2003", title: "Intraday Price Formation in U.S. Equity Index Markets", url: "https://doi.org/10.1046/j.1540-6261.2003.00609.x" }
+  - { id: crash, label: "Kirilenko, Kyle, Samadi, Tuzun 2017", title: "The Flash Crash: High-Frequency Trading in an Electronic Market", url: "https://doi.org/10.1111/jofi.12498" }
+  - { id: vrp, label: "Bollerslev, Tauchen, Zhou 2009", title: "Expected Stock Returns and Variance Risk Premia", url: "https://doi.org/10.1093/rfs/hhp008" }
+  - { id: funding, label: "Brunnermeier, Pedersen 2009", title: "Market Liquidity and Funding Liquidity", url: "https://doi.org/10.1093/rfs/hhn098" }
+  - { id: closing, label: "Jegadeesh, Wu 2022", title: "Closing auctions: Nasdaq versus NYSE", url: "https://www.sciencedirect.com/science/article/pii/S0304405X21005092" }
+  - { id: mesfin, label: "Mesfin 2026", title: "Structural Limits of OHLCV-Based Intraday Momentum Signals in MNQ Futures", url: "https://arxiv.org/abs/2605.04004v3" }
+  - { id: dots, label: "CHI 2018", title: "Uncertainty Displays Using Quantile Dotplots or CDFs Improve Transit Decision-Making", url: "https://doi.org/10.1145/3173574.3173718" }
+  - { id: mantegna, label: "Mantegna 1999", title: "Hierarchical Structure in Financial Markets", url: "https://arxiv.org/abs/cond-mat/9802256" }
+  - { id: onnela, label: "Onnela i in. 2003", title: "Dynamics of market correlations: Taxonomy and portfolio analysis", url: "https://arxiv.org/abs/cond-mat/0302546" }
+  - { id: purity, label: "arXiv 2106.05379", title: "The von Neumann entropy for the Pearson correlation matrix", url: "https://arxiv.org/abs/2106.05379" }
+  - { id: states, label: "Münnix i in. 2012", title: "Identifying States of a Financial Market", url: "https://www.nature.com/articles/srep00644" }
+  - { id: cot, label: "CFTC", title: "Commitments of Traders: Traders in Financial Futures", url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" }
+  - { id: gdelt, label: "GDELT", title: "DOC 2.0 API: udział tematu w światowych mediach", url: "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/" }
+  - { id: epu, label: "Baker, Bloom, Davis 2016", title: "Measuring Economic Policy Uncertainty", url: "https://www.policyuncertainty.com/" }
+  - { id: cont, label: "Cont 2001", title: "Empirical properties of asset returns: stylized facts and statistical issues", url: "https://doi.org/10.1080/713665670" }
+  - { id: garch, label: "Bollerslev 1986", title: "Generalized autoregressive conditional heteroskedasticity", url: "https://doi.org/10.1016/0304-4076(86)90063-1" }
+  - { id: vxn, label: "Cboe", title: "Metodologia indeksów zmienności, w tym VXN", url: "https://cdn.cboe.com/resources/indices/governance/Volatility_Index_Methodology_Selected_Broad_Based_Index_Equity_and_ETF_Volatility_Indices.pdf" }
+  - { id: ndx, label: "Nasdaq", title: "NDX i NDXP: specyfikacja opcji", url: "https://www.nasdaq.com/NDX_NDXP_Factsheet" }
+  - { id: mnq, label: "CME", title: "Micro E-mini Nasdaq-100: specyfikacja kontraktu", url: "https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100/specs" }
+  - { id: sofr, label: "NY Fed", title: "Zasady publikacji stopy SOFR", url: "https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates" }
+  - { id: occ, label: "OCC", title: "Czym jest liczba otwartych pozycji (FAQ)", url: "https://www.optionseducation.org/referencelibrary/faq/general-information" }

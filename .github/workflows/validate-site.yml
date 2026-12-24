@@ -44,6 +44,14 @@ jobs:
               raise SystemExit("FRED refresh failed for " + ", ".join(failed))
           PY
 
+      - name: Refresh terminal snapshot without keys in output
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python3 .github/scripts/terminal_pipeline/build_snapshot.py
+
       - name: Install validation and preview dependencies
         run: |
           python3 -m pip install --only-binary=:all: pillow pyyaml
@@ -67,6 +75,8 @@ jobs:
             .github/scripts/brief_engine/generate_brief.py \
             .github/scripts/market_pipeline/news.py \
             .github/scripts/test_quant_math.py \
+            .github/scripts/test_terminal.py \
+            .github/scripts/terminal_pipeline/build_snapshot.py \
             .github/scripts/market_pipeline/quant_stats.py \
             .github/scripts/market_pipeline/update_market_data.py
           python3 .github/scripts/validate_editorial.py
@@ -74,6 +84,8 @@ jobs:
           python3 .github/scripts/verify_local_prebuild.py
           node --check assets/js/brief.js
           python3 .github/scripts/test_quant_math.py
+          python3 .github/scripts/test_terminal.py
+          node --check assets/js/terminal-math.js
           node --check assets/js/quant-core.js
           node --check assets/js/quant-visuals.js
           node --check assets/js/terminal.js
