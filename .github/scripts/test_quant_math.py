@@ -198,13 +198,47 @@ console.log(JSON.stringify({
             self.assertEqual(f["BTC"]["consecutive_failures"], 4)
             self.assertEqual(s["BTC"]["as_of"], "2026-01-02")
 
-    def test_calendar_and_rates(self):
-        ics = ("BEGIN:VEVENT\r\nSUMMARY:Employment Situation\r\nDTSTART;TZID=America/New_York:20270108T083000\r\nEND:VEVENT\r\n"
-               "BEGIN:VEVENT\r\nSUMMARY:Consumer Price In\r\n dex\r\nDTSTART:20270113T133000Z\r\nEND:VEVENT")
-        with patch.object(pipeline, "fetch", return_value=ics), patch.object(pipeline, "STAMP", "2026-12-01T00:00:00Z"):
-            events = pipeline.bls()["events"]
-            self.assertEqual([e["category"] for e in events], ["NFP", "CPI"])
-            self.assertTrue(all(e["date_utc"].endswith("13:30:00Z") for e in events))
+    def test_release_plan(self):
+        plan = json.loads((pipeline.SCRIPTS/"data_seeds/bls_schedule.json").read_text(encoding="utf8"))
+        for kind in ("NFP", "CPI"):
+            days = [pipeline.date.fromisoformat(d) for d in plan[kind]]
+            self.assertEqual(days, sorted(set(days)))
+            self.assertTrue(all(d.weekday() < 5 for d in days), "Publikacja nie wypada w weekend")
+            self.assertEqual({(d.year, d.month) for d in days}, {(days[0].year, m) for m in range(1, 13)})
+        self.assertTrue(all(pipeline.date.fromisoformat(d).weekday() == 4 for d in plan["NFP"]))
+
+    def test_release_dates(self):
+        plan = {"checked": "2026-12-25", "NFP": ["2027-01-08", "2027-02-05", "2027-07-02"], "CPI": ["2027-01-13", "2027-02-11"]}
+
+        def run(**known):
+            def answer(url):
+                self.assertNotIn("bls.gov", url, "BLS zabrania automatom pobierania")
+                kind = {"release_id=50": "nfp", "release_id=10": "cpi"}[next(x for x in url.split("?")[1].split("&") if x.startswith("release_id"))]
+                return {"release_dates": [{"date": d} for d in known[kind]]}
+            with patch.object(pipeline, "fetch", side_effect=answer), patch.object(pipeline, "TODAY", pipeline.date(2026, 12, 28)), \
+                    patch.object(pipeline, "STAMP", "2026-12-28T00:00:00Z"), patch.object(pipeline.Path, "read_text", return_value=json.dumps(plan)):
+                out = pipeline.bls("key" if known else None)
+            return out["as_of"], [e["id"] for e in out["events"]], [e["date_utc"][11:] for e in out["events"]]
+
+        full = ["nfp-2027-01-08", "nfp-2027-02-05", "nfp-2027-07-02", "cpi-2027-01-13", "cpi-2027-02-11"]
+        as_of, ids, hours = run()
+        self.assertEqual((as_of, ids), ("2026-12-25", full))
+        self.assertEqual(hours, ["13:30:00Z", "13:30:00Z", "12:30:00Z", "13:30:00Z", "13:30:00Z"], "8:30 w Nowym Jorku latem to 12:30 UTC")
+        # FRED zna tylko przeszłość, tak jak pod koniec 2026 roku: zostaje plan i data jego sprawdzenia.
+        self.assertEqual(run(nfp=["2026-12-04"], cpi=["2026-12-10"])[:2], ("2026-12-25", full))
+        # Przesunięty termin z FRED zastępuje plan aż do ostatniej daty, którą FRED zna.
+        as_of, ids, _ = run(nfp=["2026-12-04", "2027-01-15", "2027-02-05"], cpi=["2026-12-10", "2027-01-20"])
+        self.assertEqual(as_of, "2026-12-28", "Obie publikacje potwierdzone dzisiaj")
+        self.assertEqual(ids, ["nfp-2027-01-15", "nfp-2027-02-05", "nfp-2027-07-02", "cpi-2027-01-20", "cpi-2027-02-11"])
+        self.assertEqual(run(nfp=["2026-12-04", "2027-01-08"], cpi=["2026-12-10"])[0], "2026-12-25", "Potwierdzenie jednej publikacji nie wystarcza")
+        self.assertEqual(run(nfp=["2026-12-28"], cpi=["2026-12-28"])[0], "2026-12-25", "Dzisiejsza publikacja nie potwierdza następnych")
+        # Publikacja przesunięta na wcześniej zastępuje termin z planu, a opóźniona nie kasuje następnej.
+        self.assertEqual(run(nfp=["2026-12-04", "2027-01-07"], cpi=["2026-12-10", "2027-01-25"])[1],
+                         ["nfp-2027-01-07", "nfp-2027-02-05", "nfp-2027-07-02", "cpi-2027-01-25", "cpi-2027-02-11"])
+        with self.assertRaises(ValueError):
+            run(nfp=[], cpi=[])
+
+    def test_reverse_repo_ignores_term_operations(self):
         ops = [{"operationDate": "2026-12-01", "term": "Overnight", "totalAmtAccepted": 2200000000},
                {"operationDate": "2026-12-01", "term": "Term", "totalAmtAccepted": 1000000000}]
         with patch.object(pipeline, "fetch", return_value={"repo": {"operations": ops}}):
@@ -214,7 +248,7 @@ console.log(JSON.stringify({
         with patch.object(pipeline, "urlopen") as request, patch.object(pipeline.time, "sleep"):
             request.return_value.__enter__.return_value.read.return_value = b" "*(pipeline.LIMIT+1)
             with self.assertRaises(ValueError):
-                pipeline.fetch(pipeline.BLS, "ics")
+                pipeline.fetch("https://example.com/data", "text")
             self.assertEqual(request.call_count, 3)
             self.assertEqual(request.call_args.kwargs["timeout"], 8)
 
