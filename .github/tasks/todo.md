@@ -55,7 +55,8 @@ Werdykt z przeglądu całej strony: witryna ma dojrzały system (granat, niebies
 ## Znane granice
 
 - Plik OCC nie podaje daty stanu, więc terminal pokazuje dzień pobrania.
-- Terminy CPI i NFP z FRED wymagają klucza `FRED_API_KEY`, który jest tylko w Actions. Bez niego zostają terminy z seeda witryny z dopiskiem KOPIA.
+- BLS zabrania automatom pobierania, więc jego plan CPI i NFP na cały rok leży w `data_seeds/bls_schedule.json`. FRED ma pierwszeństwo do ostatniej daty, którą sam zna. Plan na 2028 trzeba dopisać pod koniec 2027. Gdy zostanie mniej niż 30 dni terminów, terminal sam o tym ostrzega.
+- Terminy PPI i JOLTS znikają z kalendarza, dopóki FRED nie opublikuje dat na nowy rok.
 - GDELT przyjmuje jedno zapytanie na 5 sekund i bywa zajęty. Brakujący temat zostaje z poprzedniej migawki z własną datą.
 - Przepływów ETF nie ma, bo licencja źródła zakazuje publikacji. Zastępuje je raport CFTC.
 - Skrzydeł zmienności nie ma, bo regulamin Cboe wymaga zgody na publikację kwotowań i danych pochodnych.

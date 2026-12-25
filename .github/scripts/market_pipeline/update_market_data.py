@@ -6,7 +6,6 @@ import json
 import math
 import os
 import random
-import re
 import tempfile
 import time
 import sys
@@ -35,7 +34,9 @@ STAMP = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
 NY = ZoneInfo("America/New_York")
 FED = "https://markets.newyorkfed.org/api/"
 FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/"
-BLS = "https://www.bls.gov/schedule/news_release/bls.ics"
+# Numer publikacji w FRED i strona harmonogramu dla czytelnika.
+BLS = {"NFP": (50, "https://www.bls.gov/schedule/news_release/empsit.htm"),
+       "CPI": (10, "https://www.bls.gov/schedule/news_release/cpi.htm")}
 FX = "USD GBP JPY CHF CAD AUD NZD PLN".split()
 FRED = dict(WALCL=6749679, WTREGEN=849676, WRESBAL=2995713, IORB=4.15, DTWEXBGS=125.1602,
             STLFSI4=-.2243, DCOILWTICO=77.73, DCOILBRENTEU=83.33, CPIAUCSL=335.2,
@@ -91,9 +92,6 @@ def number(x, low=-10, high=50):
 
 def fetch(url, fmt="json", *, timeout=8, limit=LIMIT):
     headers = {"User-Agent": "D-LOGIC-Quant/1.0 (public data)"}
-    if url == BLS:
-        headers["User-Agent"] = "D-LOGIC-Quant/1.0 (+https://rdemb.github.io/dlogic-quant/)"
-        headers["Accept"] = "text/calendar, text/plain, */*"
     if "finance.yahoo.com" in url:
         headers["User-Agent"] = "Mozilla/5.0 (compatible; D-LOGIC Quant/2.0)"
     deadline = getattr(LANE, "deadline", None)
@@ -232,22 +230,25 @@ def event(kind, d, title, source):
                 source_url=source, date_utc=d.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
-def bls():
-    events = {}
-    for block in re.sub(r"\r?\n[ \t]", "", fetch(BLS, "ics")).split("BEGIN:VEVENT")[1:]:
-        title = re.search(r"(?im)^SUMMARY:(.*)", block)
-        start = re.search(r"(?im)^DTSTART([^:]*):(\d{8}T\d{6})(Z?)", block)
-        if not title or not start or "STATUS:CANCELLED" in block:
-            continue
-        for key, label in [("NFP", "Employment Situation"), ("CPI", "Consumer Price Index")]:
-            if label.lower() in title[1].lower():
-                dt = datetime.strptime(start[2], "%Y%m%dT%H%M%S").replace(tzinfo=UTC if start[3] else NY)
-                e = event(key, dt, key+" | "+label, BLS)
-                events[e["id"]] = e
-    future = [v for v in events.values() if v["date_utc"] >= STAMP]
-    if len({v["category"] for v in future}) < 2:
-        raise ValueError("no release dates")
-    return dict(as_of=TODAY.isoformat(), events=future)
+def bls(key):
+    """Terminy NFP i CPI. BLS zabrania automatom pobierania, więc jego plan na cały rok leży w repozytorium.
+    Do ostatniej daty, którą zna FRED, obowiązuje FRED, bo tam trafiają przesunięcia. Dalej obowiązuje plan."""
+    plan = json.loads((SCRIPTS/"data_seeds/bls_schedule.json").read_text(encoding="utf8"))
+    events, confirmed = [], []
+    for kind, (release, link) in BLS.items():
+        known = []
+        if key:
+            query = urlencode(dict(release_id=release, api_key=key, file_type="json", realtime_start=TODAY-timedelta(days=120),
+                                   include_release_dates_with_no_data="true", sort_order="desc", limit=1000))
+            known = sorted({r["date"] for r in fetch("https://api.stlouisfed.org/fred/release/dates?"+query)["release_dates"]})
+            if not known:
+                raise ValueError("no release dates")
+        last = max(known, default="")
+        confirmed.append(last > TODAY.isoformat())
+        for day in known+[d for d in plan[kind] if d > last]:
+            events.append(event(kind, datetime.fromisoformat(day).replace(hour=8, minute=30, tzinfo=NY), kind+" | USA", link))
+    return dict(as_of=TODAY.isoformat() if all(confirmed) else plan["checked"],
+                events=[e for e in events if e["date_utc"] >= STAMP])
 
 
 def seed():
@@ -287,9 +288,7 @@ def seed():
                     914370, 916613, 902038, 962700, 867519, 849676]
     }.items():
         sources[key] = history({str(date(2026, 9, 23)+timedelta(weeks=i)): v for i, v in enumerate(levels)})
-    sources["BLS"] = dict(as_of="2026-11-09", events=[
-        event(k, datetime(2027, m, d, 8, 30, tzinfo=NY), k+" | USA", "https://www.bls.gov/schedule/2027/home.htm")
-        for k, m, d in [("NFP", 1, 8), ("CPI", 1, 13), ("NFP", 2, 5), ("CPI", 2, 11)]])
+    sources["BLS"] = bls(None)
     sources["Auctions"] = dict(as_of=str(ref), auctions=[
         dict(auction_date=f"2026-12-{day:02d}", term=k, high_yield=y, bid_to_cover_ratio=b, total_accepted=a*1e9)
         for day, k, y, b, a in [(8,"3Y",4.64,2.6,58),(9,"10Y",4.78,2.47,39),(10,"30Y",5.2,2.33,22)]])
@@ -355,7 +354,7 @@ def get_source(k):
         return candles(k)
     if k in ("UST", "TIPS"):
         return treasury(k == "TIPS")
-    return {"BLS": bls, "ECB": ecb}[k]()
+    return bls(os.getenv("FRED_API_KEY")) if k == "BLS" else ecb()
 
 
 def extend_seed(s, ref, rng):
@@ -468,6 +467,8 @@ def ttl(k):
         return 150
     if k in WEEKLY or k == "DTWEXBGS":
         return 10
+    if k == "BLS":
+        return 45
     return 2 if k in ("BTC", "ETH") else 4
 
 

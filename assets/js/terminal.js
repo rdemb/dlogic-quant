@@ -78,7 +78,7 @@
   /* ---------- Świeżość i pochodzenie ---------- */
   const lastSession=()=>T.prevSession(T.activeSession(new Date()));
   // Dopuszczalne opóźnienie w sesjach: dane dzienne 1, tygodniowe i miesięczne według rytmu publikacji.
-  const SLOW={FED_PRESS:15,ECB_PRESS:15,TGA:2,BAMLH0A0HYM2:2,CURVE:2,CALIBRATION:3,FORECAST:2,CLOCK:4,GEO:3,COMPANIES:95,WALCL:8,WTREGEN:8,STLFSI4:9,NFCI:9,COT:9,Auctions:30,IORB:60,CPIAUCSL:50,CPILFESL:50,PCEPILFE:50,PAYEMS:50,UNRATE:50,FEDFUNDS:50,A191RL1Q225SBEA:130};
+  const SLOW={FED_PRESS:15,ECB_PRESS:15,TGA:2,BAMLH0A0HYM2:2,CURVE:2,CALIBRATION:3,FORECAST:2,CLOCK:4,GEO:3,COMPANIES:95,WALCL:8,WTREGEN:8,STLFSI4:9,NFCI:9,COT:9,Auctions:30,BLS:30,IORB:60,CPIAUCSL:50,CPILFESL:50,PCEPILFE:50,PAYEMS:50,UNRATE:50,FEDFUNDS:50,A191RL1Q225SBEA:130};
   function origin(k){
     const s=snap.sources[k];
     if(s) return {as_of:s.as_of,at:s.fetched_utc,state:s.status==='missing'?'BRAK':s.status==='carried'?'KOPIA':null};
