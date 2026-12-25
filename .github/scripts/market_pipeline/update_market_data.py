@@ -243,9 +243,10 @@ def bls(key):
             known = sorted({r["date"] for r in fetch("https://api.stlouisfed.org/fred/release/dates?"+query)["release_dates"]})
             if not known:
                 raise ValueError("no release dates")
-        last = max(known, default="")
-        confirmed.append(last > TODAY.isoformat())
-        for day in known+[d for d in plan[kind] if d > last]:
+        last = date.fromisoformat(known[-1]) if known else date.min
+        confirmed.append(last > TODAY)
+        # Publikacje dzielą ponad trzy tygodnie, więc termin z planu do tygodnia po dacie z FRED to ta sama, przesunięta publikacja.
+        for day in known+[d for d in plan[kind] if date.fromisoformat(d) > last+timedelta(days=7)]:
             events.append(event(kind, datetime.fromisoformat(day).replace(hour=8, minute=30, tzinfo=NY), kind+" | USA", link))
     return dict(as_of=TODAY.isoformat() if all(confirmed) else plan["checked"],
                 events=[e for e in events if e["date_utc"] >= STAMP])

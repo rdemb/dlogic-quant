@@ -232,6 +232,9 @@ console.log(JSON.stringify({
         self.assertEqual(ids, ["nfp-2027-01-15", "nfp-2027-02-05", "nfp-2027-07-02", "cpi-2027-01-20", "cpi-2027-02-11"])
         self.assertEqual(run(nfp=["2026-12-04", "2027-01-08"], cpi=["2026-12-10"])[0], "2026-12-25", "Potwierdzenie jednej publikacji nie wystarcza")
         self.assertEqual(run(nfp=["2026-12-28"], cpi=["2026-12-28"])[0], "2026-12-25", "Dzisiejsza publikacja nie potwierdza następnych")
+        # Publikacja przesunięta na wcześniej zastępuje termin z planu, a opóźniona nie kasuje następnej.
+        self.assertEqual(run(nfp=["2026-12-04", "2027-01-07"], cpi=["2026-12-10", "2027-01-25"])[1],
+                         ["nfp-2027-01-07", "nfp-2027-02-05", "nfp-2027-07-02", "cpi-2027-01-25", "cpi-2027-02-11"])
         with self.assertRaises(ValueError):
             run(nfp=[], cpi=[])
 
