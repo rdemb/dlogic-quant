@@ -25,6 +25,8 @@ def front(text):
     parts = re.split(r"(?m)^---[ \t]*$", text, maxsplit=2)
     if len(parts) != 3:
         raise ValueError("unclosed front matter")
+    if bare := re.search(r"(?m)^\s*(?:- )?\w+: [+-]?\d+(?:,\d+)+\s*$", parts[1]):
+        raise ValueError("Jekyll reads this as an integer, quote it: "+bare[0].strip())
     return yaml.load(parts[1], Loader=StrictYaml) or {}, parts[2]
 
 

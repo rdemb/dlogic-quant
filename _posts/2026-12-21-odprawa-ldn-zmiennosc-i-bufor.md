@@ -24,19 +24,19 @@ date: 2026-12-21 09:15:47 +0000
 image: /assets/og/2026-12-21-odprawa-ldn-zmiennosc-i-bufor.png
 kpis:
 - label: N225 / 1D
-  value: 61438,76
+  value: '61438,76'
   detail: +1,58%
   stamp: '2026-12-21'
 - label: DAX / 1D
-  value: 25671,69
+  value: '25671,69'
   detail: +0,81%
   stamp: '2026-12-21'
 - label: EURUSD / 1D
-  value: 1,0684
+  value: '1,0684'
   detail: -0,44%
   stamp: '2026-12-21'
 - label: USDPLN / 1D
-  value: 4,1469
+  value: '4,1469'
   detail: +0,09%
   stamp: '2026-12-21'
 sl: 250
@@ -66,52 +66,52 @@ hook: Bariera 250 USD na MNQ odpowiada 125 pkt. Przy VXN 23,53 to 30,3% ruchu im
 markets:
 - group: Indeksy
   label: NDX
-  close: 27826,76
+  close: '27826,76'
   change: +1,53%
   stamp: '2026-12-18'
 - group: Indeksy
   label: SPX
-  close: 7301,33
+  close: '7301,33'
   change: +1,46%
   stamp: '2026-12-18'
 - group: Indeksy
   label: RUT
-  close: 2687,17
+  close: '2687,17'
   change: +0,72%
   stamp: '2026-12-18'
 - group: Indeksy
   label: DAX
-  close: 25671,69
+  close: '25671,69'
   change: +0,81%
   stamp: '2026-12-21'
 - group: Indeksy
   label: N225
-  close: 61438,76
+  close: '61438,76'
   change: +1,58%
   stamp: '2026-12-21'
 - group: Mag7 | lider
   label: TSLA
-  close: 393,33
+  close: '393,33'
   change: +4,60%
   stamp: '2026-12-18'
 - group: Mag7 | maruder
   label: GOOGL
-  close: 282,49
+  close: '282,49'
   change: +0,92%
   stamp: '2026-12-18'
 - group: Obligacje
   label: HYG
-  close: 76,04
+  close: '76,04'
   change: -0,29%
   stamp: '2026-12-18'
 - group: Obligacje
   label: LQD
-  close: 103,20
+  close: '103,20'
   change: -0,24%
   stamp: '2026-12-18'
 - group: Obligacje
   label: TLT
-  close: 80,34
+  close: '80,34'
   change: -0,30%
   stamp: '2026-12-18'
 - group: Kredyt
@@ -121,57 +121,57 @@ markets:
   stamp: '2026-12-18'
 - group: FX
   label: USDPLN
-  close: 4,1469
+  close: '4,1469'
   change: +0,09%
   stamp: '2026-12-21'
 - group: FX
   label: EURPLN
-  close: 4,4291
+  close: '4,4291'
   change: -0,37%
   stamp: '2026-12-21'
 - group: FX
   label: DXY
-  close: 106,35
+  close: '106,35'
   change: +0,06%
   stamp: '2026-12-21'
 - group: FX
   label: EURUSD
-  close: 1,0684
+  close: '1,0684'
   change: -0,44%
   stamp: '2026-12-21'
 - group: FX
   label: USDJPY
-  close: 161,53
+  close: '161,53'
   change: +0,02%
   stamp: '2026-12-21'
 - group: Surowce
   label: GOLD
-  close: 3659,10
+  close: '3659,10'
   change: -0,51%
   stamp: '2026-12-21'
 - group: Surowce
   label: SILVER
-  close: 42,76
+  close: '42,76'
   change: +0,03%
   stamp: '2026-12-21'
 - group: Surowce
   label: WTI
-  close: 80,43
+  close: '80,43'
   change: -1,01%
   stamp: '2026-12-21'
 - group: Surowce
   label: BRENT
-  close: 87,49
+  close: '87,49'
   change: -2,81%
   stamp: '2026-12-21'
 - group: Surowce
   label: COPPER
-  close: 5,4905
+  close: '5,4905'
   change: +2,00%
   stamp: '2026-12-21'
 - group: Surowce
   label: NATGAS
-  close: 3,5100
+  close: '3,5100'
   change: -1,71%
   stamp: '2026-12-21'
 headlines:
@@ -218,7 +218,7 @@ headlines:
   url: https://www.aljazeera.com/video/newsfeed/2026/12/21/ship-ablaze-at-yemeni-port-after-reported-saudi-led-strike?traffic_source=rss
   zones:
   - Bliski Wschód / Ropa
-risk: 73,1
+risk: '73,1'
 feeds: 7
 zones:
   Bliski Wschód / Ropa: 6

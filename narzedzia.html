@@ -9,7 +9,7 @@ permalink: /narzedzia/
 .calc:target{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
 .calc input:hover{border-color:var(--line-strong)}
 .calc .kpi{padding-left:12px;border-left:2px solid var(--line)}
-.calc h3{font-family:var(--font-sans);font-size:18px;margin:0 0 6px;color:var(--ink)}
+.calc h2{font-size:18px;margin:0 0 6px}
 .calc .desc{color:var(--mut);font-size:14.5px;margin:0 0 18px;font-family:var(--font-sans);line-height:1.5}
 .calc .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px 16px}
 .calc label{display:block;font-family:var(--font-mono);font-size:11.5px;color:var(--mut);margin:0 0 5px;letter-spacing:.4px;text-transform:uppercase}
@@ -26,14 +26,11 @@ permalink: /narzedzia/
 .calc .preset-btn:hover,.calc .preset-btn.active{border-color:var(--acc);color:var(--acc);background:var(--acc-soft)}
 </style>
 
-<nav class="world-tabs" data-fluid aria-label="Narzędzia">
-  <a class="world-tab on" aria-current="page" href="{{ '/narzedzia/' | relative_url }}">Kalkulatory (7)</a>
-  <a class="world-tab" href="{{ '/terminal/' | relative_url }}">Quant Terminal</a>
-</nav>
-<p><a href="{{ '/terminal/?view=physics' | relative_url }}">Przeżywalność stopa</a> · <a href="{{ '/terminal/?view=audit' | relative_url }}">Pełny DSR i EOD Trailing DD</a></p>
+{% include tools-nav.html %}
 <p class="lab-kicker">Narzędzia edukacyjne · Działają lokalnie</p>
 <h1>Kalkulatory matematyki ryzyka</h1>
 <p class="dek">Przejrzyste kalkulatory pokazujące liczby stojące za najczęstszymi pojęciami z giełdy i statystyki. Wszystko liczy się wyłącznie u Ciebie w przeglądarce i nigdzie nie jest wysyłane.</p>
+<p>W terminalu policzysz jeszcze <a href="{{ '/terminal/?view=physics' | relative_url }}">przeżywalność stopa</a> oraz <a href="{{ '/terminal/?view=audit' | relative_url }}">pełny DSR i EOD Trailing DD</a>.</p>
 
 <div class="pill-bar" aria-label="Przejdź do kalkulatora">
   <a class="pill-jump" href="#c-prop">Matematyka kont fundowanych</a>
@@ -46,7 +43,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-prop">
-  <h3>Matematyka kont fundowanych (Prop Firm Reality Check)</h3>
+  <h2>Matematyka kont fundowanych (Prop Firm Reality Check)</h2>
   <p class="desc">Prawdziwa arytmetyka kont ewaluacyjnych: w praktyce nie grasz wielką kwotą z reklamy, tylko limitem dopuszczalnej straty (EOD Drawdown). Sprawdź, ile pojedynczych strat (1R) mieści się w tym buforze, jak prowizja i poślizg podbijają wymaganą skuteczność oraz jakie jest ryzyko wyzerowania konta przed celem.</p>
   <div class="presets" aria-label="Przykładowe szablony kont">
     <button type="button" class="preset-btn active" data-size="50000" data-target="3000" data-dd="2000" data-cons="40">Szablon $50k</button>
@@ -77,7 +74,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-oos">
-  <h3>Symulator przeuczenia (Overfitting) i zamrożonego OOS</h3>
+  <h2>Symulator przeuczenia (Overfitting) i zamrożonego OOS</h2>
   <p class="desc">Przetestuj dziesiątki całkowicie losowych strategii na czystym szumie (prawdziwa wartość oczekiwana = 0). System wybiera pozornie najlepszego „zwycięzcę” w historii (IS), a następnie puszcza go bez zmian na nowych, zamrożonych danych (OOS). Zobacz na żywo, jak złudzenie z próby rozpada się po prawej stronie pionowej linii.</p>
   <div class="presets" aria-label="Liczba testowanych losowych strategii">
     <button type="button" class="preset-btn" data-n="10">10 strategii</button>
@@ -101,7 +98,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-comp">
-  <h3>Procent składany</h3>
+  <h2>Procent składany</h2>
   <p class="desc">Ile urośnie kapitał przy regularnych wpłatach. Stopa jest ilustracyjna, służy arytmetyce, nie prognozie.</p>
   <div class="grid">
     <div><label for="cp0">Kwota początkowa</label><input id="cp0" type="number" value="1000" min="0" step="100"></div>
@@ -120,7 +117,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-kelly">
-  <h3>Kryterium Kelly</h3>
+  <h2>Kryterium Kelly</h2>
   <p class="desc">Jaka frakcja kapitału maksymalizuje długoterminowe tempo wzrostu. W praktyce stosuje się ułamek Kelly, bo pełny jest zwykle za agresywny.</p>
   <div class="grid">
     <div><label for="kp">Szansa wygranej (%)</label><input id="kp" type="number" value="55" min="1" max="99" step="1"></div>
@@ -135,7 +132,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-dsr">
-  <h3>Deflated Sharpe (uproszczony)</h3>
+  <h2>Deflated Sharpe (uproszczony)</h2>
   <p class="desc">Ile z Twojego Sharpe to umiejętność, a ile szczęście z wielu prób. Im więcej wariantów testujesz, tym wyższy Sharpe daje sam przypadek.</p>
   <div class="grid">
     <div><label for="ds-sr">Sharpe zaobserwowany (roczny)</label><input id="ds-sr" type="number" value="1.5" step="0.1"></div>
@@ -151,7 +148,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-size">
-  <h3>Wielkość pozycji (ryzyko na trade)</h3>
+  <h2>Wielkość pozycji (ryzyko na trade)</h2>
   <p class="desc">Metoda stałej frakcji ryzyka: ustalasz, ile procent kapitału ryzykujesz na jednej transakcji, a wielkość pozycji wynika z odległości stopa.</p>
   <div class="grid">
     <div><label for="ps-cap">Kapitał</label><input id="ps-cap" type="number" value="10000" min="0" step="100"></div>
@@ -167,7 +164,7 @@ permalink: /narzedzia/
 </div>
 
 <div class="calc" id="c-dd">
-  <h3>Odrabianie obsunięcia</h3>
+  <h2>Odrabianie obsunięcia</h2>
   <p class="desc">Straty i zyski nie są symetryczne. Im głębsze obsunięcie, tym nieproporcjonalnie większy zysk potrzebny do powrotu do szczytu.</p>
   <div class="grid">
     <div><label for="dd-x">Obsunięcie kapitału (%)</label><input id="dd-x" type="number" value="50" min="0" max="99" step="1"></div>

@@ -5,10 +5,9 @@ permalink: /odprawy/
 description: Cztery wydania dnia dla Londynu i Nowego Jorku, bieżące dane i archiwum odpraw rynkowych.
 ---
 <div class="dlqb-index">
-  <header class="dlqb-hero">
-    <h1>Odprawy rynkowe</h1>
-    <a href="{{ '/terminal/' | relative_url }}">Global Quant Terminal</a>
-  </header>
+  {% include tools-nav.html %}
+  <h1>Odprawy rynkowe</h1>
+  <p>Cztery wydania w ciągu dnia z tych samych danych co terminal: reżim zmienności, ryzyko dla stopa, kalendarz i wiadomości.</p>
   <h2>Wydania dnia <small>Godziny w CET · Każda aktualizacja odświeża cztery wydania</small></h2>
   <div class="dlqb-editions">
     {% assign dlqb_issues = site.pages | where: "live", true | sort: "hour" %}

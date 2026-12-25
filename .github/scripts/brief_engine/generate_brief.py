@@ -3,6 +3,7 @@ import argparse
 import io
 import math
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from html import escape
@@ -21,6 +22,14 @@ from validate_security_boundary import audit_text
 from verify_local_prebuild import front, prose_issues
 
 PL = ZoneInfo("Europe/Warsaw")
+
+
+class Dumper(yaml.SafeDumper):
+    """Bez cudzysłowu Jekyll czyta 27826,76 jako liczbę 2782676, bo w YAML 1.1 przecinek rozdziela tysiące."""
+
+
+Dumper.add_representer(str, lambda d, s: d.represent_scalar(
+    "tag:yaml.org,2002:str", s, style="'" if re.fullmatch(r"[+-]?\d[\d,]*", s) else None))
 
 
 def font(size, bold):
@@ -256,7 +265,7 @@ def make(mode, now, live=False, docs=None):
 
 <p>Tabela pokazuje najbliższy termin każdego rodzaju zdarzenia. Godziny aukcji są orientacyjne.</p>
 """
-    text = "---\n"+yaml.safe_dump(meta, allow_unicode=True, sort_keys=False, width=500)+"---\n\n"+body
+    text = "---\n"+yaml.dump(meta, Dumper=Dumper, allow_unicode=True, sort_keys=False, width=500)+"---\n\n"+body
     return name, text, poster(meta, v), fb
 
 
