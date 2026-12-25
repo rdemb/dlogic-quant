@@ -1285,7 +1285,7 @@
     impact:()=>['Zlecenie '+fmt(num('impact-q'),1)+'% obrotu: '+fmt(T.squareRootImpact(num('impact-q')/100,(vxn()||0)/Math.sqrt(252)),2)+'% ceny','est'],
     vwap:()=>['Częsty powrót, zysk zero','est'],
     orb:()=>['Bliższa krawędź '+pct(Math.max(T.orb(num('orb-x'),0,100),1-T.orb(num('orb-x'),0,100)),0),'est'],
-    ledger:()=>$('graves').dataset.trials+' prób, '+$('ledger').querySelectorAll('[data-status=confirmed]').length+' potwierdzona',
+    ledger:()=>$('graves').dataset.trials+' prób, '+$('ledger').querySelectorAll('[data-status=confirmed]').length+' potwierdzona przez autora',
     seal:()=>chain&&(whole()?'Łańcuch zgodny, wpisów: '+chain.links.length:'Łańcuch ZERWANY'),
     calibration(){const l=entries(), d=l.filter(e=>finite(e.close));return d.length?'Brier: Ty '+fmt(brier(d,'p'),2)+', terminal '+fmt(brier(d,'model'),2):l.length?'Czeka na rozliczenie: '+l.length:'Zapisz pierwszą prognozę';},
     dsr:()=>valid(DSR)&&num('kurt')>=num('skew')**2+1&&['Przykład: DSR '+pct(fullDsr().DSR,0),'est'],
