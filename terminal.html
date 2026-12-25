@@ -94,7 +94,7 @@ terminal_wide: true
         <tr data-flow="{{ f.id }}" data-side="{{ f.side }}"><th scope="row"><b>{{ f.id }}</b> {{ f.name }}</th><td>{{ f.side }}</td></tr>{% endfor %}
               </tbody>
     </table></div>
-    <p><b>HYBRID_V1 = 7/8 SPY_7FLOW + 1/8 B1_TLT.</b> Jedyny potwierdzony portfel w {{ site.data.terminal.trials }} próbach: 23 z 23 lat dodatnich w okresie 2002-2024. Osobny tor overnight na ETF. <span id="dlq-spike"></span></p>
+    <p><b>HYBRID_V1 = 7/8 SPY_7FLOW + 1/8 B1_TLT.</b> Jedyny portfel z {{ site.data.terminal.trials }} prób potwierdzony w rejestrze autora, bez niezależnej replikacji: 23 z 23 lat dodatnich w okresie 2002-2024. Osobny tor overnight na ETF. <span id="dlq-spike"></span></p>
     <p class="dlq-dead"><b>OBALONE, nie wracamy:</b> {% for f in site.data.terminal.refuted %}<s>{{ f.name }}</s> {% endfor %}</p>
     <details><summary>Czego partytura nie mówi</summary><p>Pełny znak to LONG, pusty SHORT, przekątna L/S. Zaznaczamy dzień kotwicy z kalendarza. Dokładne reguły wejścia i wyjścia nie są tu publikowane, więc znak nie jest zleceniem. Flagi mapy prawdy dla modelu śróddziennego zostają bez zmian: MODEL_EDGE_PROVEN = false.</p>{% include terminal-cite.html ids="closing funding" %}</details>
   </article>
@@ -482,7 +482,7 @@ terminal_wide: true
       <label class="dlq-inline">Szukaj <input id="dlq-ledger-search" type="search" placeholder="R48, AUC, koszty"></label><span id="dlq-ledger-count" role="status"></span>
     </div>
     <div class="dlq-ledger" id="dlq-ledger">{% for r in site.data.terminal.ledger %}
-      <div data-status="{{ r.status }}"><b>{{ r.id }}</b><em>{% case r.status %}{% when 'confirmed' %}POTWIERDZONE{% when 'refuted' %}OBALONE{% when 'open' %}NIEROZSTRZYGNIĘTE{% else %}BŁĄD WE WŁASNYM KODZIE{% endcase %}</em><h3>{{ r.name }}</h3><p>{{ r.result }}</p><p>{{ r.method }}{% for c in site.data.terminal.cites %}{% if c.id == r.cite %} <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.label }}</a>{% endif %}{% endfor %}</p></div>{% endfor %}
+      <div data-status="{{ r.status }}"><b>{{ r.id }}</b><em>{% case r.status %}{% when 'confirmed' %}POTWIERDZONE w rejestrze autora, bez niezależnej replikacji{% when 'refuted' %}OBALONE{% when 'open' %}NIEROZSTRZYGNIĘTE{% else %}BŁĄD WE WŁASNYM KODZIE{% endcase %}</em><h3>{{ r.name }}</h3><p>{{ r.result }}</p><p>{{ r.method }}{% for c in site.data.terminal.cites %}{% if c.id == r.cite %} <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.label }}</a>{% endif %}{% endfor %}</p></div>{% endfor %}
     </div>
   </article>
   <article class="dlq-wide" id="dlq-p-seal" data-tile="Pieczęcie prognoz">
