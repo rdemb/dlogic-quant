@@ -1,4 +1,4 @@
-# Treści Quant Terminal V3: partytura przepływów, rejestr prób i źródła.
+# Treści Quant Terminal V4: partytura przepływów, rejestr prób i źródła.
 # Liczby pochodzą z rejestru autora. Nie dopisuj tu wartości, których rejestr nie zawiera.
 trials: 124
 
@@ -100,6 +100,7 @@ cites:
   - { id: dots, label: "CHI 2018", title: "Uncertainty Displays Using Quantile Dotplots or CDFs Improve Transit Decision-Making", url: "https://doi.org/10.1145/3173574.3173718" }
   - { id: mantegna, label: "Mantegna 1999", title: "Hierarchical Structure in Financial Markets", url: "https://arxiv.org/abs/cond-mat/9802256" }
   - { id: onnela, label: "Onnela i in. 2003", title: "Dynamics of market correlations: Taxonomy and portfolio analysis", url: "https://arxiv.org/abs/cond-mat/0302546" }
+  - { id: ding, label: "Ding 2016", title: "On the Conditional Distribution of the Multivariate t Distribution", url: "https://arxiv.org/abs/1604.00561" }
   - { id: purity, label: "arXiv 2106.05379", title: "The von Neumann entropy for the Pearson correlation matrix", url: "https://arxiv.org/abs/2106.05379" }
   - { id: states, label: "Münnix i in. 2012", title: "Identifying States of a Financial Market", url: "https://www.nature.com/articles/srep00644" }
   - { id: cot, label: "CFTC", title: "Commitments of Traders: Traders in Financial Futures", url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" }

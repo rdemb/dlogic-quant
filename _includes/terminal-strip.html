@@ -1,0 +1,28 @@
+<section class="term-strip" id="term-strip" data-ledger="{{ '/terminal/data/ledger.json' | relative_url }}" aria-labelledby="term-strip-title" hidden>
+  <div>
+    <h2 class="lab-kicker" id="term-strip-title">Global Quant Terminal</h2>
+    <p class="term-strip-say"></p>
+    <p class="term-strip-note"></p>
+  </div>
+  <svg viewBox="0 0 240 96" aria-hidden="true"><path class="fan"/><path class="mid"/><circle r="4"/></svg>
+  <a class="lab-button" href="{{ '/terminal/' | relative_url }}">Otwórz terminal</a>
+</section>
+<script>
+(function(){
+  // Ostatnia zapieczętowana zapowiedź z terminala. Bez świeżego wpisu pasek się nie pokazuje.
+  var box=document.getElementById('term-strip');
+  fetch(box.dataset.ledger).then(function(r){return r.json();}).then(function(d){
+    var e=JSON.parse(d.chain[d.chain.length-1].body);
+    if(!e.range||Date.now()-Date.parse(e.made)>5*864e5) return;
+    var n=function(v){return Math.round(v).toLocaleString('pl-PL');}, day=e.day.slice(8)+'.'+e.day.slice(5,7), hs=[1,5,21];
+    var top=Math.max(e.range[21][1]/e.spot-1,1-e.range[21][0]/e.spot), x=function(h){return 8+224*Math.sqrt(h/21);}, y=function(v){return (48-42*(v/e.spot-1)/top).toFixed(1);};
+    box.querySelector('.term-strip-say').textContent='NDX zamknął sesję '+day+' na poziomie '+n(e.spot)+'. Model daje 68 szans na 100, że następna skończy się między '+n(e.range[1][0])+' a '+n(e.range[1][1])+'.';
+    box.querySelector('.term-strip-note').textContent='Zapowiedź zapieczętowana przed otwarciem rynku, '+new Date(e.made).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'. Zakres opisuje rozrzut i nie wskazuje kierunku.';
+    var side=function(i,list){return list.map(function(h){return x(h).toFixed(1)+' '+y(e.range[h][i]);}).join('L');};
+    box.querySelector('.fan').setAttribute('d','M8 48L'+side(1,hs)+'L'+side(0,hs.slice().reverse())+'Z');
+    box.querySelector('.mid').setAttribute('d','M8 48H232');
+    var dot=box.querySelector('circle');dot.setAttribute('cx',8);dot.setAttribute('cy',48);
+    box.hidden=false;
+  }).catch(function(){});
+})();
+</script>

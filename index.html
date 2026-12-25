@@ -107,14 +107,17 @@ cinema_hero: true
 
 <div class="stage">
 
+{% include terminal-strip.html %}
+
 {% assign workshop = site.posts | where: "series", "warsztat-mnq-2026" | sort: "part" %}
+{% assign numbered = workshop | where_exp: "p", "p.part" %}
 {% if workshop.size > 0 %}
 <section aria-labelledby="mnq-title">
   <div class="section-head"><h2 id="mnq-title">Warsztat intraday</h2></div>
   <ul class="post-cards">
   {% for item in workshop %}
     <li class="post-card">
-      <div class="post-card-meta"><span>{{ item.part }} / {{ workshop.size }}</span><span class="post-card-tag">{{ item.eyebrow | escape }}</span><span>~{{ item.readingTime }} min</span></div>
+      <div class="post-card-meta">{% if item.part %}<span>{{ item.part }} / {{ numbered.size }}</span>{% endif %}<span class="post-card-tag">{{ item.eyebrow | escape }}</span><span>~{{ item.readingTime }} min</span></div>
       <a class="post-card-title" href="{{ item.url | relative_url }}">{{ item.title | escape }}</a>
       <p>{{ item.description | escape }}</p>
     </li>

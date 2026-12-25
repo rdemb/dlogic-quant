@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Global Quant Terminal V3.1
+title: Global Quant Terminal V4.0
 description: Terminal rynku, który najpierw odpowiada, a potem pokazuje dowód. Kondycja, przepływ pieniądza, przymus, prawdopodobieństwo i sentyment z darmowych oficjalnych danych.
 permalink: /terminal/
 terminal_app: true
@@ -15,10 +15,11 @@ terminal_wide: true
   data-news="{{ '/assets/data/news_geo.json' | relative_url }}"
   data-calendar="{{ '/assets/data/calendar.json' | relative_url }}"
   data-health="{{ '/assets/data/health.json' | relative_url }}"
-  data-snapshot="{{ '/terminal/data/snapshot.json' | relative_url }}">
+  data-snapshot="{{ '/terminal/data/snapshot.json' | relative_url }}"
+  data-ledger="{{ '/terminal/data/ledger.json' | relative_url }}">
 
 <header class="dlq-head">
-  <h1>Global Quant Terminal <span>V3.1</span></h1>
+  <div><small>D-LOGIC &middot; wersja 4.0</small><h1>Global Quant Terminal</h1></div>
   <form class="dlq-cmd" id="dlq-cmd-form" autocomplete="off">
     <label for="dlq-cmd">Polecenie</label>
     <input id="dlq-cmd" type="text" role="combobox" aria-expanded="false" aria-controls="dlq-cmd-list" aria-autocomplete="list"
@@ -26,12 +27,11 @@ terminal_wide: true
     <kbd>Ctrl K</kbd>
     <ul id="dlq-cmd-list" role="listbox" aria-label="Polecenia" hidden></ul>
   </form>
-  <a href="{{ '/narzedzia/' | relative_url }}">Kalkulatory</a>
-  <a href="{{ '/odprawy/' | relative_url }}">Odprawy</a>
+  {% include tools-nav.html %}
 </header>
 <p class="dlq-answer" id="dlq-answer" role="status" hidden></p>
-<div class="dlq-tape" id="dlq-tape" aria-label="Notowania"></div>
-<nav class="dlq-tabs" aria-label="Widoki terminala">
+<div class="dlq-tape" id="dlq-tape" role="group" aria-label="Notowania"></div>
+<nav class="dlq-tabs" data-fluid aria-label="Widoki terminala">
   <button data-view="command"><span>0</span> Command</button>
   <button data-view="markets"><span>1</span> Markets &amp; Options</button>
   <button data-view="macro"><span>2</span> Macro &amp; Geo</button>
@@ -50,6 +50,7 @@ terminal_wide: true
   <article class="dlq-wide dlq-state" id="dlq-p-state-now">
     <header><h2>Stan rynku</h2><span class="dlq-tag" data-kind="eod">EOD D-1</span><span class="dlq-stamp" data-sources="NDX VIX VXN"></span></header>
     <p class="dlq-say" id="dlq-say">Odczyt danych.</p>
+    <p class="dlq-since" id="dlq-since" hidden></p>
     <div class="dlq-five" id="dlq-five">
       <button data-answer="health" data-go="algebra" data-focus="state"><span>Kondycja</span><strong></strong><i></i><small></small></button>
       <button data-answer="money" data-go="markets" data-focus="money"><span>Pieniądz</span><strong></strong><i></i><small></small></button>
@@ -77,10 +78,11 @@ terminal_wide: true
 
   <article class="dlq-w5" id="dlq-p-universe">
     <header><h2>Uniwersum</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX GOLD EURUSD BTC"></span></header>
-    <div class="dlq-row"><button id="dlq-uni-play">Odtwórz sesje</button><label class="dlq-inline">Sesja <output for="dlq-uni-at"></output><input type="range" id="dlq-uni-at" min="0" max="1" value="1"></label></div>
-    <canvas class="dlq-scene dlq-drag" id="dlq-universe" role="img" aria-label="Trójwymiarowa mapa korelacji rynków z minimalnym drzewem rozpinającym"></canvas>
+    <div class="dlq-row"><button id="dlq-uni-play">Odtwórz sesje</button><label class="dlq-inline">Sesja <output for="dlq-uni-at"></output><input type="range" id="dlq-uni-at" min="0" max="1" value="1"></label>
+      <label class="dlq-inline">Wstrząs <output for="dlq-shock"></output><input type="range" id="dlq-shock" min="-5" max="5" step="0.25" value="0"></label></div>
+    <canvas class="dlq-scene dlq-drag" id="dlq-universe" role="img" aria-label="Trójwymiarowa mapa korelacji rynków z minimalnym drzewem rozpinającym. Kliknięcie rynku pokazuje, jak reszta reaguje na jego ruch"></canvas>
     <p id="dlq-uni-read" class="dlq-read"></p>
-    <details><summary>Jak czytać mapę</summary><p>Blisko siebie leżą rynki, które poruszają się razem w ostatnich 20 sesjach. Linie to minimalne drzewo rozpinające. Wielkość i poświata rosną z ruchem dnia liczonym we własnej sigmie rynku. Koło to akcje, kwadrat obligacje, romb surowce i krypto, trójkąt waluty. Gdy konstelacja się kurczy, rynki tracą niezależność.</p>{% include terminal-cite.html ids="mantegna onnela" %}</details>
+    <details><summary>Jak czytać mapę</summary><p>Blisko siebie leżą rynki, które poruszają się razem w ostatnich 20 sesjach. Linie to minimalne drzewo rozpinające. Wielkość i poświata rosną z ruchem dnia liczonym we własnej sigmie rynku. Koło to akcje, kwadrat obligacje, romb surowce i krypto, trójkąt waluty. Gdy konstelacja się kurczy, rynki tracą niezależność.</p><p id="dlq-shock-check"></p>{% include terminal-cite.html ids="mantegna onnela ding" %}</details>
   </article>
 
   <article class="dlq-wide" id="dlq-p-score">
@@ -482,6 +484,17 @@ terminal_wide: true
     <div class="dlq-ledger" id="dlq-ledger">{% for r in site.data.terminal.ledger %}
       <div data-status="{{ r.status }}"><b>{{ r.id }}</b><em>{% case r.status %}{% when 'confirmed' %}POTWIERDZONE{% when 'refuted' %}OBALONE{% when 'open' %}NIEROZSTRZYGNIĘTE{% else %}BŁĄD WE WŁASNYM KODZIE{% endcase %}</em><h3>{{ r.name }}</h3><p>{{ r.result }}</p><p>{{ r.method }}{% for c in site.data.terminal.cites %}{% if c.id == r.cite %} <a href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.label }}</a>{% endif %}{% endfor %}</p></div>{% endfor %}
     </div>
+  </article>
+  <article class="dlq-wide" id="dlq-p-seal" data-tile="Pieczęcie prognoz">
+    <header><h2>Zapieczętowane zapowiedzi</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="FORECAST" data-note="łańcuch SHA-256 sprawdzany w tej przeglądarce"></span></header>
+    <div class="dlq-kpis" id="dlq-seal-kpi"></div>
+    <p id="dlq-seal-read" class="dlq-read"></p>
+    <div class="dlq-scroll" id="dlq-seal-table"></div>
+    <details><summary>Dlaczego tego nie da się poprawić po fakcie</summary>
+      <p>Po każdej sesji, przed otwarciem następnej, terminal zapisuje zakres na 1, 5 i 21 sesji oraz poziomy GEX. Każdy wpis zawiera skrót SHA-256 poprzedniego. Zmiana jednej cyfry w starym wpisie zmienia wszystkie późniejsze pieczęcie, a Twoja przeglądarka liczy je od nowa przy każdej wizycie.</p>
+      <p>Sam łańcuch wykrywa podmianę pojedynczego wpisu, ale nie przepisanie całości. Dlatego przeglądarka zapamiętuje ostatnią pieczęć, którą widziała, i przy następnej wizycie szuka jej w łańcuchu. Każdy czytelnik jest więc niezależnym świadkiem.</p>
+      <p id="dlq-seal-range"></p><p id="dlq-seal-walls"></p>
+    </details>
   </article>
   <article class="dlq-wide" id="dlq-p-calibration" data-tile="Dziennik prognoz">
     <header><h2>Dziennik prognoz: Ty kontra terminal</h2><span class="dlq-tag" data-kind="est">MODEL / EST.</span><span class="dlq-stamp" data-sources="NDX FORECAST" data-note="zapis tylko w tej przeglądarce"></span></header>

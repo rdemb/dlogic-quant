@@ -43,6 +43,7 @@ SOURCES = {
     "FORECAST": "https://fred.stlouisfed.org/series/NASDAQ100",
     "CLOCK": "https://finance.yahoo.com/quote/NQ=F",
     "TURBULENCE": "https://finance.yahoo.com/markets/",
+    "SHOCK": "https://finance.yahoo.com/markets/",
     "COT": "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
     "COMPANIES": "https://www.sec.gov/search-filings",
     "GEO": "https://www.gdeltproject.org/",
@@ -412,7 +413,9 @@ def forecast(ndx, vxn, ohlc):
                       trail=[[every[at[j]+h], *(round(close[at[j]]*math.exp(v), 1) for v in bands[j][:2])] for j in list(bands)[-60-h:] if j < known])
         if h == 5:
             race = tournament(score, days, level, [realized(i, 20) if i >= 20 else None for i in at], [realized(i, 5) for i in at], result, at, h)
-    return dict(as_of=days[-1], frozen=FROZEN, u=GRID, h=out, race=race), issued
+    # Dzienne maksimum, minimum i zamknięcie z ostatnich sesji rozliczają zapieczętowane zapowiedzi.
+    bars = [[d, *(round(v, 2) for v in ohlc[d])] for d in every[-30:] if d in ohlc] if ohlc else []
+    return dict(as_of=days[-1], frozen=FROZEN, u=GRID, h=out, race=race, bars=bars), issued
 
 
 def tournament(score, days, level, month, week, result, at, h):
@@ -523,6 +526,47 @@ def turbulence(rows, days, names, window=500, keep=250):
                 rows=[[d, round(bisect_left(order, v)/len(out), 3)] for d, v in list(zip(days[window:], out))[-keep:]])
 
 
+def shock(rows, days, window=250, nu=7):
+    """Jak dobrze regresja z 250 sesji zapowiada resztę rynków, gdy znamy ruch jednego z nich.
+
+    Szerokość zakresu rośnie z siłą wstrząsu tak, jak w rozkładzie t Studenta: pierwiastek z (nu - 2 + z^2) / (nu - 1).
+    Stałą k ustala pierwsza połowa sesji, a trafienia liczymy wyłącznie na drugiej.
+    """
+    size, half, seen = len(rows[0]), window+(len(rows)-window)//2, []
+    every, bins, sure = range(size), [[0, 0, 0] for _ in range(3)], [0, 0]
+    cov = [[sum(r[i]*r[j] for r in rows[:window]) for j in every] for i in every]
+    k = None
+    for t in range(window, len(rows)):
+        now = rows[t]
+        if t == half:
+            k = quantile(sorted(seen), .68)
+        for i in every:
+            own = cov[i][i]
+            z2 = window*now[i]**2/own
+            stretch, box = math.sqrt((nu-2+z2)/(nu-1)), bins[min(2, int(math.sqrt(z2)))]
+            for j in every:
+                if i == j:
+                    continue
+                beta = cov[i][j]/own
+                rest = math.sqrt(max(cov[j][j]-beta*cov[i][j], 1e-18)/window)
+                gap = abs(now[j]-beta*now[i])/rest
+                if k is None:
+                    seen.append(gap/stretch)
+                    continue
+                box[0] += 1
+                box[1] += gap < k*stretch
+                box[2] += gap < 1
+                if abs(beta*now[i]) > k*stretch*rest:
+                    sure[0] += 1
+                    sure[1] += beta*now[i]*now[j] > 0
+        old = rows[t-window]
+        for i in every:
+            for j in every:
+                cov[i][j] += now[i]*now[j]-old[i]*old[j]
+    return dict(as_of=days[-1], nu=nu, k=round(k, 4), window=window, markets=size, sessions=len(rows)-half,
+                check=[dict(n=n, hit=round(a/n, 3), plain=round(b/n, 3)) for n, a, b in bins if n], sign=round(sure[1]/sure[0], 3) if sure[0] else None)
+
+
 def event_power(ndx, dates):
     """Mediana ruchu NDX w dniu publikacji wobec mediany wszystkich sesji z tego samego okresu."""
     days = sorted(ndx)
@@ -624,7 +668,7 @@ def parse_daily(obj, last):
 
 def get_series(now):
     """Pięć lat zamknięć wszystkich rynków. Tylko zakończone sesje, bez świec w toku."""
-    symbols, series, last = list(base.YAHOO.items()), {}, finished(now)
+    symbols, series, last = [*base.YAHOO.items(), ("BTC", "BTC-USD"), ("ETH", "ETH-USD")], {}, finished(now)
     for i in range(0, len(symbols), 18):
         part = dict(symbols[i:i+18])
         url = "https://query1.finance.yahoo.com/v8/finance/spark?"+urlencode(
@@ -648,7 +692,7 @@ def get_universe(series, vols):
     return dict(as_of=last, dates=days, series={k: [rows.get(d) for d in days] for k, rows in {**series, **vols}.items()})
 
 
-def get_turbulence(series):
+def aligned(series):
     """Zwroty z ostatnią znaną ceną w lukach. Dzień, w którym zamknięcie ma mniej niż 70% rynków, jeszcze trwa."""
     names, last, rows, days, before = sorted(series), {}, [], [], None
     for d in sorted(d for d in set().union(*series.values()) if is_session(date.fromisoformat(d))):
@@ -661,7 +705,7 @@ def get_turbulence(series):
             rows.append([math.log(a/b) for a, b in zip(now, before)])
             days.append(d)
         before = now
-    return turbulence(rows, days, names)
+    return rows, days, names
 
 
 def get_cot(now):
@@ -897,7 +941,8 @@ def main():
         "CALIBRATION": lambda _: calibrate(ndx, vols),
         "FORECAST": lambda _: dict(engine),
         "CLOCK": lambda _: clock(parse_bars(hourly, now), parse_bars(fine, now), issued),
-        "TURBULENCE": lambda _: get_turbulence(wide),
+        "TURBULENCE": lambda _: turbulence(*aligned(wide)),
+        "SHOCK": lambda _: shock(*aligned(wide)[:2]),
         "COT": lambda _: get_cot(now),
         "COMPANIES": lambda _: get_companies(now),
         "GEO": lambda _: get_geo(old),

@@ -52,6 +52,11 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python3 .github/scripts/terminal_pipeline/build_snapshot.py
 
+      - name: Seal the forecast before the next session opens
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        timeout-minutes: 2
+        run: node .github/scripts/terminal_pipeline/seal.js
+
       - name: Install validation and preview dependencies
         run: |
           python3 -m pip install --only-binary=:all: pillow pyyaml
@@ -85,6 +90,7 @@ jobs:
           node --check assets/js/brief.js
           python3 .github/scripts/test_quant_math.py
           python3 .github/scripts/test_terminal.py
+          node --check .github/scripts/terminal_pipeline/seal.js
           node --check assets/js/terminal-math.js
           node --check assets/js/quant-core.js
           node --check assets/js/quant-visuals.js

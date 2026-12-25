@@ -1,4 +1,5 @@
-"""Testy terminala V3.1: wzory zamknięte, niezależne obliczenia w Pythonie i parsery źródeł. Wymaga Pythona i Node."""
+"""Testy terminala V4: wzory zamknięte, niezależne obliczenia w Pythonie i parsery źródeł. Wymaga Pythona i Node."""
+import hashlib
 import json
 import math
 import random
@@ -484,11 +485,10 @@ class Sources(unittest.TestCase):
         days = [d.isoformat() for d in (date(2024, 1, 2)+timedelta(days=i) for i in range(1060)) if snap.is_session(d)]
         rng = random.Random(6)
         series = {k: {d: 100+rng.random() for d in days} for k in ("NDX", "SPX", "GOLD", "BTC", "DAX")}
-        whole = snap.get_turbulence(series)
-        self.assertEqual(whole["as_of"], days[-1])
+        self.assertEqual(snap.aligned(series)[1][-1], days[-1])
         for k in ("NDX", "SPX", "DAX"):
             del series[k][days[-1]]
-        self.assertEqual(snap.get_turbulence(series)["as_of"], days[-2], "Dzień z dwoma rynkami na pięć jeszcze trwa")
+        self.assertEqual(snap.aligned(series)[1][-1], days[-2], "Dzień z dwoma rynkami na pięć jeszcze trwa")
         year = snap.get_universe(series, {"VIX": {days[-3]: 15.}})
         self.assertEqual(year["as_of"], days[-2])
         self.assertLess(len(year["dates"]), 256)
@@ -556,6 +556,150 @@ class Sources(unittest.TestCase):
         empty = snap.build(now, {}, dict(good, OCC=fail))
         self.assertEqual((empty["sources"]["OCC"]["status"], empty["data"]["OCC"]), ("missing", None))
         self.assertEqual(empty["sources"]["VXN"]["status"], "ok")
+
+
+def node(script, data=None):
+    run = subprocess.run(["node", "-e", script], input=json.dumps(data), text=True, capture_output=True, cwd=ROOT, check=False)
+    if run.returncode:
+        raise AssertionError(run.stderr)
+    return json.loads(run.stdout)
+
+
+class Shock(unittest.TestCase):
+    """Fala uderzeniowa: kalibracja w Pythonie, reakcja w przeglądarce."""
+    @classmethod
+    def setUpClass(cls):
+        # Wielowymiarowy rozkład t: duże ruchy jednego rynku idą w parze z większym rozrzutem całej reszty.
+        rng, cls.rows = random.Random(8), []
+        for _ in range(1400):
+            heat = math.sqrt(7/rng.gammavariate(3.5, 2))
+            a, b, c, d = (rng.gauss(0, 1) for _ in range(4))
+            cls.rows.append([.01*heat*v for v in (a, .8*a+.6*b, -.5*a+.9*c, d)])
+        cls.days = [f"d{i:04d}" for i in range(1400)]
+
+    def test_known_world(self):
+        found = snap.shock(self.rows, self.days)
+        self.assertEqual((found["as_of"], found["markets"], found["sessions"]), ("d1399", 4, 575))
+        self.assertEqual(sum(b["n"] for b in found["check"]), 575*4*3)
+        # Dla t z 7 stopniami swobody rozkład warunkowy ma ich 8. Jego kwantyl 84% razy pierwiastek z 6/8 daje 0,916.
+        self.assertAlmostEqual(found["k"], .916, delta=.03)
+        for b in found["check"]:
+            self.assertAlmostEqual(b["hit"], .68, delta=.05)
+        self.assertLess(found["check"][2]["plain"], found["check"][2]["hit"]-.1, "Zwykła regresja zaniża rozrzut po dużym ruchu")
+        self.assertGreater(found["sign"], .84)
+
+    def test_calibration_ignores_the_checked_half(self):
+        broken = [[v*(9 if i >= 825 else 1) for v in r] for i, r in enumerate(self.rows)]
+        self.assertEqual(snap.shock(broken, self.days)["k"], snap.shock(self.rows, self.days)["k"])
+
+    def test_browser_uses_the_calibrated_formula(self):
+        rows = self.rows[:330]
+        found = snap.shock(rows, self.days[:330])
+        js = node("""
+const T=require('./assets/js/terminal-math.js'), {rows,s}=JSON.parse(require('fs').readFileSync(0)), bins=[[0,0],[0,0],[0,0]], sure=[0,0];
+for(let t=290;t<330;t++) for(let i=0;i<4;i++){
+  const past=rows.slice(t-250,t), to=T.shockWave(past,i,rows[t][i],s), box=bins[Math.min(2,Math.floor(Math.abs(rows[t][i])/to[i].sigma))];
+  for(let j=0;j<4;j++) if(j!==i){
+    box[0]++;box[1]+=Math.abs(rows[t][j]-to[j].mid)<to[j].wide;
+    if(Math.abs(to[j].mid)>to[j].wide){sure[0]++;sure[1]+=to[j].mid*rows[t][j]>0;}
+  }
+}
+const own=T.shockWave(rows,2,.03,s)[2], flip=T.shockWave(rows,2,-.03,s);
+console.log(JSON.stringify({bins,sign:sure[1]/sure[0],own,odd:T.shockWave(rows,2,.03,s).every((e,j)=>Math.abs(e.mid+flip[j].mid)<1e-15&&e.wide===flip[j].wide)}));
+""", dict(rows=rows, s=found))
+        self.assertEqual([n for n, _ in js["bins"] if n], [b["n"] for b in found["check"]])
+        for (n, hit), b in zip([x for x in js["bins"] if x[0]], found["check"]):
+            self.assertAlmostEqual(hit/n, b["hit"], delta=.0021, msg="Inny wzór w przeglądarce niż w kalibracji")
+        self.assertAlmostEqual(js["sign"], found["sign"], delta=.0006)
+        self.assertAlmostEqual(js["own"]["mid"], .03)
+        self.assertEqual(js["own"]["wide"], 0)
+        self.assertTrue(js["odd"], "Spadek i wzrost tej samej siły mają dać lustrzany obraz")
+
+
+class Seal(unittest.TestCase):
+    """Zapieczętowane zapowiedzi: kiedy powstaje wpis, czy łańcuch wykrywa zmianę i jak liczymy trafienia."""
+    SNAP = json.loads((ROOT/"terminal/data/snapshot.json").read_text(encoding="utf8"))
+
+    def compose(self, now, last="", **change):
+        doc = json.loads(json.dumps(self.SNAP))
+        doc["data"]["FORECAST"].update(as_of="2026-12-24", bars=[["2026-12-23", 25100, 24900, 25050], ["2026-12-24", 25200, 24980, 25000]])
+        doc["data"]["OCC"] = dict(session="2026-12-28", chain=[
+            dict(root="NDXP", expiry="2026-12-28", settle_utc="2026-12-28T21:00:00Z", rows=[[25200, 900, 10], [24800, 10, 800]])])
+        doc["sources"]["OCC"]["status"] = "ok"
+        for path, value in change.items():
+            part, key, leaf = path.split("__")
+            doc[part][key][leaf] = value
+        return node("""const s=require('./.github/scripts/terminal_pipeline/seal.js'), [doc,now,last]=JSON.parse(require('fs').readFileSync(0));
+console.log(JSON.stringify(s.compose(doc,new Date(now),last)));""", [doc, now, last])
+
+    def test_only_before_the_open(self):
+        self.assertIsNotNone(self.compose("2026-12-28T14:29:59Z"))
+        self.assertIsNone(self.compose("2026-12-28T14:30:00Z"), "Po otwarciu sesji nie wolno niczego dopisać")
+        self.assertIsNone(self.compose("2026-12-25T12:00:00Z", "2026-12-24"), "Jedna sesja, jeden wpis")
+        self.assertIsNone(self.compose("2026-12-25T12:00:00Z", data__FORECAST__bars=[]), "Bez zamknięcia nie ma zapowiedzi")
+
+    def test_entry(self):
+        e = self.compose("2026-12-25T12:00:00Z", "2026-12-22")
+        self.assertEqual((e["day"], e["made"], e["spot"]), ("2026-12-24", "2026-12-25T12:00:00Z", 25000))
+        self.assertEqual([b[0] for b in e["bars"]], ["2026-12-23", "2026-12-24"])
+        self.assertEqual([b[0] for b in self.compose("2026-12-25T12:00:00Z", "2026-12-23")["bars"]], ["2026-12-24"])
+        q = self.SNAP["data"]["FORECAST"]["h"]
+        for h in ("1", "5", "21"):
+            # Wartości 16% i 84% leżą między węzłami siatki kwantyli, więc odtwarzamy tę samą interpolację liniową.
+            grid = self.SNAP["data"]["FORECAST"]["u"]
+            for side, p in enumerate((N.cdf(-1), N.cdf(1))):
+                i = next(i for i, u in enumerate(grid) if u >= p)
+                x = q[h]["q"][i-1]+(p-grid[i-1])/(grid[i]-grid[i-1])*(q[h]["q"][i]-q[h]["q"][i-1])
+                self.assertAlmostEqual(e["range"][h][side], 25000*math.exp(x), delta=.06)
+        self.assertEqual((e["gex"]["call"], e["gex"]["put"]), (25200, 24800))
+        self.assertIsNone(self.compose("2026-12-25T12:00:00Z", sources__OCC__status="carried")["gex"], "Wczorajsze OI to nie dzisiejszy poziom")
+        self.assertIsNone(self.compose("2026-12-25T12:00:00Z", data__OCC__session="2026-12-24")["gex"])
+
+    def test_any_change_breaks_the_chain(self):
+        found = node("""const s=require('./.github/scripts/terminal_pipeline/seal.js');
+let c=[];for(const day of ['a','b','c','d']) c=s.append(c,{day,v:1.5});
+const spoil=(i,f)=>s.broken(c.map((e,j)=>j===i?f(e):e));
+console.log(JSON.stringify({c,ok:s.broken(c),empty:s.broken([]),body:spoil(1,e=>({...e,body:e.body.replace('1.5','1.6')})),
+  hash:spoil(2,e=>({...e,hash:'0'+e.hash.slice(1)==='0'+e.hash?e.hash:'f'.repeat(64)})),
+  forged:spoil(1,e=>{const body=e.body.replace('1.5','1.6');return {body,hash:s.digest(c[0].hash,body)};}),gone:s.broken([c[0],...c.slice(2)])}));""")
+        before = "0"*64
+        for link in found["c"]:
+            before = hashlib.sha256((before+"\n"+link["body"]).encode()).hexdigest()
+            self.assertEqual(link["hash"], before, "Skrót policzony niezależnie w Pythonie")
+        self.assertEqual([found[k] for k in ("ok", "empty", "body", "hash", "forged", "gone")], [-1, -1, 1, 2, 2, 1])
+
+    def test_settlement(self):
+        band = {"1": [24800, 25200], "5": [24500, 25500]}
+        entries = [dict(rules={}), dict(day="2026-12-23", spot=25000, range=band, gex=None, bars=[["2026-12-23", 25100, 24900, 25000]]),
+                   # 24.12: szczyt dotyka Call Wall 25100 i zamknięcie zostaje pod nią. Lustro 24900,4 dotknięte, zamknięcie nad nim.
+                   dict(day="2026-12-24", spot=25000, range=band, gex=dict(call=25100, put=24000), bars=[["2026-12-24", 25150, 24850, 25000]]),
+                   # 28.12: zakres pudłuje, a cena przebija Call Wall 25100 i zamyka się nad nią. Lustra nie dotyka.
+                   dict(day="2026-12-28", spot=25000, range=band, gex=dict(call=25100, put=None), bars=[["2026-12-28", 25150, 24850, 25000]]),
+                   dict(day="2026-12-29", spot=25300, range=band, gex=None, bars=[["2026-12-29", 25350, 24950, 25300]])]
+        found = node("""const T=require('./assets/js/terminal-math.js');console.log(JSON.stringify(T.settle(JSON.parse(require('fs').readFileSync(0)))));""", entries)
+        one = [r for r in found["rows"] if r["h"] == 1]
+        self.assertEqual([(r["day"], r["due"], r.get("hit")) for r in one], [
+            ("2026-12-23", "2026-12-24", True), ("2026-12-24", "2026-12-28", True), ("2026-12-28", "2026-12-29", False), ("2026-12-29", "2026-12-30", None)])
+        self.assertEqual([r["due"] for r in found["rows"] if r["h"] == 5][:2], ["2026-12-31", "2027-01-04"])
+        self.assertEqual(found["walls"], dict(days=2, real=[2, 1], mirror=[1, 1]))
+
+    def test_published_ledger(self):
+        doc = json.loads((ROOT/"terminal/data/ledger.json").read_text(encoding="utf8"))
+        self.assertEqual(doc["schema"], "terminal-ledger/1")
+        before, last = "0"*64, ""
+        for i, link in enumerate(doc["chain"]):
+            before = hashlib.sha256((before+"\n"+link["body"]).encode()).hexdigest()
+            self.assertEqual(link["hash"], before, f"Zerwany łańcuch we wpisie {i}")
+            e = json.loads(link["body"])
+            if not i:
+                self.assertEqual(set(e["rules"]), {"range", "walls"}, "Pierwszy wpis zapisuje reguły oceny")
+                continue
+            self.assertGreater(e["day"], last)
+            last, opening = e["day"], date.fromisoformat(e["day"])+timedelta(days=1)
+            while not snap.is_session(opening):
+                opening += timedelta(days=1)
+            self.assertLess(e["made"], f"{opening}T14:30:00Z", "Wpis powstał po otwarciu sesji")
+            self.assertEqual(e["bars"][-1][3], e["spot"])
 
 
 class Page(unittest.TestCase):

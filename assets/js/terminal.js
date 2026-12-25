@@ -1,4 +1,4 @@
-/* Quant Terminal V3: łączy dane, liczy odpowiedzi i steruje widokami. Brak danych jest pokazany jako brak. */
+/* Quant Terminal V4: łączy dane, liczy odpowiedzi i steruje widokami. Brak danych jest pokazany jako brak. */
 (() => {
   'use strict';
   const Q=window.DLQ, T=window.DLQT, V=window.DLQVisuals, {fmt}=V, $=id=>document.getElementById('dlq-'+id);
@@ -262,7 +262,7 @@
       b.children[1].textContent=a.word;b.children[1].dataset.cert=a.word==='Brak danych'?'none':a.est?'est':'fact';
       a.draw(b.children[2]);b.children[3].textContent=a.note;
     }
-    say();clock();field();universe();score();upcoming();wire(true);
+    say();sinceLast();clock();field();universe();score();upcoming();wire(true);
   }
   // Zdanie stanu: pomiar pisany pełnym pismem, model podkreślony kropkami.
   function say(){
@@ -270,7 +270,6 @@
     target.replaceChildren();
     if(!p){target.textContent='Brak odczytu NDX. Pozostałe widoki działają na tym, co udało się pobrać.';return;}
     const next=events.find(e=>['FOMC','CPI','NFP','PCE'].includes(e.category)&&Date.parse(e.date_utc)>Date.now());
-    const days=next&&Math.max(0,Math.ceil((Date.parse(next.date_utc)-Date.now())/86400000));
     const f=(text,cert='fact',go,focus)=>({text,cert,go,focus}), storm=snap.data.TURBULENCE, odd=storm?.as_of===p.day?storm.rows.at(-1)[1]:NaN, one=change('NDX',1);
     const parts=['NDX zamknął sesję '+day(p.day)+' na poziomie ',f(fmt(p.value,0),'fact','command','field'),
       ...(finite(one)?[' (',f(signed(one,2)+'%'),')']:[]),'. ',
@@ -280,7 +279,7 @@
         ', a nad swoją średnią trzyma się ',f(A.health.above+' z '+A.health.count+' sektorów','fact','markets','sectors'),'. ']:[]),
       ...(A.odds.lo?['Za 5 sesji 68 na 100 przyszłości leży między ',f(fmt(A.odds.lo,0),'est','command','field'),' a ',f(fmt(A.odds.hi,0),'est','command','field'),'. ']:[]),
       ...(desk?['Gamma w modelu ',f(desk.net>=0?'tłumi ruch':'wzmacnia ruch','est','markets','gex'),'. ']:['Gammy dealerów nie znamy: ',f('brak danych OCC','none','markets','gex'),'. ']),
-      ...(next?['Najbliższa duża publikacja: ',f(next.category+' '+day(next.date_utc),'fact','macro','windows'),days?', za '+days+' dni.':', dzisiaj.']:[])];
+      ...(next?['Najbliższa duża publikacja: ',f(next.category+' '+day(next.date_utc),'fact','macro','windows'),', '+away(next.date_utc)+'.']:[])];
     for(const x of parts){
       if(typeof x==='string'){
         // Interpunkcja zostaje przy słowie: przycisk pozwoliłby przenieść kropkę do nowej linii.
@@ -292,6 +291,30 @@
       b.dataset.cert=x.cert;
       if(x.go) b.onclick=()=>jump(x.go,x.focus);
     }
+  }
+
+  // Od ostatniej wizyty: porównanie z zapisem w tej przeglądarce. Zostaje na ekranie do następnej sesji.
+  function sinceLast(){
+    const p=spot(), L=law(), KEY='dlq-visit', topics=['health','money','force','mood'];
+    let box=null;
+    if(p&&L) try{
+      const now={day:p.day,ndx:p.value,vxn:vxn(),words:topics.map(k=>A[k].word)};
+      box=JSON.parse(localStorage.getItem(KEY));
+      if(!box||now.day>box.now.day) box={then:box?.now,now};
+      else if(now.day===box.now.day) box.now=now;
+      localStorage.setItem(KEY,JSON.stringify(box));
+    }catch{box=null;}
+    const old=box?.then;
+    $('since').hidden=!old;
+    if(!old) return;
+    const move=Math.log(p.value/old.ndx), n=T.sessionsBetween(old.day,p.day);
+    // Liczba wymuszonych przepływów zmienia się codziennie, więc w tym polu liczy się tylko znak gammy.
+    const moved=topics.flatMap((k,i)=>{
+      const was=old.words[i], is=A[k].word;
+      return was===is||k==='force'&&!(was.startsWith('Gamma')&&is.startsWith('Gamma'))?[]:[document.querySelector('[data-answer='+k+'] span').textContent+': było „'+was+'”, jest „'+is+'”'];
+    });
+    set('since','Od Twojej ostatniej wizyty (dane z '+day(old.day)+'): NDX '+signed(100*(Math.exp(move)-1),1)+'%, czyli '+fmt(Math.abs(move)/L.map(n,1),1)+' typowego ruchu z '+(n===1?'1 sesji':n+' sesji')+
+      ', VXN z '+fmt(old.vxn,1)+' na '+fmt(vxn(),1)+'. '+(moved.length?moved.join('. ')+'.':'Pozostałe odpowiedzi bez zmian.'));
   }
 
   /* ---------- Doba NQ ---------- */
@@ -359,8 +382,9 @@
   function record(days){
     const e=engine()?.h[days];
     if(!e) return set('coverage','Brak historii prognoz w migawce, dlatego widzisz sam wzór bez sprawdzenia na danych.');
+    const own=chain?.rows.filter(r=>r.h===days), done=own?.filter(r=>r.hit!==null)||[];
     set('coverage','Rozliczenie: od '+e.since.slice(0,4)+' roku zakres 68% trafił w '+pct(e.one)+' z '+fmt(e.n,0)+' prognoz, a w ostatnich '+e.last[1]+' trafił '+e.last[0]+' razy. Zakres z samego VXN trafiał w '+pct(e.plain)+', więc obiecywał za dużo ruchu. '+
-      'Reguły zamrożone '+day(engine().frozen)+'.'+engine().frozen.slice(0,4)+': '+(e.live[1]?'od tego dnia '+e.live[0]+' z '+e.live[1]+'.':'pierwsze rozliczenie do przodu jeszcze przed nami.')+' Bursztyn po lewej to dni poza zapowiedzianym zakresem.');
+      (done.length?'Zapieczętowane wcześniej trafiły '+done.filter(r=>r.hit).length+' z '+done.length+'. ':own?.length?'Pierwszą zapieczętowaną zapowiedź rozliczymy '+day(own[0].due)+'. ':'')+'Bursztyn po lewej to dni poza zapowiedzianym zakresem.');
   }
 
   /* ---------- Uniwersum i macierz gęstości ---------- */
@@ -376,6 +400,34 @@
     return geometry;
   }
   let frames=null, sky=null;
+  // Wstrząs: źródło i siła w jego własnych sigmach. Zero oznacza zwykłą mapę, a wave to policzona reakcja reszty.
+  const jolt={source:'NDX',z:0}, call=k=>LABEL[k]||k, grow=x=>signed(100*(Math.exp(x)-1),1)+'%';
+  const unit=k=>Math.sqrt(mean(column(k).map(v=>v*v)));
+  let wave=null;
+  function strike(){
+    const s=snap.data.SHOCK, source=returns.keys.indexOf(jolt.source), move=s&&source>=0?jolt.z*unit(jolt.source):0;
+    $('shock').disabled=!s;$('shock').value=jolt.z;
+    $('shock').previousElementSibling.textContent=call(jolt.source)+' '+grow(move);
+    set('shock-check',s?'Wstrząs: kliknij rynek albo przesuń suwak, a mapa pokaże, co w takim dniu zwykle robi reszta. Liczymy to z '+returns.rows.length+' ostatnich sesji. Pełny znak ma pewny kierunek, pusty nie. Sprawdzian na '+s.sessions+
+      ' sesjach, których model nie znał: przy ruchach ponad 2σ zakres miał łapać 68%, a złapał '+pct(s.check.at(-1).hit,0)+'. Zwykła regresja złapała '+pct(s.check.at(-1).plain,0)+'. Kierunek uznany za pewny zgadzał się w '+pct(s.sign,0)+' przypadków. To ruchy z tego samego dnia: nie wskazują przyczyny ani nie zapowiadają jutra.':'');
+    wave=null;
+    if(!move) return;
+    const to=T.shockWave(returns.rows,source,move,s), own=returns.keys.indexOf('NDX');
+    wave={source,z:jolt.z,to,tell:i=>grow(to[i].mid)};
+    const range=i=>grow(to[i].mid)+' (od '+grow(to[i].mid-to[i].wide)+' do '+grow(to[i].mid+to[i].wide)+')';
+    const sure=returns.keys.map((_,i)=>i).filter(i=>i!==source&&Math.abs(to[i].mid)>to[i].wide).sort((a,b)=>Math.abs(to[b].mid)-Math.abs(to[a].mid));
+    const most=sure.find(i=>i!==own), against=sure.filter(i=>to[i].mid*move<0).slice(0,3).map(i=>call(returns.keys[i]));
+    set('uni-read','Gdy '+call(jolt.source)+' rusza o '+grow(move)+', '+(own!==source?'NDX robi zwykle '+range(own)+'. ':'')+(most>=0?(own!==source?'N':'n')+'ajmocniej reaguje '+call(returns.keys[most])+' '+range(most)+'. ':'')+
+      'Pewny kierunek ma '+sure.length+' z '+(returns.keys.length-1)+' rynków'+(against.length?', w tym przeciwny: '+against.join(', '):'')+'.');
+  }
+  function shake(source,z){
+    if(!sky) return;
+    Object.assign(jolt,{source,z});
+    // Reakcję liczymy z całego roku, więc mapa wraca do ostatniej sesji.
+    sky.go(z?frames.length-1:+$('uni-at').value);
+    strike();
+    if(z) sky.strike();
+  }
   function universe(){
     if(!geometry){V.blank('universe','BRAK DANYCH');return;}
     if(!frames){
@@ -393,7 +445,7 @@
       sky=null;
     }
     sky=V.universe('universe',{names:returns.keys.map(k=>LABEL[k]||k),kinds:returns.keys.map(k=>KIND[k]||'eq'),key:['NDX','SPX','NVDA','Złoto','BTC','DXY','TLT','HYG'],
-      frames,start:sky?+$('uni-at').value:frames.length-1,
+      frames,start:sky?+$('uni-at').value:frames.length-1,wave:()=>wave,onPick:i=>{const k=returns.keys[i];shake(k,k===jolt.source&&jolt.z?0:jolt.z||-2);},
       onFrame:i=>{
         const f=frames[i];
         $('uni-at').value=i;$('uni-at').previousElementSibling.textContent=day(f.day);
@@ -403,14 +455,17 @@
           (LABEL[returns.keys[strongest]]||returns.keys[strongest])+' '+signed(f.moves[strongest],1)+'σ. '+(calm?'Turbulencja dnia: percentyl '+fmt(100*calm[1],0)+'. ':'')+'Trzy osie mapy oddają '+pct(f.share,0)+' zróżnicowania.');
       },
       read:(j,i)=>{
-        const f=frames[i], k=returns.keys[j], r=returns.rows[f.at-1][j];
+        const f=frames[i], k=returns.keys[j], r=returns.rows[f.at-1][j], e=wave?.to[j];
+        if(e&&j!==wave.source) return [call(k),'zwykle '+grow(e.mid),'68 na 100 dni: od '+grow(e.mid-e.wide)+' do '+grow(e.mid+e.wide)].join('\n');
         const near=f.C[j].map((v,q)=>[v,q]).filter(x=>x[1]!==j).sort((a,b)=>Math.abs(b[0])-Math.abs(a[0])).slice(0,3);
         return [LABEL[k]||k,'dzień: '+signed(100*(Math.exp(r)-1),2)+'% ('+signed(f.moves[j],1)+'σ)',
           'najbliżej: '+near.map(([v,q])=>(LABEL[returns.keys[q]]||returns.keys[q])+' '+signed(v,2)).join(', ')].join('\n');
       }});
+    strike();
   }
-  $('uni-play').onclick=()=>sky?.play();
-  $('uni-at').oninput=()=>sky?.go(+$('uni-at').value);
+  $('uni-play').onclick=()=>{shake(jolt.source,0);sky?.play();};
+  $('uni-at').oninput=()=>{const at=+$('uni-at').value;if(jolt.z) shake(jolt.source,0);sky?.go(at);};
+  $('shock').oninput=()=>shake(jolt.source,num('shock'));
   let spectrum=null;
   function density(){
     if(!geometry){for(const id of ['effective','levels','siatka']) V.blank(id,'BRAK DANYCH');return;}
@@ -465,7 +520,11 @@
 
   /* ---------- Kalendarz i siła wydarzeń ---------- */
   const power=category=>snap.data.CALENDAR?.power[category];
-  const away=iso=>{const h=(Date.parse(iso)-Date.now())/3600000;return h<1?'teraz':h<24?'za '+Math.floor(h)+' h':'za '+Math.round(h/24)+' dni';};
+  const away=iso=>{
+    // Poniżej doby liczymy godziny, dalej dni kalendarza w Warszawie.
+    const h=(Date.parse(iso)-Date.now())/3600000, date=t=>Date.parse(new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})), n=Math.round((date(iso)-date(Date.now()))/86400000);
+    return h<1?'teraz':h<24?'za '+Math.floor(h)+' h':n===1?'jutro':'za '+n+' dni';
+  };
   const NAMES={OPEX:'Wygasanie opcji, trzeci piątek',QUAD:'Kwartalne wygasanie opcji i kontraktów',VIX_EXP:'Wygasanie opcji i kontraktów VIX'};
   const title=e=>NAMES[e.category]||e.title.replace(/^(\w+) \| /,'$1 · ');
   // Ostatnia znana wartość z urzędu daje skalę dla nadchodzącej publikacji.
@@ -811,7 +870,7 @@
       const r=T.vwapIllusion({first:num('vwap-first')/100,stop:num('vwap-stop'),paths:6000,keep:26,cost:.02});
       const step=r.samples.map(p=>p.filter((_,i)=>i%6===0).map(([x,v])=>x-v));
       V.line('vwap',{labels:step[0].map((_,i)=>{const m=570+i*6;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0');}),
-        series:step.map(values=>({name:'',values,tone:'#838a9466',width:1})),refs:[{value:0,name:'VWAP',tone:'est'}],format:v=>fmt(v,1)+'σ'});
+        series:step.map(values=>({name:'',values,tone:'mut',alpha:.4,width:1})),refs:[{value:0,name:'VWAP',tone:'est'}],format:v=>fmt(v,1)+'σ'});
       kpis('vwap-kpi',[['Powrót do VWAP po 10:00',pct(r.touch),'błąd standardowy '+fmt(100*r.touchSe,2)+' pp'],['Trafność ze stopem',pct(r.win),'ta sama reguła, twardy stop'],
         ['Wynik brutto',signed(r.mean,3)+'σ','plus minus '+fmt(1.96*r.se,3)],['Wynik po koszcie 0,02σ',signed(r.net,3)+'σ','na jedno wejście']]);
       set('vwap-text','Bez stopa trafność wynosi '+pct(r.touch)+', a średni wynik '+signed(r.free,3)+'σ, czyli zero w granicy błędu. Rzadkie dni bez powrotu oddają cały zysk z częstych małych wygranych.');
@@ -1006,6 +1065,52 @@
     metrics('dsr',[['DSR',pct(v.DSR)],['Próg Sharpe’a',fmt(v.benchmark,4),'tyle da najlepsza z losowych prób'],['Próby efektywne',fmt(v.effective,1)],['MinTRL',v.MinTRL===Infinity?'poza zasięgiem':fmt(v.MinTRL,0)]]);
   }
   for(const id of DSR) $(id).oninput=dsr;
+  /* ---------- Zapieczętowane zapowiedzi ---------- */
+  let chain=null;
+  const SEEN='dlq-seal';
+  async function verify(links){
+    const text=new TextEncoder();
+    let before='0'.repeat(64), bad=-1;
+    for(let i=0;i<links.length&&bad<0;i++){
+      const bytes=await crypto.subtle.digest('SHA-256',text.encode(before+'\n'+links[i].body));
+      before=[...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+      if(before!==links[i].hash) bad=i;
+    }
+    const entries=links.map(l=>JSON.parse(l.body));
+    let seen=null;
+    try{
+      seen=JSON.parse(localStorage.getItem(SEEN));
+      // Świadka aktualizujemy tylko wtedy, gdy nowy łańcuch przedłuża ten, który już znamy.
+      if(bad<0&&(!seen||links[seen.n]?.hash===seen.hash)) localStorage.setItem(SEEN,JSON.stringify({n:links.length-1,hash:links.at(-1).hash,at:new Date().toISOString()}));
+    }catch{seen=null;}
+    return {links,entries,bad,seen,...T.settle(entries)};
+  }
+  const whole=()=>chain&&chain.bad<0&&(!chain.seen||chain.links[chain.seen.n]?.hash===chain.seen.hash);
+  function seal(){
+    if(!chain){
+      kpis('seal-kpi',[['Łańcuch','brak','nie udało się odczytać albo sprawdzić rejestru','none']]);
+      for(const id of ['seal-read','seal-table','seal-range','seal-walls']) set(id,'');
+      return;
+    }
+    const {links,entries,bad,seen,rows,walls}=chain, told=entries.filter(e=>e.range);
+    const score=h=>{
+      const all=rows.filter(r=>r.h===h), done=all.filter(r=>r.hit!==null);
+      return ['Trafienia, '+h+(h===1?' sesja':' sesji'),...(done.length?[done.filter(r=>r.hit).length+' z '+done.length,'cel: 68 na 100','fact']:['czeka',all.length?'pierwsze rozliczenie '+day(all[0].due):'','none'])];
+    };
+    kpis('seal-kpi',[['Łańcuch',whole()?'zgodny':'ZERWANY',whole()?'każda pieczęć się zgadza':bad>=0?'od wpisu '+bad:'nie zawiera pieczęci, którą znała ta przeglądarka','fact'],
+      ['Zapowiedzi',fmt(told.length,0),told.length?'od '+day(told[0].day)+'.'+told[0].day.slice(0,4):'','fact'],
+      ...[1,5,21].map(score),
+      ['Test ścian GEX',walls.days+' z 250 sesji',walls.real[0]+walls.mirror[0]?'zatrzymane '+walls.real[1]+' z '+walls.real[0]+', odbicie '+walls.mirror[1]+' z '+walls.mirror[0]:'wynik dopiero po 250','fact']]);
+    set('seal-read',!whole()?'Uwaga: rejestr został zmieniony po publikacji. Wyników poniżej nie należy traktować jako zapowiedzi.':
+      seen?'Ta przeglądarka widziała wpis '+seen.n+' dnia '+pl(seen.at)+' i nadal znajduje go w łańcuchu bez zmian.':'Ta przeglądarka zapamiętała dziś pieczęć ostatniego wpisu. Przy następnej wizycie sprawdzi, czy nikt go nie zmienił.');
+    const cell=(e,h)=>{
+      const r=rows.find(r=>r.day===e.day&&r.h===h), band=fmt(r.lo,0)+' do '+fmt(r.hi,0);
+      return {text:band+(r.hit===null?' · do '+day(r.due):r.hit?' · trafienie':' · pudło '+fmt(r.close,0)),cls:r.hit===false?'dlq-hot':''};
+    };
+    table('seal-table',['Wpis','Zapieczętowano UTC','Zamknięcie NDX','1 sesja','5 sesji','21 sesji','Put Wall','Call Wall','Pieczęć'],entries.map((e,i)=>[e,i]).filter(([e])=>e.range).slice(-12).reverse().map(([e,i])=>
+      [{text:String(i),cls:'dlq-key'},when(e.made,'UTC'),day(e.day)+' · '+fmt(e.spot,0),cell(e,1),cell(e,5),cell(e,21),e.gex?.put?fmt(e.gex.put,0):'brak',e.gex?.call?fmt(e.gex.call,0):'brak',links[i].hash.slice(0,12)]));
+    set('seal-range',entries[0].rules?.range||'');set('seal-walls',entries[0].rules?.walls||'');
+  }
   let statusPick='';
   function ledger(){
     const term=$('ledger-search').value.toLowerCase().trim(), rows=[...$('ledger').children];
@@ -1035,7 +1140,7 @@
   $('luck-a').oninput=$('luck-p').oninput=luck;
   function sources(){
     const about={OCC:'Otwarte pozycje NDX i NDXP',VXN:'Zmienność implikowana NDX',SOFR:'Stopa finansowania',SPOT:'Zamknięcie NDX',CURVE:'Krzywa i zmienność, FRED',TAPE:'Świece NQ, 5 minut',UNIVERSE:'Zamknięcia całego uniwersum, rok',
-      CALIBRATION:'Audyt wzoru od 2009 roku',FORECAST:'Silnik prognozy i jego rozliczenie',CLOCK:'Rozkład zmienności w dobie NQ',TURBULENCE:'Nietypowość układu rynków',COT:'Pozycje w kontraktach, CFTC',COMPANIES:'Raporty spółek, SEC',GEO:'Uwaga mediów, GDELT',CALENDAR:'Terminy i siła publikacji'};
+      CALIBRATION:'Audyt wzoru od 2009 roku',FORECAST:'Silnik prognozy i jego rozliczenie',CLOCK:'Rozkład zmienności w dobie NQ',TURBULENCE:'Nietypowość układu rynków',SHOCK:'Reakcja rynków na wstrząs',COT:'Pozycje w kontraktach, CFTC',COMPANIES:'Raporty spółek, SEC',GEO:'Uwaga mediów, GDELT',CALENDAR:'Terminy i siła publikacji'};
     table('snapshot-health',['Źródło','Co mierzy','Stan','Dane z dnia','Pobrano UTC'],Object.entries(snap.sources).map(([k,s])=>{
       const f=freshness(k);
       return [{text:k,url:s.url},about[k]||'',{text:f.state||'OK',cls:f.state?'dlq-hot':''},s.as_of||'brak',s.fetched_utc?when(s.fetched_utc,'UTC'):'brak'];
@@ -1084,8 +1189,14 @@
     ['MACRO','MACRO','Kalendarz, krzywa i gospodarka',()=>{jump('macro');}],
     ['CAL','CAL','Kalendarz ekonomiczny',()=>{jump('macro','windows');}],
     ['GEO','GEO','Uwaga świata: geopolityka',()=>{jump('macro','geo');}],
+    ['SHOCK','SHOCK NDX -2','Co robi reszta rynków, gdy jeden rusza o tyle procent',(name='NDX',v='-2')=>{
+      const key=Object.keys(H).find(k=>k===name.toUpperCase()||call(k).toUpperCase()===name.toUpperCase()), move=Math.log(1+parseFloat(v.replace(',','.'))/100);
+      need(snap.data.SHOCK&&returns.keys.includes(key),'Podaj rynek z mapy, np. SHOCK NDX -2.');need(move,'Podaj ruch w procentach, np. SHOCK NDX -2.');
+      const z=move/unit(key);need(Math.abs(z)<=5,'To '+fmt(Math.abs(z),1)+' typowych dni. Takich ruchów jest za mało, żeby coś o nich zmierzyć.');
+      jump('command','universe');shake(key,z);return $('uni-read').textContent;}],
     ['NEWS','NEWS fed','Szukaj w nagłówkach',(...w)=>{jump('macro','news');$('search').value=w.join(' ');wire();}],
     ['STOP','STOP','Przeżycie stopa minuta po minucie',()=>{jump('physics','survival');}],
+    ['SEAL','SEAL','Zapieczętowane zapowiedzi i ich rozliczenie',()=>{jump('audit','seal');}],
     ['AUDIT','AUDIT','Rejestr falsyfikacji',()=>{jump('audit','ledger');}],
     ['CITE','CITE','Metodologia i cytowania',()=>{jump('audit','cites');}]];
   const input=$('cmd'), list=$('cmd-list');
@@ -1110,7 +1221,7 @@
     const c=COMMANDS.find(c=>c[0]===key), market=Object.keys(H).find(k=>k===key||(LABEL[k]||'').toUpperCase()===key);
     input.value='';input.blur();list.hidden=true;
     try{
-      if(c) answer(c[3](...(key==='NEWS'?rest:rest.map(x=>Number(x.replace(',','.')))))||'');
+      if(c) answer(c[3](...(key==='NEWS'||key==='SHOCK'?rest:rest.map(x=>Number(x.replace(',','.')))))||'');
       else if(market){const v=H[market].map(r=>r[1]);answer((LABEL[market]||market)+' '+fmt(last(market),last(market)<10?4:2)+' ('+day(H[market].at(-1)[0])+'): 1D '+signed(change(market,1))+'%, 5D '+signed(change(market,5))+'%, 20D '+signed(change(market,20),1)+'%, percentyl '+fmt(rank(v),0)+' z '+v.length+' sesji.');}
       else answer('Nie znam polecenia '+key+'. Naciśnij Ctrl+K, aby zobaczyć listę.');
     }catch(error){answer(error.message);}
@@ -1140,7 +1251,7 @@
   /* ---------- Widoki ---------- */
   const SCENES={money:flows,gex:drawGex,cot:positions,vol:options,companies,sectors,matrix,windows:calendar,curve:curves,funding:economy,scorecard:economy,geo,news:()=>wire(),
     well:wellPanel,state:density,prop:monte,corr:heat,known:known17,survival:physics,tape:tapeState,ofi:split,impact,paradox,vwap,orb,fake:generate,
-    ledger:()=>{ledger();luck();},calibration:calibrate,dsr,sources};
+    ledger:()=>{ledger();luck();},seal,calibration:calibrate,dsr,sources};
   const real=k=>!health[k]?.seed, pulse=k=>{const p=macro?.macro_pulse[k];return p&&real(p.source)?p.value:NaN;};
   // Główna liczba każdego panelu. Kafelek odpowiada, a panel pod nim pokazuje dowód.
   const HEAD={
@@ -1175,6 +1286,7 @@
     vwap:()=>['Częsty powrót, zysk zero','est'],
     orb:()=>['Bliższa krawędź '+pct(Math.max(T.orb(num('orb-x'),0,100),1-T.orb(num('orb-x'),0,100)),0),'est'],
     ledger:()=>$('graves').dataset.trials+' prób, '+$('ledger').querySelectorAll('[data-status=confirmed]').length+' potwierdzona',
+    seal:()=>chain&&(whole()?'Łańcuch zgodny, wpisów: '+chain.links.length:'Łańcuch ZERWANY'),
     calibration(){const l=entries(), d=l.filter(e=>finite(e.close));return d.length?'Brier: Ty '+fmt(brier(d,'p'),2)+', terminal '+fmt(brier(d,'model'),2):l.length?'Czeka na rozliczenie: '+l.length:'Zapisz pierwszą prognozę';},
     dsr:()=>valid(DSR)&&num('kurt')>=num('skew')**2+1&&['Przykład: DSR '+pct(fullDsr().DSR,0),'est'],
     sources(){const all=Object.keys(snap.sources), odd=all.filter(k=>freshness(k).state).length;return all.length&&(odd?odd+' z '+all.length+' z uwagą':'Wszystkie '+all.length+' aktualne');},
@@ -1210,15 +1322,16 @@
   }
   function show(index,move=true){
     mode=Math.max(0,index);
-    panels.forEach((p,i)=>{p.hidden=i!==mode;tabs[i].setAttribute('aria-current',String(i===mode));});
+    panels.forEach((p,i)=>{p.hidden=i!==mode;tabs[i].setAttribute('aria-current',String(i===mode));tabs[i].classList.toggle('on',i===mode);});
     if(move){
       const url=new URL(location.href), first=groups[mode][chosen[mode]]?.[0];
       url.searchParams.set('view',names[mode]);
-      if(first) url.searchParams.set('panel',first.id.slice(6)); else url.searchParams.delete('panel');
+      if(first) url.searchParams.set('panel',wide[mode]?'all':first.id.slice(6)); else url.searchParams.delete('panel');
       window.history.replaceState(null,'',url);
     }
     // Pasek zakładek przewijamy tylko w poziomie, żeby strona nie skakała.
     const bar=tabs[mode].parentElement;
+    bar._syncFluid?.();
     bar.scrollLeft=tabs[mode].offsetLeft-(bar.clientWidth-tabs[mode].offsetWidth)/2;
     render();
   }
@@ -1243,6 +1356,8 @@
     const w=entries[0].contentRect.width;
     if(w!==width){width=w;cancelAnimationFrame(frame);frame=requestAnimationFrame(render);}
   }).observe($('app'));
+  // Przełącznik motywu należy do strony. Płótna nie znają zmiennych CSS, więc malujemy je od nowa.
+  new MutationObserver(()=>{V.retone();render();}).observe(document.documentElement,{attributeFilter:['data-theme']});
 
   /* ---------- BTC na żywo: Kraken, Coinbase, REST ---------- */
   // Numer pokolenia unieważnia odpowiedzi, które wracają po wyłączeniu albo zmianie karty.
@@ -1353,7 +1468,7 @@
     if(!check(json)) throw Error();
     return json;
   }
-  const shared=j=>j.schema_version===2&&j.data, own=j=>/^terminal-v3\//.test(j.schema)&&j.data&&j.sources;
+  const shared=j=>j.schema_version===2&&j.data, own=j=>/^terminal-v3\//.test(j.schema)&&j.data&&j.sources, sealed=j=>/^terminal-ledger\//.test(j.schema)&&j.chain?.length;
   const keys=['equities','vol','macro','cross','news','calendar','health'];
   let loading=false, checked=0;
   async function refresh(){
@@ -1361,8 +1476,9 @@
     loading=true;checked=Date.now();
     const files=$('app').dataset;
     try{
-      const [main,mine,...rest]=await Promise.allSettled([load(files.src,shared),load(files.snapshot,own),...keys.map(k=>load(files[k],shared))]);
+      const [main,mine,book,...rest]=await Promise.allSettled([load(files.src,shared),load(files.snapshot,own),load(files.ledger,sealed).then(j=>verify(j.chain)),...keys.map(k=>load(files[k],shared))]);
       if(mine.value) snap=mine.value;
+      if(book.value) chain=book.value;
       if(!main.value) throw Error();
       const first=!doc, [eq,vo,ma,cr,ne,cal,he]=rest.map(r=>r.value);
       doc=main.value;data=doc.data;equities=eq?.data;vol=vo?.data;macro=ma?.data;cross=cr?.data;news=ne?.data;
@@ -1400,7 +1516,7 @@
   const start=Math.max(0,names.indexOf(view==='radar'?'markets':view));
   // Starsze linki, na przykład z odpraw, nie znają kafelków. Panel poznajemy po ich parametrach.
   for(const [key,id] of [['sl','survival'],['vix','vol']]) if(query.has(key)) pick(start,id);
-  pick(start,query.get('panel'));show(start,false);
+  pick(start,query.get('panel'));wide[start]=query.get('panel')==='all';show(start,false);
   tick();setInterval(tick,1000);setInterval(refresh,900000);
   document.addEventListener('visibilitychange',()=>{connect();if(Date.now()-checked>=900000) refresh();});
   refresh();connect();

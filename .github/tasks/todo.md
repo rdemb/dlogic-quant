@@ -40,6 +40,18 @@ Zasada: nowy mechanizm zastępuje założenie albo panel, zamiast stawać obok n
 - [x] Zakładki 1-5 zaczynają się listą odpowiedzi, a panel otwiera się na żądanie
 - [x] Testy, celowe błędy, walidatory, przeglądarka
 
+## Etap 3: jeden system wizualny i dowód w przód (V4.0)
+
+Werdykt z przeglądu całej strony: witryna ma dojrzały system (granat, niebieski akcent, nagłówki Newsreader, zaokrąglone karty, dwa motywy), a obco wyglądał tylko terminal i częściowo odprawy. Dlatego terminal przejmuje system strony, a nie odwrotnie.
+
+- [x] Terminal na tokenach strony: karty, pigułki, akcent, motyw ciemny i jasny, płótna przerysowują się po zmianie motywu
+- [x] Uniwersum: fala uderzeniowa. Pytanie „co zwykle robi reszta, gdy ten rynek ruszy o X” z zakresem niepewności sprawdzonym na danych spoza kalibracji
+- [x] Zapieczętowane zapowiedzi: łańcuch SHA-256, wpis przed otwarciem sesji, sprawdzenie w przeglądarce, test ścian GEX zapisany z góry
+- [x] Od ostatniej wizyty: jedno zdanie o tym, co się zmieniło
+- [x] Odprawy: karty i pigułki strony, liczby z przecinkiem (YAML czytał `27826,76` jako 2782676)
+- [x] Strona: pasek z ostatnią zapieczętowaną zapowiedzią na stronie głównej, Terminal w głównym menu, kolejność nagłówków, tabele i kod dostępne z klawiatury, kontrast kart w trybie jasnym
+- [x] Testy, celowe błędy, walidatory, przeglądarka w obu motywach, audyt dostępności
+
 ## Znane granice
 
 - Plik OCC nie podaje daty stanu, więc terminal pokazuje dzień pobrania.
@@ -47,4 +59,7 @@ Zasada: nowy mechanizm zastępuje założenie albo panel, zamiast stawać obok n
 - GDELT przyjmuje jedno zapytanie na 5 sekund i bywa zajęty. Brakujący temat zostaje z poprzedniej migawki z własną datą.
 - Przepływów ETF nie ma, bo licencja źródła zakazuje publikacji. Zastępuje je raport CFTC.
 - Skrzydeł zmienności nie ma, bo regulamin Cboe wymaga zgody na publikację kwotowań i danych pochodnych.
+- Fala uderzeniowa opisuje ruchy z tego samego dnia. Kształt rozkładu (t z 7 stopniami swobody) wybrałem z sześciu na tych samych pięciu latach danych. Stałą k ustala pierwsza połowa sesji, a trafność liczymy na drugiej.
+- Rejestr zapowiedzi żyje w opublikowanej witrynie, a repozytorium trzyma tylko pierwszy wpis. Gdy rejestru nie da się odczytać, wydanie się zatrzymuje, żeby nie skasować nowszych wpisów.
+- Łańcuch SHA-256 dowodzi spójności, a nie daty. Świadkami daty są przeglądarki czytelników i historia wydań GitHub.
 - Dokładne okna wejścia i wyjścia HYBRID_V1 nie są publiczne. Partytura pokazuje tylko dni kotwicy.

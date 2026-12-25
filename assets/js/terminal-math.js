@@ -1,4 +1,4 @@
-/* Matematyka Quant Terminal V3. Czyste funkcje bez DOM, te same w przeglądarce i w testach Node. */
+/* Matematyka Quant Terminal V4. Czyste funkcje bez DOM, te same w przeglądarce i w testach Node. */
 (function(root){
   'use strict';
   const DAY=86400000, HOUR=3600000, PI=Math.PI;
@@ -464,11 +464,45 @@
       rarity:(n+1)/(Math.min(rangeRank,volumeRank)+1)};
   }
 
+  // Fala uderzeniowa: co zwykle robi reszta rynków w dniu, w którym jeden rusza o move (logarytm zmiany).
+  // Zakres rośnie z siłą wstrząsu jak w rozkładzie t Studenta. Stałe nu i k mierzy pipeline: shock() w build_snapshot.py.
+  function shockWave(rows,source,move,{nu,k}){
+    const of=(a,b)=>rows.reduce((s,r)=>s+r[a]*r[b],0)/rows.length, own=of(source,source), stretch=Math.sqrt((nu-2+move*move/own)/(nu-1));
+    return rows[0].map((_,j)=>{
+      const both=of(source,j), all=of(j,j), beta=both/own;
+      return {mid:beta*move,wide:j===source?0:k*stretch*Math.sqrt(Math.max(0,all-beta*both)),sigma:Math.sqrt(all)};
+    });
+  }
+
+  // Rozliczenie zapieczętowanych zapowiedzi. Wyniki pochodzą ze świec zapisanych w tym samym łańcuchu.
+  function settle(entries){
+    const bars=new Map(entries.flatMap(e=>(e.bars||[]).map(b=>[b[0],b.slice(1)]))), rows=[], walls={days:0,real:[0,0],mirror:[0,0]};
+    for(const e of entries){
+      if(!e.range) continue;
+      for(const h of Object.keys(e.range)){
+        let due=e.day;
+        for(let i=0;i<h;i++) due=nextSession(due);
+        const [lo,hi]=e.range[h], close=bars.get(due)?.[2];
+        rows.push({day:e.day,h:+h,due,lo,hi,close,hit:close===undefined?null:close>lo&&close<hi});
+      }
+      const bar=bars.get(nextSession(e.day));
+      if(!e.gex||!bar) continue;
+      walls.days++;
+      const [high,low,close]=bar;
+      for(const wall of [e.gex.call,e.gex.put]) if(wall) for(const [count,v] of [[walls.real,wall],[walls.mirror,e.spot*e.spot/wall]]){
+        const above=v>e.spot;
+        if(above?high<v:low>v) continue;
+        count[0]++;count[1]+=above?close<v:close>v;
+      }
+    }
+    return {rows,walls};
+  }
+
   const api={iso,shift,isSession,closeMinute,nextSession,prevSession,sessionsBetween,etToUtc,activeSession,
     flowAnchors,sofrContinuous,bsGamma,liveSeries,netGex,gexByStrike,wall,gammaFlip,gexDesk,barrierRace,
     wellDensity,breakEven,rogersSatchell,forwardVol,vwapIllusion,orb,ofiStep,flowSplit,varianceRatio,metaorders,
     squareRootImpact,marketState,alignedReturns,correlation,effectiveMarkets,overlap,embed,alignMap,spanningTree,
-    percentile,strength,globex,portion,probit,law,grains};
+    percentile,strength,shockWave,settle,globex,portion,probit,law,grains};
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   else root.DLQT=api;
 })(globalThis);

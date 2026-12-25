@@ -1,4 +1,4 @@
-/* Płótna Quant Terminal V3: osie, siatki, ziarna. Liczby przychodzą gotowe z terminal-math.js i terminal.js. */
+/* Płótna Quant Terminal V4: osie, siatki, ziarna. Liczby przychodzą gotowe z terminal-math.js i terminal.js. */
 (() => {
   'use strict';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -7,8 +7,12 @@
   // Zero po zaokrągleniu nie ma znaku.
   const fmt=(n,d=2)=>Number.isFinite(n)?(Math.abs(n)<.5*10**-d?0:n).toLocaleString('pl-PL',{maximumFractionDigits:d}):'brak';
   const tones={};
-  for(const k of ['bg','surface','recessed','line','line-strong','ink','ink2','mut','est','est-dim','warn','up','dn'])
-    tones[k]=getComputedStyle(app).getPropertyValue('--'+k).trim();
+  // Barwy czytamy z CSS przy starcie i po każdej zmianie motywu strony.
+  function retone(){
+    const css=getComputedStyle(app);
+    for(const k of ['bg','surface','recessed','line','line-strong','ink','ink2','mut','est','est-dim','warn','up','dn']) tones[k]=css.getPropertyValue('--'+k).trim();
+  }
+  retone();
   const FONT='11px '+getComputedStyle(app).getPropertyValue('--font-mono');
 
   // Rozdzielczość do 2x wystarcza i oszczędza baterię telefonu.
@@ -139,7 +143,9 @@
       }
       const ends=[];
       for(const s of series){
+        c.globalAlpha=s.alpha||1;
         trace(c,s.values.map((v,i)=>[x(i),y(v)]),s.tone||'ink',s.width||1.75,s.dash);
+        c.globalAlpha=1;
         const last=s.values.findLastIndex(Number.isFinite);
         if(s.name&&last>=0) ends.push({s,x:x(last),y:y(s.values[last])});
       }
@@ -355,7 +361,7 @@
   /* ---------- Uniwersum: mapa korelacji w 3D i drzewo najsilniejszych powiązań ---------- */
   function universe(id,m){
     const node=get(id);
-    let yaw=node.dlqYaw??.5, pitch=node.dlqPitch??.42, at=m.start, from=at, moved=0, since=0, focus=-1, drag=null, seats=[], before=0, view=null;
+    let yaw=node.dlqYaw??.5, pitch=node.dlqPitch??.42, at=m.start, from=at, moved=0, focus=-1, drag=null, seats=[], before=0, view=null, struck=-1e9;
     const names=m.names, N=names.length, radius=Math.max(...m.frames.flatMap(f=>f.points.map(p=>Math.hypot(...p))));
     const shape=(c,x,y,r,kind)=>{
       c.beginPath();
@@ -392,11 +398,26 @@
         rule(c,q.x,q.y,v.x,v.y);
       }
       seats=B.points.map((p,i)=>project(p.map((v,k)=>mix(A.points[i][k],v,ease)),cx,cy,scale));
-      const near=focus<0?null:B.C[focus].map((r,i)=>[Math.abs(r),i]).filter(x=>x[1]!==focus).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]);
+      // Fala rozchodzi się od wybranego rynku i dociera najpierw do tych, które leżą na mapie najbliżej.
+      const W=m.wave(), age=reduce.matches?9:(now-struck)/1100, away=W&&B.points.map(p=>Math.hypot(...p.map((v,k)=>v-B.points[W.source][k]))), rim=W&&Math.max(...away);
+      const sure=i=>!W||i===W.source||Math.abs(W.to[i].mid)>W.to[i].wide;
+      const near=W||focus<0?null:B.C[focus].map((r,i)=>[Math.abs(r),i]).filter(x=>x[1]!==focus).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]);
       for(const e of B.edges){
         const a=seats[e.a], b=seats[e.b];
-        c.globalAlpha=(near?.12:.18+.55*Math.max(0,e.rho))*(a.k+b.k)/2;
+        c.globalAlpha=(near||W?.12:.18+.55*Math.max(0,e.rho))*(a.k+b.k)/2;
         rule(c,a.x,a.y,b.x,b.y,'ink2',1);
+      }
+      if(W){
+        const o=seats[W.source];
+        for(const i of names.keys()) if(i!==W.source&&sure(i)){
+          c.globalAlpha=.55*clamp(9*(age-away[i]/rim),0,1);
+          rule(c,o.x,o.y,seats[i].x,seats[i].y,'est',1.25);
+        }
+        if(age<1.3) for(const lag of [0,.14]){
+          const reach=Math.max(...seats.map(s=>Math.hypot(s.x-o.x,s.y-o.y)))*(age-lag);
+          if(reach<=0) continue;
+          c.globalAlpha=.8*clamp(1.3-age,0,1);c.strokeStyle=tones.est;c.lineWidth=1.5;c.beginPath();c.arc(o.x,o.y,reach,0,tau);c.stroke();
+        }
       }
       if(near) for(const i of near){
         c.globalAlpha=.9;
@@ -404,8 +425,14 @@
       }
       const order=[...names.keys()].sort((a,b)=>seats[b].depth-seats[a].depth);
       for(const i of order){
-        const s=seats[i], z=B.moves[i], r=(3+3.2*Math.min(3,Math.abs(z)))*s.k, dim=near&&i!==focus&&!near.includes(i);
+        const s=seats[i], z=!W?B.moves[i]:i===W.source?W.z:W.to[i].mid/W.to[i].sigma*clamp(9*(age-away[i]/rim),0,1);
+        const r=(3+3.2*Math.min(3,Math.abs(z)))*s.k, dim=near&&i!==focus&&!near.includes(i);
         const tone=Math.abs(z)<.25?'mut':z>0?'up':'dn';
+        if(!sure(i)){
+          // Pusty znak: zakres obejmuje zero, więc kierunku nie znamy.
+          c.globalAlpha=.8;shape(c,s.x,s.y,3.5*s.k,m.kinds[i]);
+          c.fillStyle=tones.surface;c.fill();c.lineWidth=1.25;c.strokeStyle=tones.mut;c.stroke();continue;
+        }
         if(Math.abs(z)>=1&&!dim){
           // Poświata rośnie z ruchem mierzonym we własnej sigmie.
           const glow=c.createRadialGradient(s.x,s.y,r*.6,s.x,s.y,r*3);
@@ -415,14 +442,16 @@
         c.globalAlpha=dim?.25:clamp(.35+.65*(s.k-.75)/.5,.45,1);
         shape(c,s.x,s.y,r,m.kinds[i]);
         c.fillStyle=tones[tone];c.fill();c.lineWidth=1.5;c.strokeStyle=tones.surface;c.stroke();
+        if(i===W?.source){c.strokeStyle=tones.ink;c.beginPath();c.arc(s.x,s.y,r+5,0,tau);c.stroke();}
       }
       c.globalAlpha=1;
       const taken=[];
-      for(const i of [...order].sort((a,b)=>(b===focus)-(a===focus)||(m.key.includes(names[b])-m.key.includes(names[a]))||Math.abs(B.moves[b])-Math.abs(B.moves[a]))){
+      const first=i=>i===focus||i===W?.source, strong=i=>W?sure(i)*Math.abs(W.to[i].mid/W.to[i].sigma):Math.abs(B.moves[i]);
+      for(const i of [...order].sort((a,b)=>first(b)-first(a)||(W?sure(b)-sure(a):0)||(m.key.includes(names[b])-m.key.includes(names[a]))||strong(b)-strong(a))){
         if(near&&i!==focus&&!near.includes(i)) continue;
-        const s=seats[i], wide=c.measureText(names[i]).width, r=[s.x+9,s.y-6,wide,12];
+        const s=seats[i], told=W&&sure(i)?names[i]+' '+W.tell(i):names[i], wide=c.measureText(told).width, r=[s.x+9,s.y-6,wide,12];
         if(taken.some(q=>r[0]<q[0]+q[2]+3&&r[0]+wide+3>q[0]&&r[1]<q[1]+12&&r[1]+12>q[1])||r[0]+wide>w) continue;
-        taken.push(r);text(c,names[i],r[0],s.y,i===focus||m.key.includes(names[i])?'ink':'ink2','left','middle');
+        taken.push(r);text(c,told,r[0],s.y,W?sure(i)?'ink':'mut':i===focus||m.key.includes(names[i])?'ink':'ink2','left','middle');
       }
       text(c,B.day,8,16,'ink');
       return !reduce.matches||t<1;
@@ -439,10 +468,17 @@
       node.dlqTimer=setInterval(()=>{if(++i>=m.frames.length||document.hidden) clearInterval(node.dlqTimer); else go(i);},260);
     }
     node.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];node.setPointerCapture(e.pointerId);};
-    node.onpointerup=node.onpointercancel=()=>{drag=null;};
+    node.onpointercancel=()=>{drag=null;};
+    // Kliknięcie bez przeciągania wybiera rynek, od którego rusza fala.
+    node.onpointerup=e=>{
+      const still=drag&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<5;
+      drag=null;
+      if(still&&focus>=0) m.onPick(focus);
+    };
     hover(node,(px,py,e)=>{
       if(px===null){focus=-1;animate(node,paint);return null;}
-      if(drag&&e.buttons){
+      // Samo dotknięcie też wskazuje rynek: palec nie przesuwa się wcześniej nad mapą.
+      if(drag&&e.type==='pointermove'){
         yaw=drag[2]+(e.clientX-drag[0])*.007;pitch=clamp(drag[3]+(e.clientY-drag[1])*.006,-1.3,1.3);
         animate(node,paint);return null;
       }
@@ -452,7 +488,7 @@
       return focus<0?null:m.read(focus,at);
     });
     go(at);
-    return {go,play};
+    return {go,play,strike(){struck=performance.now();animate(node,paint);}};
   }
 
   /* ---------- Studnia: gęstość ceny między stopem a celem ---------- */
@@ -623,5 +659,5 @@
   // Zwinięty panel ma płótno bez szerokości, więc nie ma czego rysować.
   const seen=draw=>(id,...rest)=>get(id).clientWidth?draw(id,...rest):undefined;
   const scenes=Object.fromEntries(Object.entries({blank,line,lattice,field,universe,well,profile,dumbbell,columns,quadrant,clock,candles}).map(([k,draw])=>[k,seen(draw)]));
-  window.DLQVisuals={fmt,...scenes};
+  window.DLQVisuals={fmt,retone,...scenes};
 })();
