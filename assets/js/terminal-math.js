@@ -141,12 +141,14 @@
     let a=lo, fa=f(a);
     for(let i=1;i<=steps;i++){
       const b=lo+i*h, fb=f(b);
-      if(fa===0) roots.push(a);
-      else if(fa*fb<0){
-        let l=a, u=b, fl=fa;
+      // Samo zero nie ma znaku: okno bez opcji nie ma flipu, więc czekamy na następną niezerową wartość.
+      if(!fb) continue;
+      // Porównujemy znaki, bo iloczyn dwóch bardzo małych liczb zaokrągla się do zera.
+      if(fa&&fa<0!==fb<0){
+        let l=a, u=b;
         while(u-l>.01){
           const m=(l+u)/2, fm=f(m);
-          if(fl*fm<=0) u=m; else {l=m;fl=fm;}
+          if(fm&&fm<0===fa<0) l=m; else u=m;
         }
         roots.push((l+u)/2);
       }

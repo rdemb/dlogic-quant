@@ -146,6 +146,21 @@ class Formulas(unittest.TestCase):
         flip = self.js["flip"]
         self.assertLess(exposure(flip-15)*exposure(flip+15), 0)
         self.assertIsNone(self.js["noflip"], "Brak zmiany znaku nie może dać fałszywego poziomu")
+
+    def test_flip_needs_a_sign_change_not_a_zero(self):
+        # Kilka minut do wygaśnięcia gamma ze strike'ów odległych o 5% jest w środku dokładnie zerem.
+        out = node("""const T=require('./assets/js/terminal-math.js'), S=28000, par={r:0,q:0,sigma:.2};
+const flip=rows=>T.gammaFlip([{T:3e-5,rows}],S,par), low=S*.95, high=S*1.05;
+console.log(JSON.stringify({mid:T.netGex([{T:3e-5,rows:[[low,9,0],[high,9,0]]}],S,par),
+  none:T.gammaFlip([],S,par),cancelled:flip([[S,7,7]]),
+  oneSided:[flip([[S,9,0]]),flip([[S,0,9]]),flip([[low,9,0],[high,9,0]]),flip([[low,0,9],[high,0,9]])],
+  cross:[flip([[low,0,9],[high,9,0]]),flip([[low,9,0],[high,0,9]])]}));""")
+        self.assertEqual(out["mid"], 0, "Przypadek ma sprawdzać dokładne zero")
+        self.assertIsNone(out["none"], "Okno bez opcji nie ma flipu")
+        self.assertIsNone(out["cancelled"], "Znoszące się pozycje nie mają flipu")
+        self.assertEqual(out["oneSided"], [None] * 4, "Zero bez zmiany znaku to nie flip")
+        for level in out["cross"]:
+            self.assertTrue(28000 * .95 < level < 28000 * 1.05, "Zmiana znaku przez zero to nadal flip")
         # Ceny wykonania w próbce dzieli ponad 50 pkt, więc klaster to pojedyncza cena.
         for side, column, allowed in (("call", 1, lambda k: k >= 25000), ("put", 2, lambda k: k <= 25000)):
             size = {}
