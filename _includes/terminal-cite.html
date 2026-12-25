@@ -1,0 +1,1 @@
+<p class="dlq-cites">Źródła: {% assign wanted = include.ids | split: ' ' %}{% for c in site.data.terminal.cites %}{% if wanted contains c.id %}<a href="{{ c.url }}" title="{{ c.title }}" target="_blank" rel="noopener noreferrer">{{ c.label }}</a> {% endif %}{% endfor %}</p>

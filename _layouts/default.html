@@ -67,7 +67,8 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
       <a href="{{ '/edukacja/' | relative_url }}"{% if page.url == '/edukacja/' or page.url == '/slownik/' or page.category == 'edukacja' %} class="on"{% endif %}>Wiedza</a>
       <a href="{{ '/luzne-tematy/' | relative_url }}" class="nav-outside{% if world_kind == 'outside' or page.category == 'rozkminy' %} on{% endif %}">Poza wykresem</a>
       <a href="{{ '/brain/' | relative_url }}"{% if page.url == '/brain/' %} class="on"{% endif %}>Brain</a>
-      <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' or page.url == '/terminal/' %} class="on"{% endif %}>Narzędzia</a>
+      <a href="{{ '/terminal/' | relative_url }}"{% if page.url == '/terminal/' or page.url == '/odprawy/' or page.category == 'odprawy' %} class="on"{% endif %}>Terminal</a>
+      <a href="{{ '/narzedzia/' | relative_url }}"{% if page.url == '/narzedzia/' %} class="on"{% endif %}>Narzędzia</a>
       <a href="{{ '/status/' | relative_url }}"{% if page.url == '/status/' %} class="on"{% endif %}>Stan</a>
       <a href="{{ '/archiwum/' | relative_url }}"{% if page.url == '/archiwum/' or page.url == '/analizy/' or page.category == 'analizy' %} class="on"{% endif %}>Archiwum</a>
     </nav>
@@ -245,6 +246,15 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
     b.addEventListener('click',function(){ navigator.clipboard.writeText(pre.innerText).then(function(){ b.textContent='Skopiowano'; setTimeout(function(){b.textContent='Kopiuj';},1500); }); });
     w.appendChild(b);
   })(pres[i]);}
+
+  // Obszar przewijany w bok musi dać się przewinąć także z klawiatury.
+  var wide=new ResizeObserver(function(list){
+    list.forEach(function(e){
+      var box=e.target;
+      if(box.scrollWidth>box.clientWidth+1&&/auto|scroll/.test(getComputedStyle(box).overflowX)) box.tabIndex=0; else box.removeAttribute('tabindex');
+    });
+  });
+  doc.querySelectorAll('main pre,main table,.dlqb-table-wrap,.dlq-scroll').forEach(function(box){wide.observe(box);});
 
   var prog=doc.getElementById('read-progress');
   var art=doc.getElementById('post-article');
@@ -446,11 +456,11 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
   <div class="footer-inner">
     <div class="footer-grid">
       <div class="footer-col">
-        <h3>D-LOGIC Quant Research Lab</h3>
+        <h2>D-LOGIC Quant Research Lab</h2>
         <p>Otwarte laboratorium badawcze łączące uczciwą kronikę testów na rynku i przystępną bazę wiedzy z działem Poza wykresem o AI, nauce, historii i technologii.</p>
       </div>
       <div class="footer-col">
-        <h3>Laboratorium &amp; Rynki</h3>
+        <h2>Laboratorium &amp; Rynki</h2>
         <ul class="footer-links">
           <li><a href="{{ '/chronicle/' | relative_url }}">D-LOGIC Chronicle</a></li>
           <li><a href="{{ '/research/' | relative_url }}">Research Program</a></li>
@@ -461,7 +471,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
         </ul>
       </div>
       <div class="footer-col">
-        <h3>Kompendium &amp; Narzędzia</h3>
+        <h2>Kompendium &amp; Narzędzia</h2>
         <ul class="footer-links">
           <li><a href="{{ '/edukacja/' | relative_url }}">Baza wiedzy (13 ścieżek)</a></li>
           <li><a href="{{ '/prop-trading/' | relative_url }}">Prop Trading i Nasdaq</a></li>
@@ -475,7 +485,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],proc
         </ul>
       </div>
       <div class="footer-col">
-        <h3>Poza wykresem &amp; Kanały</h3>
+        <h2>Poza wykresem &amp; Kanały</h2>
         <ul class="footer-links">
           <li><a href="{{ '/luzne-tematy/' | relative_url }}">Luźne tematy</a></li>
           <li><a href="{{ '/odkrywanie-niewidzialnego/' | relative_url }}">Odkrywanie niewidzialnego</a></li>

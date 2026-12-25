@@ -376,6 +376,14 @@ console.log(JSON.stringify({
 
 
 class Editorial(unittest.TestCase):
+    def test_comma_numbers_stay_text(self):
+        values = dict(a="27826,76", b="-1,0684", c="1,234,567", d="4,98%", e="tekst, 5", f=7)
+        text = "---\n"+brief.yaml.dump(values, Dumper=brief.Dumper, sort_keys=False)+"---\n"
+        self.assertIn("a: '27826,76'\nb: '-1,0684'\nc: '1,234,567'\n", text)
+        self.assertEqual(front(text)[0], values)
+        with self.assertRaises(ValueError):
+            front("---\nkpis:\n- label: NDX\n  value: 27826,76\n---\n")
+
     @classmethod
     def setUpClass(cls):
         cls.docs = brief.snapshots()
